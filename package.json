@@ -98,7 +98,7 @@
     "chart.js": "^4.6.1",
     "eslint": "^10.15.0",
     "eslint-plugin-lit": "^2.3.1",
-    "glob": "^14.0.6",
+    "glob": "^15.0.0",
     "globals": "^17.14.0",
     "openai": "^7.57.0",
     "typescript": "^6.0.2",
