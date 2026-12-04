@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **The header of the sorted column in `u-table-block`, and the error icon of a chart block, are readable in the dark
+  theme.** They used the colour the theme makes for surfaces, which as text on the dark page reaches a contrast of 2.7
+  to 3.8; they now use the text step of the same role (`--u-<role>-color-strong`, 4.8 or more). In the light theme
+  they are slightly darker.
+
 ## [0.30.0] - 2026-11-18
 
 ### Added

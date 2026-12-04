@@ -101,7 +101,7 @@ export const styles = css`
   }
 
   .error-overlay u-icon {
-    color: var(--u-danger-color, #D32F2F);
+    color: var(--u-danger-color-strong, #C62828);
     flex-shrink: 0;
   }
 `;

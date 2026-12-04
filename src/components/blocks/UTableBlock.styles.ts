@@ -159,7 +159,7 @@ export const styles = css`
     opacity: 0.7;
   }
   th[active] {
-    color: var(--u-primary-color, #1976D2);
+    color: var(--u-primary-color-strong, #1565C0);
   }
   th[active] .sort-icon {
     opacity: 1;
