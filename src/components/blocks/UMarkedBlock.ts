@@ -5,6 +5,7 @@ import { unsafeHTML } from "lit/directives/unsafe-html.js";
 
 import { Marked, Parser, Tokenizer, type Tokens } from "marked";
 import { markedKatex } from "../../utilities/markedKatex.js";
+import { cjkFriendlyEmphasis } from "../../utilities/cjkFriendlyEmphasis.js";
 
 import "./UCodeBlock.js";
 import "../references/URefTag.js";
@@ -84,6 +85,8 @@ export class UMarkedBlock extends UElement {
         },
       },
     })
+    // 한국어 · 일본어 · 중국어 옆의 강조 — `**`a.txt`**입니다` 가 별표째 남지 않게 한다(CJK-friendly 강조 규칙).
+    .use(cjkFriendlyEmphasis())
     .use(markedKatex({ output: "mathml" }));
 
   // Marked 파싱 중 HTML을 임시 보관하는 플레이스홀더

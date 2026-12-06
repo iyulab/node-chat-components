@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- **Bold and italic next to Korean, Japanese or Chinese text render in `u-marked-block`.** `**`a.txt`**입니다`,
+  `**「重要」**です` and `请看**（注意）**。` showed their asterisks: CommonMark does not let a closing `**` that follows
+  punctuation (a code span, `」`, `)`) be followed by a letter, and in these languages the next character attaches
+  without a space. Following the CJK-friendly emphasis amendment, a CJK character there counts as punctuation for the
+  flanking test. Text without CJK characters, and `**` inside Latin words, keep CommonMark behaviour.
 - **The header of the sorted column in `u-table-block`, and the error icon of a chart block, are readable in the dark
   theme.** They used the colour the theme makes for surfaces, which as text on the dark page reaches a contrast of 2.7
   to 3.8; they now use the text step of the same role (`--u-<role>-color-strong`, 4.8 or more). In the light theme
