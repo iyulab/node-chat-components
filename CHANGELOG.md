@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Runtime dependency range follows the current minor release** (`marked` `^18.4.1`). No behaviour change.
+
 ## [0.30.1] - 2026-12-07
 
 ### Fixed
