@@ -3,7 +3,7 @@ import { page } from 'vitest/browser';
 import '../../src/components/references/URefTag.js';
 import '../../src/components/references/URefCard.js';
 import '../../src/components-extra/UMapBlock.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * 새 창으로 여는 링크는 그 사실을 미리 알려야 한다(KWCAG 7.2.1 사용자 요구에 따른 실행).

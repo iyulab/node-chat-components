@@ -1,7 +1,7 @@
 ﻿import { html, PropertyValues } from "lit";
 import { customElement, property, query } from "lit/decorators.js";
 
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
+import { UElement } from "@iyulab/components/base";
 import { styles } from "./UTextBlock.styles.js";
 import { messages } from "../../utilities/messages.js";
 

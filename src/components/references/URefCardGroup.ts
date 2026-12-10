@@ -1,8 +1,8 @@
 ﻿import { html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import '@iyulab/components/dist/components/icon/UIcon.js';
-import { UElement } from '@iyulab/components/dist/components/UElement.js';
+import '@iyulab/components/icon';
+import { UElement } from '@iyulab/components/base';
 import { URefCard } from './URefCard.js';
 import { messages } from '../../utilities/messages.js';
 import { styles } from './URefCardGroup.styles.js';

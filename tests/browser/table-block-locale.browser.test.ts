@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import '../../src/components/blocks/UTableBlock.js';
 import type { UTableBlock } from '../../src/components/blocks/UTableBlock.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * `u-table-block` 은 이 패키지에서 **유일하게 로케일 레지스트리 밖에 있던** 컴포넌트였다

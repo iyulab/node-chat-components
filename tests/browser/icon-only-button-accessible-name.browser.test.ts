@@ -4,7 +4,7 @@ import '../../src/components/references/URefCard.js';
 import '../../src/components/blocks/UFileBlock.js';
 import type { URefCardGroup } from '../../src/components/references/URefCardGroup.js';
 import type { UFileBlock } from '../../src/components/blocks/UFileBlock.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * `u-ref-card-group`의 nav-button과 `u-file-block`의 미리보기 닫기 버튼은

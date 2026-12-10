@@ -3,7 +3,7 @@ import '../../src/components/blocks/UFileBlock.js';
 import '../../src/components-extra/UChartBlock.js';
 import type { UFileBlock } from '../../src/components/blocks/UFileBlock.js';
 import type { UChartBlock } from '../../src/components-extra/UChartBlock.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * `u-file-block`의 삭제 버튼과 `u-chart-block`의 다운로드/전체화면 버튼은

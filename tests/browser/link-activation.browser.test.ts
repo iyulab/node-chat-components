@@ -6,7 +6,7 @@ import '../../src/components/references/URefCard.js';
 import '../../src/components-extra/UMapBlock.js';
 import type { UMarkedBlock } from '../../src/components/blocks/UMarkedBlock.js';
 import type { LinkActivateEvent } from '../../src/events/LinkActivateEvent.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * 렌더된 링크의 활성화는 그 블록을 품은 앱이 정한다.

@@ -3,16 +3,16 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { PropertyValues } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 
-import "@iyulab/components/dist/components/carousel/UCarousel.js";
-import "@iyulab/components/dist/components/icon/UIcon.js";
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
-import { OverlayManager } from "@iyulab/components/dist/utilities/OverlayManager.js";
+import "@iyulab/components/carousel";
+import "@iyulab/components/icon";
+import { UElement } from "@iyulab/components/base";
+import { OverlayManager } from "@iyulab/components/utilities/overlay-manager";
 import { styles } from "./UImagesBlock.styles.js";
 import { messages } from "../utilities/messages.js";
 import { resolveImageSource } from "../utilities/imageSources.js";
 import { registerElementBlock } from '../utilities/ElementRegistry.js';
 import schema from './UImagesBlock.schema.js';
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
 
 // 이 모듈을 import 하면 block-json 으로 렌더할 수 있다(스키마가 허용 목록이다).
 registerElementBlock(schema);

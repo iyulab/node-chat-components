@@ -4,7 +4,7 @@ import '../../src/components-extra/UImagesBlock.js';
 import type { UMarkedBlock } from '../../src/components/blocks/UMarkedBlock.js';
 import type { UImagesBlock } from '../../src/components-extra/UImagesBlock.js';
 import { setAllowedImagePrefixes, resolveImageSource } from '../../src/utilities/imageSources.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * 모델이 쓴 이미지 URL 은 렌더되는 순간 요청된다 — 프롬프트 인젝션된 응답은 그 쿼리에 데이터를 실어

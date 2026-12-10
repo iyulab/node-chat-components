@@ -2,12 +2,12 @@ import { html, nothing, PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
+import { UElement } from "@iyulab/components/base";
 import { styles } from "./UVideoBlock.styles.js";
 import { registerElementBlock } from '../utilities/ElementRegistry.js';
 import schema from './UVideoBlock.schema.js';
 import { sanitizeHref } from '../utilities/sanitizers.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 // 이 모듈을 import 하면 block-json 으로 렌더할 수 있다(스키마가 허용 목록이다).
 registerElementBlock(schema);

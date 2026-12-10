@@ -3,14 +3,14 @@ import { customElement, property, query, state } from "lit/decorators.js";
 import { Chart, type ChartType, type ChartData, type ChartOptions } from "chart.js/auto";
 
 import { messages } from "../utilities/messages.js";
-import "@iyulab/components/dist/components/icon/UIcon.js";
-import "@iyulab/components/dist/components/button/UButton.js";
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
+import "@iyulab/components/icon";
+import "@iyulab/components/button";
+import { UElement } from "@iyulab/components/base";
 import "../utilities/icons.js";
 import { styles } from "./UChartBlock.styles.js";
 import { registerElementBlock } from '../utilities/ElementRegistry.js';
 import schema from './UChartBlock.schema.js';
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
 
 // 이 모듈을 import 하면 block-json 으로 렌더할 수 있다(스키마가 허용 목록이다).
 registerElementBlock(schema);

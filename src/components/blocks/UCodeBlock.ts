@@ -3,10 +3,10 @@ import { customElement, property } from "lit/decorators.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import hljs from "highlight.js";
 
-import "@iyulab/components/dist/components/icon/UIcon.js";
-import "@iyulab/components/dist/components/spinner/USpinner.js";
-import "@iyulab/components/dist/components/copy-button/UCopyButton.js";
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
+import "@iyulab/components/icon";
+import "@iyulab/components/spinner";
+import "@iyulab/components/copy-button";
+import { UElement } from "@iyulab/components/base";
 import "../../utilities/icons.js";
 import { styles } from "./UCodeBlock.styles.js";
 

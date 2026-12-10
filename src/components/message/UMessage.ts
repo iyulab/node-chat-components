@@ -1,10 +1,10 @@
 ﻿import { html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { UElement } from '@iyulab/components/dist/components/UElement.js';
+import { UElement } from '@iyulab/components/base';
 import { styles } from './UMessage.styles.js';
 import { messages } from '../../utilities/messages.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 /** 메시지 variant 타입 */
 export type MessageVariant = 'default' | 'bubble';

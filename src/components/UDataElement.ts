@@ -1,4 +1,4 @@
-import { UElement } from '@iyulab/components/dist/components/UElement.js';
+import { UElement } from '@iyulab/components/base';
 
 import { HtmlBuilder } from '../utilities/HtmlBuilder.js';
 

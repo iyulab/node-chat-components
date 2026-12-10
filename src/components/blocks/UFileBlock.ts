@@ -2,15 +2,15 @@ import { html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { PropertyValues } from "lit";
 
-import "@iyulab/components/dist/components/icon/UIcon.js";
-import "@iyulab/components/dist/components/button/UButton.js";
-import { RemoveEventDetail } from "@iyulab/components/dist/events/RemoveEvent.js";
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
-import { OverlayManager } from "@iyulab/components/dist/utilities/OverlayManager.js";
+import "@iyulab/components/icon";
+import "@iyulab/components/button";
+import { RemoveEventDetail } from "@iyulab/components/events";
+import { UElement } from "@iyulab/components/base";
+import { OverlayManager } from "@iyulab/components/utilities/overlay-manager";
 import "../../utilities/icons.js";
 import { messages } from "../../utilities/messages.js";
 import { styles } from "./UFileBlock.styles.js";
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
 
 /**
  * 단일 파일을 표시하는 블록 컴포넌트입니다.

@@ -4,20 +4,20 @@ import { repeat } from "lit/directives/repeat.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
-import { compareText } from "@iyulab/components/dist/utilities/collation.js";
-import "@iyulab/components/dist/components/icon/UIcon.js";
-import "@iyulab/components/dist/components/button/UButton.js";
-import "@iyulab/components/dist/components/skeleton/USkeleton.js";
+import { compareText } from "@iyulab/components/utilities/collation";
+import "@iyulab/components/icon";
+import "@iyulab/components/button";
+import "@iyulab/components/skeleton";
 // 부수효과 import — 이 모듈이 그리는 `<u-input>` 을 등록한다(타입만 가져오면 빌드가 import 를 지워 등록되지 않는다).
-import "@iyulab/components/dist/components/input/UInput.js";
-import type { UInput } from "@iyulab/components/dist/components/input/UInput.js";
+import "@iyulab/components/input";
+import type { UInput } from "@iyulab/components/input";
 import { UDataElement } from "../UDataElement.js";
 import "../../utilities/icons.js";
 import { styles } from "./UTableBlock.styles.js";
 import { messages } from "../../utilities/messages.js";
 import { LinkActivationController } from "../../utilities/LinkActivation.js";
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * 테이블 셀 데이터 타입.

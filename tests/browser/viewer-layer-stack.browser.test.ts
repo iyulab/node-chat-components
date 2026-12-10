@@ -2,10 +2,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import '../../src/components/blocks/UFileBlock.js';
 import '../../src/components-extra/UImagesBlock.js';
-import '@iyulab/components/dist/components/dialog/UDialog.js';
+import '@iyulab/components/dialog';
 import type { UFileBlock } from '../../src/components/blocks/UFileBlock.js';
 import type { UImagesBlock } from '../../src/components-extra/UImagesBlock.js';
-import type { UDialog } from '@iyulab/components/dist/components/dialog/UDialog.js';
+import type { UDialog } from '@iyulab/components/dialog';
 
 /**
  * 파일 미리보기와 라이트박스는 화면을 덮는 층이다 — components 의 층 스택에 서서, Escape 한 번은

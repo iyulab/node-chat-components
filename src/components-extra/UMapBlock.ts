@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
+import { UElement } from "@iyulab/components/base";
 import { styles } from "./UMapBlock.styles.js";
 import { registerElementBlock } from '../utilities/ElementRegistry.js';
 import schema from './UMapBlock.schema.js';

@@ -1,7 +1,7 @@
 import { html, nothing, PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-import "@iyulab/components/dist/components/skeleton/USkeleton.js";
+import "@iyulab/components/skeleton";
 import "./UCodeBlock.js";
 import { UDataElement } from "../UDataElement.js";
 import { getElementBlockProperties, getFenceBlock } from "../../utilities/ElementRegistry.js";

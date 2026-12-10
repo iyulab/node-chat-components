@@ -1,4 +1,4 @@
-import { IconRegistry } from '@iyulab/components/dist/utilities/icons.js';
+import { IconRegistry } from '@iyulab/components/utilities/icons';
 
 /**
  * vite의 `import.meta.glob`을 사용하여 chat-components 전용 SVG 아이콘을 빌드 시점에 번들링합니다.

@@ -14,7 +14,7 @@ import { URefCard } from "../references/URefCard.js";
 import { UTableBlock } from "./UTableBlock.js";
 import { UElementBlock } from "./UElementBlock.js";
 import { getFenceBlock } from "../../utilities/ElementRegistry.js";
-import { UElement } from "@iyulab/components/dist/components/UElement.js";
+import { UElement } from "@iyulab/components/base";
 import { escapeHtmlText, escapeHtmlAttr, escapeHtmlHref, stripZeroWidth } from "../../utilities/sanitizers.js";
 import { resolveImageSource } from "../../utilities/imageSources.js";
 import { messages } from "../../utilities/messages.js";

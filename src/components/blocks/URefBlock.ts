@@ -2,7 +2,7 @@
 import { customElement, property } from 'lit/decorators.js';
 
 import '../references/URefCard.js';
-import { UElement } from '@iyulab/components/dist/components/UElement.js';
+import { UElement } from '@iyulab/components/base';
 import type { ReferenceSource } from '../../types/References.js';
 import { styles } from './URefBlock.styles.js';
 import { messages } from '../../utilities/messages.js';

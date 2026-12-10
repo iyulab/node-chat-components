@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import '../../src/components/message/UMessage.js';
 import '../../src/components/blocks/UTextBlock.js';
 import type { UMessage } from '../../src/components/message/UMessage.js';

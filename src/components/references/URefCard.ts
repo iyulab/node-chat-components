@@ -2,8 +2,8 @@
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import '@iyulab/components/dist/components/icon/UIcon.js';
-import { arrayAttrConverter } from '@iyulab/components/dist/utilities/converters.js';
+import '@iyulab/components/icon';
+import { arrayAttrConverter } from '@iyulab/components/utilities/converters';
 import { UDataElement } from '../UDataElement.js';
 import '../../utilities/icons.js';
 import { styles } from './URefCard.styles.js';
@@ -12,7 +12,7 @@ import { resolveImageSource } from '../../utilities/imageSources.js';
 import type { ReferenceImage } from '../../types/References.js';
 import { messages } from '../../utilities/messages.js';
 import { LinkActivationController } from '../../utilities/LinkActivation.js';
-import { enumeratedValues } from "@iyulab/components/dist/utilities/enumerated.js";
+import { enumeratedValues } from "@iyulab/components/utilities/enumerated";
 
 /**
  * 웹 참조 카드의 파비콘 이미지 URL 을 정한다. `undefined` 를 돌려주면 파비콘 없이 그린다.

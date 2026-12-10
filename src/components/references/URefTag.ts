@@ -2,9 +2,9 @@
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import '@iyulab/components/dist/components/tooltip/UTooltip.js';
-import '@iyulab/components/dist/components/icon/UIcon.js';
-import { UElement } from '@iyulab/components/dist/components/UElement.js';
+import '@iyulab/components/tooltip';
+import '@iyulab/components/icon';
+import { UElement } from '@iyulab/components/base';
 import '../../utilities/icons.js';
 import { styles } from './URefTag.styles.js';
 import { sanitizeHref } from '../../utilities/sanitizers.js';
