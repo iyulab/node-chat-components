@@ -257,7 +257,9 @@ export class UMarkedBlock extends UElement {
    * marked v5+는 sanitize 옵션을 제거하고 이 판단을 소비자에게 위임했다.
    */
   private renderHtml(token: Tokens.HTML | Tokens.Tag): string {
-    return escapeHtmlText(token.text);
+    const text = escapeHtmlText(token.text);
+    // 블록 HTML 은 문단이다 — 맨 글자로 두면 앞 블록이 «마지막 요소» 가 되어 둘 사이의 여백이 사라진다.
+    return "block" in token && token.block ? `<p>${text.trim()}</p>` : text;
   }
 
   /**

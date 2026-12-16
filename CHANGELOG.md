@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`u-marked-block` — no margin above its first block or below its last.** The rule that removes them was written for a
+  wrapper the element does not draw, so a one-paragraph text kept 10px below it and a text that starts with a heading kept
+  the heading's space above. Spacing around the element is now the page's alone; remove any negative margin that made up
+  for it. Raw HTML written as a block, which is shown as text, is now a paragraph of its own with the space of one.
+
 ### Changed
 
 - **Runtime dependency range follows the current minor release** (`marked` `^18.4.1`). No behaviour change.

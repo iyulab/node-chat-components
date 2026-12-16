@@ -550,25 +550,6 @@ export const styles = css`
     appearance: none;
   }
 
-  .markdown-body::before {
-    display: table;
-    content: "";
-  }
-
-  .markdown-body::after {
-    display: table;
-    clear: both;
-    content: "";
-  }
-
-  .markdown-body>*:first-child {
-    margin-top: 0 !important;
-  }
-
-  .markdown-body>*:last-child {
-    margin-bottom: 0 !important;
-  }
-
   p,
   blockquote,
   ul,
@@ -602,5 +583,18 @@ export const styles = css`
   ol:dir(rtl) .task-list-item-checkbox {
     margin-block: 0 .25em;
     margin-inline: -1.6em .2em;
+  }
+
+  /* 글의 첫 · 끝 블록의 바깥 여백은 호스트 밖으로 내지 않는다 — 간격은 놓는 쪽이 정한다. 블록은 감싸개 없이
+     그림자 뿌리 바로 아래에 그려진다(UMarkedBlock.render). */
+  li:first-child > :first-child,
+  :host > :first-child {
+    margin-top: 0;
+  }
+
+  /* 벌어진 목록은 항목 안이 문단이라 마지막 문단의 여백이 목록을 뚫고 나간다 — 목록 뒤의 간격은 목록 자신의 여백이 맡는다. */
+  li:last-child > :last-child,
+  :host > :last-child {
+    margin-bottom: 0;
   }
 `;
