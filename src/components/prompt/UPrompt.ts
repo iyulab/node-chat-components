@@ -85,7 +85,7 @@ export class UPrompt extends UElement {
         <slot name="right-actions"></slot>
         
         <u-button class="send-btn" part="send-btn"
-          variant="ghost"
+          appearance="solid"
           ?disabled=${!this.loading && !this.value}
           aria-label=${this.loading ? messages.text('stopGenerating') : messages.text('sendMessage')}
           ${delegate('click', this.handleSendButtonClick)}>

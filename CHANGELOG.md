@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **`u-prompt` — the send button names the look it has** (`appearance="solid"`). It still carried `variant="ghost"`, an
+  attribute `u-button` no longer reads, so the markup said one look and the filled default was drawn. Nothing changes on
+  screen; a style rule that matched `[variant="ghost"]` on this button must use `[appearance="solid"]`.
+
 ## [0.31.0] - 2026-12-16
 
 ### Changed — breaking
