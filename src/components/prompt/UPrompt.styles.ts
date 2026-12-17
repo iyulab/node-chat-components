@@ -92,4 +92,9 @@ export const styles = css`
     0%   { background-position: 100% 0; }
     100% { background-position: 0% 0; }
   }
+
+  /* 남는 자리를 채운다 — 인라인 style 속성은 엄격한 CSP(style-src)에 막힌다. */
+  .spacer {
+    flex: 1;
+  }
 `;

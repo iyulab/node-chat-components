@@ -77,4 +77,9 @@ export const styles = css`
   .body u-ref-card {
     width: 100%;
   }
+
+  /* 남는 자리를 채운다 — 인라인 style 속성은 엄격한 CSP(style-src)에 막힌다. */
+  .spacer {
+    flex: 1;
+  }
 `;

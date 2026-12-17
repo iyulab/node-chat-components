@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- **No block writes an inline `style` attribute**, so a page with a strict `style-src` gets no policy violations from code
+  blocks, tables, the prompt, reference cards or the image viewer (with `@iyulab/components` 4.1 or later).
 - **`u-table-block` no longer logs an error when its data is set as properties.** It reported a missing JSON script that
   only the markup form needs.
 - **`u-prompt` — the send button names the look it has** (`appearance="solid"`). It still carried `variant="ghost"`, an

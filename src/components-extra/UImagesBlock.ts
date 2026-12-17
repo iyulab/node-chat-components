@@ -138,7 +138,7 @@ export class UImagesBlock extends UElement {
         <!-- 중앙: 뷰포트 + 이전/다음 버튼(absolute 오버레이) -->
         <div class="lb-body">
           <div class="lb-viewport">
-            <div class="lb-track" style="transform:translateX(${translateX})">
+            <div class="lb-track" .style=${`transform:translateX(${translateX})`}>
               ${repeat(this.items, (img, i) => html`
                 <div class="lb-slide" ?active=${i === idx}>
                   ${this.renderLightboxImage(img)}

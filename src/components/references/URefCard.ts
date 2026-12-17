@@ -88,7 +88,7 @@ export class URefCard extends UDataElement {
             ${this.title || this.getDomainName(this.url)}
           </div>
 
-          <div style="flex: 1;"></div>
+          <div class="spacer"></div>
 
           <div class="badge" type=${this.type}>
             <u-icon

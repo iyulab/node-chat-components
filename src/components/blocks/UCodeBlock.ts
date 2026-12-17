@@ -38,7 +38,7 @@ export class UCodeBlock extends UElement {
         <span class="lang">
           ${lang}
         </span>
-        <div style="flex: 1"></div>
+        <div class="spacer"></div>
         <u-copy-button
           .value=${value}
         ></u-copy-button>

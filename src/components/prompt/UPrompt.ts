@@ -81,7 +81,7 @@ export class UPrompt extends UElement {
       
       <div class="control" part="control">
         <slot name="left-actions"></slot>
-        <div style="flex: 1;"></div>
+        <div class="spacer"></div>
         <slot name="right-actions"></slot>
         
         <u-button class="send-btn" part="send-btn"

@@ -34,7 +34,7 @@ export class URefBlock extends UElement {
         <div class="title">
           ${this.title || messages.text('references')}
         </div>
-        <div style="flex: 1;"></div>
+        <div class="spacer"></div>
         <div class="count">
           ${this.sources ? this.sources.length : 0}
         </div>

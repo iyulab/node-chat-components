@@ -18,6 +18,7 @@ render (an image URL can carry data out). When the model reads content you do no
 images outside the list are not requested and show their alt text (`Image blocked: …`). Prefixes match the
 resolved absolute URL; prefer paths to whole domains (open redirects). `data:image/…` is always shown (no
 request). Default: all allowed. Add CSP `img-src` as a second layer.
+A `style-src` without `'unsafe-inline'` works: no block writes an inline `style` attribute.
 `u-map-block` (OpenStreetMap iframe) and `u-video-block` (YouTube/Vimeo/direct) embed external content.
 `u-ref-card` requests no favicon by default.
 
