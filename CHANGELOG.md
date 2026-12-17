@@ -12,6 +12,16 @@
   alone, never inside a code or a date; code, math and bare addresses are left out. Colours:
   `--chat-highlight-background`, `--chat-highlight-color`.
 
+### Changed
+
+- **The code highlighter and the math renderer load when they are first needed.** Messages, markdown and the prompt no
+  longer bring all of `highlight.js` (1.1 MB) and KaTeX (0.27 MB) with them: an app that splits its bundle starts with
+  about a fifth of the size and loads each part with the first code block or formula, and one that does not split gets less
+  than half. Until a part arrives the code is shown without colours and the formula as its source.
+- **Code blocks colour the common languages, plus PowerShell and Dockerfile**, instead of every language Highlight.js has.
+  Add another with `registerCodeLanguage(name, definition)`. A code block in a language it does not know now shows that
+  name in its header instead of `plaintext`.
+
 ### Fixed
 
 - **No block writes an inline `style` attribute**, so a page with a strict `style-src` gets no policy violations from code

@@ -72,6 +72,7 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 
 - [`ElementPromptBuilder`](./references/utilities/prompt-builder.md) — Build LLM system prompt instructions for `block-json` extras/elements
 - [`HtmlBuilder`](./references/utilities/html-builder.md) — Build custom-element HTML strings (used internally by `u-marked-block`)
+- [`registerCodeLanguage`](./references/components/code-block.md#languages-and-loading) — Add a language to the code blocks
 
 ---
 

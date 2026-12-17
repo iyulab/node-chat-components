@@ -36,6 +36,7 @@ export default defineConfig({
         /^chart.js.*/,
         /^marked.*/,
         /^highlight.js.*/,
+        /^katex.*/,
       ],
       output: {
         preserveModules: true,

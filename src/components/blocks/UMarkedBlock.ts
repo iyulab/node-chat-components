@@ -5,6 +5,7 @@ import { unsafeHTML } from "lit/directives/unsafe-html.js";
 
 import { Marked, Parser, Tokenizer, type Tokens } from "marked";
 import { markedKatex } from "../../utilities/markedKatex.js";
+import { mathRenderer } from "../../utilities/mathRenderer.js";
 import { cjkFriendlyEmphasis } from "../../utilities/cjkFriendlyEmphasis.js";
 
 import "./UCodeBlock.js";
@@ -66,6 +67,9 @@ export class UMarkedBlock extends UElement {
 
   private readonly wordHighlighter = new WordHighlighter();
 
+  /** 수식 조판기가 도착하면 다시 그린다 — 그때까지 수식은 TeX 글자로 보인다. */
+  private readonly redraw = () => this.requestUpdate();
+
   // Marked 인스턴스: 커스텀 렌더러와 KaTeX 확장 포함
   private parser = new Marked({
     pedantic: false,
@@ -96,7 +100,7 @@ export class UMarkedBlock extends UElement {
     })
     // 한국어 · 일본어 · 중국어 옆의 강조 — `**`a.txt`**입니다` 가 별표째 남지 않게 한다(CJK-friendly 강조 규칙).
     .use(cjkFriendlyEmphasis())
-    .use(markedKatex({ output: "mathml" }));
+    .use(markedKatex(() => mathRenderer.use(this.redraw), { output: "mathml" }));
 
   // Marked 파싱 중 HTML을 임시 보관하는 플레이스홀더
   private placeholder = new HtmlPlaceholder();

@@ -11,6 +11,12 @@ import { playwright } from '@vitest/browser-playwright';
 //
 // ⚠**`include` 를 좁게 잡으면 그 밖의 테스트는 조용히 실행되지 않는다** — 실패가 아니라
 // *부재*로 나타나므로 눈에 띄지 않는다. 프로젝트를 추가할 때 그 반대편도 함께 확인할 것.
+
+/** 처음 쓸 때 불러오는 라이브러리들 — 미리 묶어 두지 않으면 시험 도중 Vite 가 새로 발견해 페이지를 다시 연다. */
+const optimizeDeps = {
+  include: ['katex', 'highlight.js/lib/common', 'highlight.js/lib/languages/powershell', 'highlight.js/lib/languages/dockerfile', 'highlight.js/lib/languages/dart'],
+};
+
 export default defineConfig({
   test: {
     projects: [
@@ -23,6 +29,7 @@ export default defineConfig({
         },
       },
       {
+        optimizeDeps,
         test: {
           name: 'browser',
           // 직렬 — 파일마다 브라우저 페이지가 함께 뜨면 여유 메모리가 바닥나 시험이 «timed out waiting for click»·
@@ -44,6 +51,7 @@ export default defineConfig({
       {
         // WebKit 표본 — 키보드 축만. 게시 전 전체 검증에서 `npm run test:webkit` 으로 돈다. 전 파일 실측(2026-11)에서 제품 차이는 0 —
         // 갈린 것은 CDP 시험 · WebKit 의 겹침 스크롤바(폭 0, macOS 처럼) · 계산된 글꼴 이름의 따옴표 표기뿐이었다.
+        optimizeDeps,
         test: {
           name: 'webkit',
           include: ['table-block-sort-keyboard', 'table-block-toolbar-buttons', 'new-tab-link-name'].map((name) => `tests/browser/${name}.browser.test.ts`),

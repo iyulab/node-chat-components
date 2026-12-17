@@ -112,7 +112,8 @@ u-marked-block.value
 @iyulab/components   ← peer dependency
         ↓
 @iyulab/chat-components
-        ├── marked + marked-katex-extension  (markdown parsing)
-        ├── highlight.js                      (code highlighting)
-        └── chart.js/auto                     (chart rendering)
+        ├── marked          (markdown parsing)
+        ├── katex           (math — loaded with the first formula)
+        ├── highlight.js    (code colours — loaded with the first code block)
+        └── chart.js/auto   (chart rendering, /extra only)
 ```

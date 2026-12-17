@@ -28,4 +28,5 @@ export * from './utilities/PromptBuilder.js';
 export * from './utilities/ElementRegistry.js';
 export * from './utilities/sanitizers.js';
 export * from './utilities/imageSources.js';
+export { registerCodeLanguage } from './utilities/codeHighlighter.js';
 import './utilities/icons.js';

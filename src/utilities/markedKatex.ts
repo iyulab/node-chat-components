@@ -1,4 +1,4 @@
-import katex, { type KatexOptions } from "katex";
+import type { KatexOptions } from "katex";
 import type { MarkedExtension, TokenizerAndRendererExtension, TokenizerThis, Tokens } from "marked";
 
 /**
@@ -39,6 +39,15 @@ const INLINE_RULE = /^(\${1,2})(?!\$)((?:\\.|[^\\\n])*?(?:\\.|[^\\\n$]))\1(?=[\s
 /** `$$` 가 각각 자기 줄에 있는 형태. */
 const BLOCK_RULE = /^(\${1,2})\n((?:\\[^]|[^\\])+?)\n\1(?:\n|$)/;
 
+/** KaTeX 에서 이 확장이 쓰는 것. */
+export type KatexRenderer = Pick<typeof import("katex").default, "renderToString">;
+
+/**
+ * 지금 쓸 수 있는 KaTeX — 아직 없으면 `undefined`. 구분자 규칙에 맞는 구간을 만났을 때만 부르므로, 부르는 것이 곧 «수식이
+ * 나왔다» 는 신호다(불러오기를 여기서 시작한다). 없는 동안 그 구간은 못 읽은 구간처럼 글자로 남는다.
+ */
+export type KatexSource = () => KatexRenderer | undefined;
+
 /** 이 확장이 만드는 토큰 — `marked` 의 `Tokens.Generic` 에 두 필드를 더한 형태. */
 interface KatexToken {
   type: "inlineKatex" | "blockKatex";
@@ -57,12 +66,15 @@ export type MarkedKatexOptions = Omit<KatexOptions, "displayMode" | "throwOnErro
  * `throwOnError: false` 는 답이 아니다 — 못 읽는 구간의 앞뒤 문장을 오류 모양의 수식으로 삼키기 때문이다.
  */
 function readToken(
+  source: KatexSource,
   options: MarkedKatexOptions,
   type: KatexToken["type"],
   raw: string,
   text: string,
   displayMode: boolean,
 ): KatexToken | undefined {
+  const katex = source();
+  if (!katex) return undefined;
   let html: string;
   try {
     html = katex.renderToString(text, { ...options, displayMode, throwOnError: true });
@@ -76,7 +88,7 @@ function render(token: KatexToken, newlineAfter: boolean): string {
   return newlineAfter ? `${token.html}\n` : token.html;
 }
 
-function inlineKatex(options: MarkedKatexOptions): TokenizerAndRendererExtension {
+function inlineKatex(source: KatexSource, options: MarkedKatexOptions): TokenizerAndRendererExtension {
   return {
     name: "inlineKatex",
     level: "inline",
@@ -111,7 +123,7 @@ function inlineKatex(options: MarkedKatexOptions): TokenizerAndRendererExtension
       const match = src.match(INLINE_RULE);
       if (!match) return undefined;
       if (reopensFailedSpan(this.lexer, src)) return undefined;
-      const token = readToken(options, "inlineKatex", match[0], match[2].trim(), match[1].length === 2);
+      const token = readToken(source, options, "inlineKatex", match[0], match[2].trim(), match[1].length === 2);
       if (!token) failedSpans.set(this.lexer, { src, length: match[0].length });
       return token as unknown as Tokens.Generic | undefined;
     },
@@ -141,14 +153,14 @@ function reopensFailedSpan(lexer: object, src: string): boolean {
   return before !== " ";
 }
 
-function blockKatex(options: MarkedKatexOptions): TokenizerAndRendererExtension {
+function blockKatex(source: KatexSource, options: MarkedKatexOptions): TokenizerAndRendererExtension {
   return {
     name: "blockKatex",
     level: "block",
     tokenizer(src: string) {
       const match = src.match(BLOCK_RULE);
       if (!match) return undefined;
-      return readToken(options, "blockKatex", match[0], match[2].trim(), match[1].length === 2) as unknown as
+      return readToken(source, options, "blockKatex", match[0], match[2].trim(), match[1].length === 2) as unknown as
         | Tokens.Generic
         | undefined;
     },
@@ -161,8 +173,9 @@ function blockKatex(options: MarkedKatexOptions): TokenizerAndRendererExtension 
 /**
  * `marked.use()` 에 넘길 수식 확장을 만든다.
  *
+ * @param source 쓸 KaTeX 를 주는 함수 — 처음 수식이 나올 때 불러올 수 있게 값이 아니라 함수다.
  * @param options KaTeX 렌더 옵션(`displayMode` 제외 — 구분자가 정한다).
  */
-export function markedKatex(options: MarkedKatexOptions = {}): MarkedExtension {
-  return { extensions: [inlineKatex(options), blockKatex(options)] };
+export function markedKatex(source: KatexSource, options: MarkedKatexOptions = {}): MarkedExtension {
+  return { extensions: [inlineKatex(source, options), blockKatex(source, options)] };
 }

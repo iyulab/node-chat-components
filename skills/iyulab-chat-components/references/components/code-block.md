@@ -23,6 +23,27 @@ Syntax-highlighted code block powered by Highlight.js. Shows a language label an
 
 ---
 
+## Languages and loading
+
+The highlighter loads with the first code that has colours to draw, not with the element. Until it arrives — and if it
+cannot be loaded — the same text is shown without colours, on the same lines. Code marked `text` or without a language
+never loads it.
+
+Known languages are Highlight.js's [common set](https://github.com/highlightjs/highlight.js/blob/main/SUPPORTED_LANGUAGES.md)
+(JavaScript, TypeScript, Python, Java, C#, C++, Go, Rust, SQL, JSON, YAML, Bash, HTML/XML, CSS and more) plus PowerShell and
+Dockerfile. Add others once at startup:
+
+```ts
+import { registerCodeLanguage } from '@iyulab/chat-components';
+import dart from 'highlight.js/lib/languages/dart';
+
+registerCodeLanguage('dart', dart);
+```
+
+Code in an unknown language keeps its name in the header and is shown as plain text.
+
+---
+
 ## Sizing
 
 **There is no vertical cap.** Long code grows to its content rather than folding — measured: 200
@@ -39,7 +60,7 @@ follows this same contract.
 
 | Property | Type | Default | Reflect | Description |
 |----------|------|---------|---------|-------------|
-| `lang` | `string` | `'plaintext'` | ✓ | Code language. Falls back to `plaintext` if not supported by Highlight.js |
+| `lang` | `string` | `'plaintext'` | ✓ | Code language. One the highlighter does not know is shown without colours — see [Languages and loading](#languages-and-loading) |
 | `value` | `string` | `undefined` | — | Code content. Can also be set via slot `textContent` |
 | `headless` | `boolean` | `false` | ✓ | Hides the header (language label + copy button) |
 

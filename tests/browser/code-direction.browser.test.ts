@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import '../../src/index.js';
+import { codeHighlighter } from '../../src/utilities/codeHighlighter.js';
 
 /**
  * Code reads left to right whatever the page's direction is. In a right-to-left page a code line took the page as its
@@ -11,6 +12,8 @@ import '../../src/index.js';
 const CODE = 'foo(bar);';
 let host: HTMLElement;
 afterEach(() => host?.remove());
+// The highlighter loads with the first code block; here the coloured code is what is measured.
+beforeAll(() => codeHighlighter.load());
 
 /** Every text node under `root`, looking through open shadow roots. */
 function deepText(root: Node, out: Text[] = []): Text[] {

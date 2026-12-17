@@ -27,7 +27,7 @@ The primary block for LLM text output. Parses markdown and handles several speci
 | Regular markdown | HTML (headings, bold, lists, links…) |
 | `` ```lang ``` `` | `u-code-block` |
 | `\| table \|` | `u-table-block` |
-| KaTeX `$...$` | MathML via `marked-katex-extension` |
+| KaTeX `$...$` | MathML. KaTeX loads with the first formula; until then the source is shown |
 | `` ```block-json ``` `` | `u-element-block` → extra component (see [docs/extras-system.md](./extras-system.md)) |
 | `refs` citations | `u-ref-tag` inserted inline |
 

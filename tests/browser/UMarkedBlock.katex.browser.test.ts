@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import '../../src/components/blocks/UMarkedBlock.js';
 import type { UMarkedBlock } from '../../src/components/blocks/UMarkedBlock.js';
+import { mathRenderer } from '../../src/utilities/mathRenderer.js';
 
 /**
  * **수식 렌더의 «현행 출력»을 고정하는 회귀**.
@@ -35,6 +36,8 @@ import type { UMarkedBlock } from '../../src/components/blocks/UMarkedBlock.js';
  * 자기 목적을 배반한다.
  */
 describe('UMarkedBlock — KaTeX 렌더 계약 (교체 전 고정)', () => {
+  // 조판기는 첫 수식에서 불러온다(`lazy-libraries` 가 잰다) — 여기서는 도착한 뒤의 출력만 본다.
+  beforeAll(() => mathRenderer.load());
   beforeEach(() => {
     document.body.innerHTML = '';
   });
