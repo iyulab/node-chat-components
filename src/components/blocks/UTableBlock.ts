@@ -1,4 +1,4 @@
-﻿import { html } from "lit";
+﻿import { html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { ifDefined } from "lit/directives/if-defined.js";
@@ -15,6 +15,8 @@ import { UDataElement } from "../UDataElement.js";
 import "../../utilities/icons.js";
 import { styles } from "./UTableBlock.styles.js";
 import { messages } from "../../utilities/messages.js";
+import { WordHighlighter } from "../../utilities/wordHighlight.js";
+import { wordHighlightStyles } from "../../utilities/wordHighlight.styles.js";
 import { LinkActivationController } from "../../utilities/LinkActivation.js";
 import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
 import { Locale } from '@iyulab/components/utilities/locale';
@@ -38,6 +40,9 @@ export interface TableCell {
   /** 셀 내용의 정렬 방식. 기본값은 "left" */
   align: "left" | "center" | "right" | null;
 }
+
+/** 바닥 줄 — 셀을 그대로 주거나, 보이는 행을 받아 셀을 내는 함수로 준다. */
+export type TableFooter = TableCell[] | ((rows: TableCell[][]) => TableCell[]);
 
 /** 검색어 하이라이트의 등록 이름 — 스타일의 `::highlight(u-table-block-search)` 와 같다. */
 const SEARCH_HIGHLIGHT = 'u-table-block-search';
@@ -77,12 +82,21 @@ export class UTableBlock extends UDataElement {
   /** 렌더된 링크를 누르면 `link-activate` 로 호스트에 묻는다(`LinkActivation`). */
   protected readonly linkActivation = new LinkActivationController(this);
 
-  static styles = [super.styles, styles];
+  static styles = [super.styles, styles, wordHighlightStyles];
 
   /** 테이블 헤더 목록. 각 헤더는 { text, align } 형식입니다. */
   @property({ type: Array }) headers: TableCell[] = [];
   /** 테이블 행 목록. 각 행은 셀 배열입니다. */
   @property({ type: Array }) rows: TableCell[][] = [];
+  /**
+   * 표 아래의 바닥 줄(합계). 무엇을 더할지는 앱이 정한다 — 비율 · 단가처럼 더하면 뜻이 없는 칸은 글자를 비운다.
+   * 배열은 적힌 그대로 보이고 검색해도 바뀌지 않는다. 함수는 검색으로 남은 행을 받아 다시 불린다(그릴 때마다 — 싸게 둘 것).
+   */
+  @property({ type: Array }) footer?: TableFooter;
+  /** 내려받는 파일에 바닥 줄을 넣는다 — 함수로 준 바닥 줄은 파일의 행(전체)으로 부른다. */
+  @property({ type: Boolean, attribute: 'footer-in-download' }) footerInDownload: boolean = false;
+  /** 셀에서 표시할 낱말들 — `u-marked-block` 의 `highlights` 와 같다. */
+  @property({ type: Array }) highlights?: string[];
 
   @state() private loading: boolean = false;
   @state() private sort: SortState = { index: -1, dir: "asc" };
@@ -95,18 +109,34 @@ export class UTableBlock extends UDataElement {
   private searchTimer: number | null = null;
   /** 이 표가 공유 하이라이트에 더한 범위 — 다시 그릴 때·떼어질 때 걷는다. */
   private searchRanges: Range[] = [];
+  private readonly wordHighlighter = new WordHighlighter();
 
   protected updated(): void {
     this.paintSearch();
+    this.wordHighlighter.paint(this.shadowRoot?.querySelector('table'), this.highlights);
+  }
+
+  /** 속성으로만 쓰는 표에는 읽을 스크립트가 없다 — 오류가 아니다. */
+  protected override async load(data?: object): Promise<void> {
+    if (!data && !this.querySelector('script[type="application/json"]')) return;
+    return super.load(data);
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    // 떼어질 때 걷은 하이라이트를 다시 그린다.
+    this.requestUpdate();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.clearSearchRanges();
+    this.wordHighlighter.clear();
   }
 
   render() {
     const rows = this.getFilteredSortedRows();
+    const footer = this.footerCells(rows);
 
     return html`<div class="base" part="base">
       <div class="toolbar">
@@ -186,9 +216,31 @@ export class UTableBlock extends UDataElement {
                 </tr>
             `)}
           </tbody>
+          ${footer.length ? html`
+            <tfoot>
+              <tr>
+                ${repeat(footer, (_, i) => i, cell => html`
+                  <td align=${ifDefined(cell.align ?? undefined)}>
+                    <div class="cell"><bdi>${this.cellContent(cell)}</bdi></div>
+                  </td>
+                `)}
+              </tr>
+            </tfoot>` : nothing}
         </table>
       </div>
     </div>`;
+  }
+
+  private footerCells(rows: TableCell[][]): TableCell[] {
+    return (typeof this.footer === 'function' ? this.footer(rows) : this.footer) ?? [];
+  }
+
+  /** 파일에 싣는 줄들 — 머리 · 행 전체 · (골랐으면) 바닥 줄. 화면의 검색과 정렬은 파일에 영향을 주지 않는다. */
+  private downloadLines(): string[][] {
+    const lines = [this.headers, ...this.rows];
+    const footer = this.footerInDownload ? this.footerCells(this.rows) : [];
+    if (footer.length) lines.push(footer);
+    return lines.map(line => line.map(cell => cell.text));
   }
 
   /** 셀 내용 — 서식 마크업(`html`)이 있으면 그것을, 없으면 글자(`text`)를 그린다. */
@@ -305,10 +357,7 @@ export class UTableBlock extends UDataElement {
     const escCsv = (v: string) => (v.includes(",") || v.includes('"') || v.includes("\n"))
       ? `"${v.replace(/"/g, '""')}"`
       : v;
-    const lines = [
-      this.headers.map(h => escCsv(h.text)).join(","),
-      ...this.rows.map(row => row.map(cell => escCsv(cell.text)).join(","))
-    ];
+    const lines = this.downloadLines().map(line => line.map(escCsv).join(","));
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     this.triggerDownload(`table-${Date.now()}.csv`, blob);
   }
@@ -329,8 +378,7 @@ export class UTableBlock extends UDataElement {
       `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"`,
       ` xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`,
       `<Worksheet ss:Name="Sheet1"><Table>`,
-      row(this.headers.map(h => h.text)),
-      ...this.rows.map(r => row(r.map(c => c.text))),
+      ...this.downloadLines().map(row),
       `</Table></Worksheet></Workbook>`
     ].join("\n");
 

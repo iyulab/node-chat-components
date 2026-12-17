@@ -51,6 +51,32 @@ code follows that component's contract (no vertical cap; long lines scroll horiz
 |----------|------|---------|-------------|
 | `value` | `string` | `undefined` | Markdown text to render |
 | `refs` | `ReferenceCitation[]` | `undefined` | Citation list. `u-ref-tag` elements are automatically inserted at `startIndex`/`endIndex` positions |
+| `highlights` | `string[]` | `undefined` | Words to mark in the rendered text. See [Highlights](#highlights) |
+
+## Highlights
+
+Marks words the app vouches for — for example the numbers of an answer that are really in the query result, so a
+reader can tell them from ones the model made up.
+
+```html
+<u-marked-block
+  .value=${"Sales were **1,350,000** won, up 12%."}
+  .highlights=${['1350000']}
+></u-marked-block>
+```
+
+| Rule | Example |
+|------|---------|
+| A number matches by value — thousands separators, trailing decimal zeros and a leading `+` do not matter; the minus sign does | `1350000` marks `1,350,000`; `5` does not mark `-5` |
+| A word with a digit must stand alone, not as a part of a longer code, date, decimal or range | `7` does not mark `E2P-7JSI0O0`; `12` does not mark `2026-12-17` or `12kg` |
+| Other words match as written (case-sensitive) and whole | `Seoul` does not mark `Seoulite` |
+| Korean, Chinese and Japanese text right after or before a word does not block it | `1350000` marks `1,350,000원은` |
+
+Text split by bold or a link is read as one. Code, math, citation tags and links whose text is their address are left
+out. Table cells are marked too. Set the colours with `--chat-highlight-background` and `--chat-highlight-color`.
+
+The marks are painted with the CSS Custom Highlight API: the text and its copy are unchanged, a browser without the API
+shows plain text, and a screen reader does not announce them — say in the text itself anything a reader must not miss.
 
 ## Events
 
@@ -65,6 +91,7 @@ Vendored from GitHub's markdown theme — light values shown, dark auto-applies 
 
 | Property | Description |
 |----------|-------------|
+| `--chat-highlight-background` / `--chat-highlight-color` | Background and text colour of `highlights` (default: a light primary tint, text colour unchanged). Also read by `u-table-block` |
 | `--fgColor-default` / `--fgColor-muted` / `--fgColor-accent` | Body text / secondary text / link color |
 | `--bgColor-default` / `--bgColor-muted` / `--bgColor-neutral-muted` / `--bgColor-attention-muted` | Body / code+table-stripe / hr+badge / warning-callout background |
 | `--borderColor-default` / `--borderColor-muted` / `--borderColor-neutral-muted` | Table and blockquote border weights |

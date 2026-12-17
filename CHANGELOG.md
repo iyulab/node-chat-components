@@ -2,8 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`u-table-block` — `footer`**, a row under the table for totals. Give the cells, or a function that gets the rows on
+  screen, so the total follows the search. It stays visible while the rows scroll and takes no part in search or sort.
+  `footer-in-download` also writes it to the CSV/XLS file, which leaves it out by default.
+- **`u-marked-block` and `u-table-block` — `highlights`**, words to mark in the rendered text, such as the numbers of an
+  answer that are really in its data. Numbers match by value (`1350000` marks `1,350,000`) and only when they stand
+  alone, never inside a code or a date; code, math and bare addresses are left out. Colours:
+  `--chat-highlight-background`, `--chat-highlight-color`.
+
 ### Fixed
 
+- **`u-table-block` no longer logs an error when its data is set as properties.** It reported a missing JSON script that
+  only the markup form needs.
 - **`u-prompt` — the send button names the look it has** (`appearance="solid"`). It still carried `variant="ghost"`, an
   attribute `u-button` no longer reads, so the markup said one look and the filled default was drawn. Nothing changes on
   screen; a style rule that matched `[variant="ghost"]` on this button must use `[appearance="solid"]`.

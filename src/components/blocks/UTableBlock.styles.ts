@@ -189,6 +189,18 @@ export const styles = css`
     vertical-align: top;
   }
 
+  /* 바닥 줄은 머리처럼 스크롤 상자에 붙는다 — 긴 표에서도 합계가 보인다. 칸의 면을 칠해 아래로 지나가는 행을 가린다. */
+  tfoot {
+    position: sticky;
+    bottom: 0;
+  }
+  tfoot td {
+    background-color: var(--u-neutral-100);
+    border-top: 2px solid var(--u-border-color);
+    border-bottom: none;
+    font-weight: 600;
+  }
+
   /* physical-ok: the markdown column marker (:--- / ---:) names a screen side, not a reading direction */
   th[align="left"], td[align="left"] {
     text-align: left; 

@@ -94,6 +94,31 @@ fill — and as tall as the search box, so the toolbar reads as one line under t
 |----------|------|---------|-------------|
 | `headers` | `TableCell[]` | `[]` | Header cells, each with `text`, optional `html` and `align` |
 | `rows` | `TableCell[][]` | `[]` | Row data; each row is an array of `TableCell` |
+| `footer` | `TableFooter` | — | A row under the table, such as totals: cells, or a function from the rows on screen to cells. See [Footer](#footer) |
+| `footerInDownload` | `boolean` | `false` | Also writes the footer as the last line of the CSV/XLS file (attribute `footer-in-download`) |
+| `highlights` | `string[]` | — | Words to mark in the cells. Same matching as [`u-marked-block`](./marked-block.md#highlights), which passes its own to the tables it renders |
+
+## Footer
+
+The app decides what the row says — the table does not add numbers up by itself, because a sum of ratios or unit
+prices means nothing. Leave such a cell's `text` empty.
+
+```ts
+const sum = (rows: TableCell[][], i: number) => rows.reduce((n, row) => n + Number(row[i].text), 0);
+
+table.footer = (rows) => [
+  { text: 'Total', align: null },
+  { text: String(sum(rows, 1)), align: 'right' },
+  { text: '', align: null },            // progress rate — not added up
+];
+```
+
+A function receives the rows on screen (filtered by the search, in the sorted order) and runs on every render, so the
+total follows the search. An array is shown as given and stays the same while the reader searches. The footer does not
+take part in search, sort or the row count, and stays visible at the bottom while the rows scroll.
+
+Downloads leave the footer out; with `footerInDownload` it is the last line. A download always holds every row, so a
+function is called with all of them there.
 
 ## Events
 
@@ -125,6 +150,8 @@ interface TableCell {
   html?: string;
   align: 'left' | 'center' | 'right' | null;
 }
+
+type TableFooter = TableCell[] | ((rows: TableCell[][]) => TableCell[]);
 ```
 
 `text` is plain text: it is shown as written (markup in it appears as characters), and search, sort and the
@@ -138,5 +165,5 @@ string in `html`.
 |---------|-------------|
 | Column sort | Click a header to sort asc/desc |
 | Search filter | Search bar filters rows by `text` (debounced) and highlights the matches without changing the cell markup (CSS Custom Highlight API; no highlight where the browser lacks it) |
-| CSV download | Downloads current filtered/sorted data as CSV |
-| XLS download | Downloads as Excel file |
+| CSV download | Downloads every row in its original order — the search and the sort do not change the file |
+| XLS download | The same rows as an Excel file |

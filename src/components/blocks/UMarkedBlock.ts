@@ -23,6 +23,8 @@ import type { ReferenceCitation } from "../../types/References.js";
 import { HtmlPlaceholder, stripRefPlaceholders, extractRefPlaceholders } from "../../utilities/HtmlPlaceholder.js";
 import { styles } from "./UMarkedBlock.styles.js";
 import { LinkActivationController } from "../../utilities/LinkActivation.js";
+import { WordHighlighter } from "../../utilities/wordHighlight.js";
+import { wordHighlightStyles } from "../../utilities/wordHighlight.styles.js";
 
 /**
  * 마크다운 컨텐츠를 렌더링하는 컴포넌트입니다.
@@ -50,12 +52,19 @@ export class UMarkedBlock extends UElement {
   /** 렌더된 링크를 누르면 `link-activate` 로 호스트에 묻는다(`LinkActivation`). */
   protected readonly linkActivation = new LinkActivationController(this);
 
-  static styles = [super.styles, styles];
+  static styles = [super.styles, styles, wordHighlightStyles];
 
   /** 마크다운 컨텐츠를 렌더링할 때 사용할 값입니다. */
   @property({ type: String }) value?: string;
   /** 컨텐츠의 인용 출처들입니다. */
   @property({ type: Array }) refs?: ReferenceCitation[];
+  /**
+   * 글에서 표시할 낱말들 — 예: 근거 자료에 실제로 있는 값. 혼자 서 있는 낱말만 맞고(코드 `E2P-7JSI` 안의 7 은 아니다),
+   * 숫자는 값으로 견준다(`1350000` = `1,350,000`). 코드 · 수식 · 주소가 곧 글자인 링크는 빠진다. 표는 셀에서 표시한다.
+   */
+  @property({ type: Array }) highlights?: string[];
+
+  private readonly wordHighlighter = new WordHighlighter();
 
   // Marked 인스턴스: 커스텀 렌더러와 KaTeX 확장 포함
   private parser = new Marked({
@@ -110,9 +119,18 @@ export class UMarkedBlock extends UElement {
     // block-json 이 스켈레톤에 굳는다. 타이머와 함께 그 상태도 되돌린다.
     clearTimeout(this.queuedTimer);
     clearTimeout(this.streamingTimer);
+    this.wordHighlighter.clear();
     this.queued = false;
     this.streaming = false;
     super.disconnectedCallback();
+  }
+
+  protected updated(changedProperties: PropertyValues): void {
+    super.updated(changedProperties);
+    // 블록 HTML 이 같으면 노드도 그대로지만, 글이 자라면 새 글자 노드가 생긴다 — 그릴 때마다 다시 찾는다.
+    this.wordHighlighter.paint(this.shadowRoot, this.highlights);
+    // 표는 자기 섀도에 글자를 그린다. 데이터(JSON)에 싣지 않고 속성으로 넘긴다 — 낱말이 바뀌어도 표가 다시 만들어지지 않는다.
+    this.shadowRoot?.querySelectorAll<UTableBlock>("u-table-block").forEach((table) => { table.highlights = this.highlights; });
   }
 
   protected shouldUpdate(_changedProperties: PropertyValues): boolean {
