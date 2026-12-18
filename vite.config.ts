@@ -23,6 +23,7 @@ export default defineConfig({
       entry: [
         resolve(__dirname, 'src/index.ts'),
         resolve(__dirname, 'src/extra.ts'),
+        resolve(__dirname, 'src/code-highlighting.ts'),
       ],
       formats: ['es'],
       fileName: (format, entry) => {

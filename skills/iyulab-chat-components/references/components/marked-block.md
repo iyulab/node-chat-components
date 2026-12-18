@@ -6,7 +6,7 @@ import '@iyulab/chat-components/dist/components/blocks/UMarkedBlock.js';
 
 **Tag:** `u-marked-block`
 
-Renders markdown text to HTML. Supports KaTeX math equations (KaTeX loads with the first formula; until then its source is shown), code syntax highlighting, inline citation tag injection, and special handling for `block-json` code fences (the [extra system](../extra-system.md)). Applying an 80ms debounce makes it suitable for LLM streaming.
+Renders markdown text to HTML. Supports KaTeX math equations (KaTeX loads with the first formula; until then its source is shown), code syntax highlighting (opt-in — see [Languages and loading](./code-block.md#languages-and-loading)), inline citation tag injection, and special handling for `block-json` code fences (the [extra system](../extra-system.md)). Applying an 80ms debounce makes it suitable for LLM streaming.
 
 **Special code fence:**
 - `` ```block-json `` → automatically rendered via [`u-element-block`](./element-block.md)

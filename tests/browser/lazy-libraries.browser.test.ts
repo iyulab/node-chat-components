@@ -81,7 +81,7 @@ describe('heavy libraries load with the first code or formula', () => {
 
 describe('LazyModule', () => {
   it('asks every waiting place to draw again once, and none when the library did not load', async () => {
-    const ok = new LazyModule(async () => 'lib', 'x');
+    const ok = new LazyModule('x', async () => 'lib');
     const draw = vi.fn();
     expect(ok.use(draw)).toBeUndefined();
     expect(ok.use(draw)).toBeUndefined();
@@ -92,7 +92,7 @@ describe('LazyModule', () => {
 
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const importer = vi.fn(() => Promise.reject(new Error('offline')));
-    const bad = new LazyModule<string>(importer, 'It did not load.');
+    const bad = new LazyModule<string>('It did not load.', importer);
     const never = vi.fn();
     bad.use(never);
     await bad.load();
@@ -102,5 +102,20 @@ describe('LazyModule', () => {
     expect(importer).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+  it('without an importer it gives nothing and keeps nobody waiting; one provided later loads once', async () => {
+    const lib = new LazyModule<string>('x');
+    const draw = vi.fn();
+    expect(lib.use(draw)).toBeUndefined();
+    expect(await lib.load()).toBeUndefined();
+    const importer = vi.fn(async () => 'lib');
+    lib.provide(importer);
+    lib.provide(async () => 'other');
+    expect(lib.use(draw)).toBeUndefined();
+    await lib.load();
+    await wait(0);
+    expect(draw).toHaveBeenCalledTimes(1);
+    expect(lib.use(draw)).toBe('lib');
+    expect(importer).toHaveBeenCalledTimes(1);
   });
 });

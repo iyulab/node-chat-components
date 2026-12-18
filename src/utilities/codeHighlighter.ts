@@ -6,24 +6,21 @@ const extraLanguages = new Map<string, LanguageFn>();
 let loaded: HLJSApi | undefined;
 
 /**
- * 코드 강조기 — 색을 입힐 코드가 처음 나올 때 불러온다. 모든 언어(약 1.1MB) 대신 highlight.js 의 «흔한 언어» 묶음에 답 글에
- * 자주 나오는 둘(PowerShell · Dockerfile)을 더했다. 나머지는 앱이 `registerCodeLanguage` 로 더한다.
+ * 코드 강조기. 요소는 highlight.js 를 참조하지 않는다 — 번들러는 동적 import 도 따라가므로, 참조만 해도 쓰지 않는 앱의 빌드
+ * 산출물에 그 청크(와 그 안의 바깥 주소)가 남는다. 켜는 것은 `code-highlighting` 진입점이고(배럴은 그것을 함께 싣는다),
+ * 켜지 않으면 코드는 색 없이 그려진다.
  */
-export const codeHighlighter = new LazyModule<HLJSApi>(async () => {
-  const [{ default: hljs }, { default: powershell }, { default: dockerfile }] = await Promise.all([
-    import('highlight.js/lib/common'),
-    import('highlight.js/lib/languages/powershell'),
-    import('highlight.js/lib/languages/dockerfile'),
-  ]);
-  hljs.registerLanguage('powershell', powershell);
-  hljs.registerLanguage('dockerfile', dockerfile);
+export const codeHighlighter = new LazyModule<HLJSApi>('The code highlighter did not load; code blocks are shown without colours.');
+
+/** 진입점이 넘기는 강조기에 앱이 더한 언어를 싣는다. */
+export function withExtraLanguages(hljs: HLJSApi): HLJSApi {
   extraLanguages.forEach((language, name) => hljs.registerLanguage(name, language));
   return (loaded = hljs);
-}, 'The code highlighter did not load; code blocks are shown without colours.');
+}
 
 /**
  * Adds a language to code blocks, beyond the common ones they know. Call it once at startup — blocks that are already
- * coloured are not drawn again.
+ * coloured are not drawn again. Colours need the `code-highlighting` entry (the package root brings it).
  *
  * @example
  * import dart from 'highlight.js/lib/languages/dart';

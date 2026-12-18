@@ -37,6 +37,8 @@
     "./src/components/*/U*.ts",
     "./dist/extra.js",
     "./src/extra.ts",
+    "./dist/code-highlighting.js",
+    "./src/code-highlighting.ts",
     "./dist/index.js",
     "./src/index.ts",
     "./dist/utilities/icons.js",
@@ -49,6 +51,7 @@
       "import": "./src/index.js"
     },
     "./extra": "./src/extra.js",
+    "./code-highlighting": "./src/code-highlighting.js",
     "./dist/*": "./src/*",
     "./react": "./dist/react/index.js",
     "./react/*": "./dist/react/*"

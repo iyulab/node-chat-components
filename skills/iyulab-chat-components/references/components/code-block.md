@@ -25,9 +25,19 @@ Syntax-highlighted code block powered by Highlight.js. Shows a language label an
 
 ## Languages and loading
 
-The highlighter loads with the first code that has colours to draw, not with the element. Until it arrives — and if it
-cannot be loaded — the same text is shown without colours, on the same lines. Code marked `text` or without a language
-never loads it.
+Colours are opt-in. The package root (`import '@iyulab/chat-components'`) turns them on; an app that imports elements by
+their own paths adds one line, before the first code block is drawn:
+
+```ts
+import '@iyulab/chat-components/code-highlighting';
+```
+
+Without it the element does not reference Highlight.js at all, so no highlighter chunk lands in the build output and code
+is shown as plain text.
+
+With it, the highlighter loads with the first code that has colours to draw, not with the element. Until it arrives — and
+if it cannot be loaded — the same text is shown without colours, on the same lines. Code marked `text` or without a
+language never loads it.
 
 Known languages are Highlight.js's [common set](https://github.com/highlightjs/highlight.js/blob/main/SUPPORTED_LANGUAGES.md)
 (JavaScript, TypeScript, Python, Java, C#, C++, Go, Rust, SQL, JSON, YAML, Bash, HTML/XML, CSS and more) plus PowerShell and

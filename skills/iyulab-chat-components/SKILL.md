@@ -27,6 +27,7 @@ Import individual components (tree-shakable):
 ```ts
 import '@iyulab/chat-components/dist/components/message/UMessage.js';
 import '@iyulab/chat-components/dist/components/prompt/UPrompt.js';
+import '@iyulab/chat-components/code-highlighting';   // code colours — the package root brings this itself
 ```
 
 > For detailed setup and usage patterns, see [./references/usage.md](./references/usage.md).

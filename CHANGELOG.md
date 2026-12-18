@@ -14,6 +14,10 @@
 
 ### Changed
 
+- **Breaking: code colours are opt-in for elements imported by their own paths.** The package root still turns them on.
+  An app that imports `dist/components/…` paths adds `import '@iyulab/chat-components/code-highlighting'` once, before the
+  first code block is drawn; without it code is shown as plain text and the element does not reference `highlight.js`, so
+  no highlighter chunk (or the address in its console warning) lands in the build output.
 - **The code highlighter and the math renderer load when they are first needed.** Messages, markdown and the prompt no
   longer bring all of `highlight.js` (1.1 MB) and KaTeX (0.27 MB) with them: an app that splits its bundle starts with
   about a fifth of the size and loads each part with the first code block or formula, and one that does not split gets less

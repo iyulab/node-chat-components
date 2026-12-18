@@ -114,6 +114,7 @@ u-marked-block.value
 @iyulab/chat-components
         ├── marked          (markdown parsing)
         ├── katex           (math — loaded with the first formula)
-        ├── highlight.js    (code colours — loaded with the first code block)
+        ├── highlight.js    (code colours — only with the code-highlighting entry or the package root;
+        │                    loaded with the first code block)
         └── chart.js/auto   (chart rendering, /extra only)
 ```
