@@ -27,6 +27,15 @@ describe('chat-components 새 창 링크의 접근성 이름', () => {
     await expect.element(page.getByRole('link', { name: '1 (opens in a new tab)' })).toBeInTheDocument();
   });
 
+  it('u-ref-tag — 주소가 없으면 새 창을 말하지 않고, 키보드로 출처 카드를 연다', async () => {
+    document.body.innerHTML = '<u-ref-tag>2<div slot="tooltip">Manual, p. 32</div></u-ref-tag>';
+    await settle('u-ref-tag');
+    const root = document.querySelector('u-ref-tag')!.shadowRoot!;
+    expect(root.querySelector('u-icon, .new-tab-hint')).toBeNull();
+    root.querySelector('a')!.focus();
+    await expect.poll(() => root.querySelector('u-tooltip')!.hasAttribute('open')).toBe(true);
+  });
+
   it('u-ref-card — 카드 제목과 함께 새 창 알림이 이름에 든다', async () => {
     document.body.innerHTML = '<u-ref-card type="web" url="https://example.com/b" title="Doc"></u-ref-card>';
     await settle('u-ref-card');

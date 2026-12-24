@@ -53,9 +53,6 @@ export const styles = css`
     background-color: transparent;
     box-shadow: none;
   }
-  u-tooltip[visible] {
-    opacity: 1;
-  }
   /* 새 창 알림 — 화면에는 없고 접근성 이름에만 붙는다(KWCAG 7.2.1). */
   .new-tab-hint {
     ${visuallyHidden}

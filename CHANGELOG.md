@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- `u-ref-tag` without an `href`: it showed the «opens in a new tab» icon and words though there was nothing to open, and the source
+  card could not be reached with the keyboard.
 - Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
   the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
 
