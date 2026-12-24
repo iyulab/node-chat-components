@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`u-marked-block` — `headings` and `headings-change`**: the headings on screen in order (`level`, `text`, `element`), to build
+  a table of contents next to the text.
 - **`setLinkResolver()`** — one place that decides where markdown links lead, table cells included. Return another address
   (to resolve relative ones against their own site) or `null` to draw the link as plain text.
 - **`u-table-block` — `toolbarMinRows`** (`toolbar-min-rows`): how many rows a table needs before its toolbar stands;
