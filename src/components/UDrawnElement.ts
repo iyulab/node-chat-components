@@ -40,7 +40,7 @@ export abstract class UDrawnElement extends UElement {
   protected resized(): void {}
 
   protected renderWaiting(): TemplateResult {
-    return html`<div class="base" aria-busy="true"><u-skeleton effect="shimmer" width="100%" height="8em" shape="rounded"></u-skeleton></div>`;
+    return html`<div class="base" aria-busy="true"><u-skeleton effect="shimmer" width="100%" height="8em"></u-skeleton></div>`;
   }
 
   /** @param width 그림의 제 폭(px) — 이보다 커지지 않는다. */
