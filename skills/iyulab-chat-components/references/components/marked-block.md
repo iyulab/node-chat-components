@@ -85,6 +85,16 @@ shows plain text, and a screen reader does not announce them — say in the text
 | Event | Detail | Description |
 |-------|--------|--------------|
 | `link-activate` | `LinkActivateEventDetail` | A person activated a link the block rendered (click, middle click, Enter). Cancelable — `preventDefault()` also cancels the navigation. See [Links](../security.md#links) |
+| `headings-change` | — | The headings of the text changed. Does not bubble. See [Headings](#headings) |
+
+## Headings
+
+`headings` is the headings on screen, in order: `{ level, text, element }`. Read it again on `headings-change`, and scroll to one with
+`element.scrollIntoView()`.
+
+```ts
+text.addEventListener('headings-change', () => { contents = text.headings.filter((h) => h.level <= 3); });
+```
 
 ## CSS Custom Properties
 

@@ -1,4 +1,4 @@
-﻿import { html } from 'lit';
+﻿import { html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
@@ -23,18 +23,19 @@ export class URefTag extends UElement {
 
   static styles = [ super.styles, styles ];
 
-  /** 인용 출처 소스 데이터 */
+  /** 출처의 주소. 없으면 링크가 아니다 — 새 창 표시를 달지 않고, 키보드로 닿아 출처 카드만 연다. */
   @property({ type: String }) href?: string;
 
   render() {
     return html`<div class="base" part="base">
       <a href="${ifDefined(this.href ? sanitizeHref(this.href) : undefined)}" target="_blank" rel="noopener noreferrer"
+        tabindex=${this.href ? nothing : '0'}
         @click=${this.handleAnchorClick}>
         <bdi><slot></slot></bdi>
-        <span class="new-tab-hint">${messages.text('opensInNewTab')}</span>
+        ${this.href ? html`<span class="new-tab-hint">${messages.text('opensInNewTab')}</span>` : nothing}
       </a>
 
-      <u-icon lib="internal-chat" name="external-link"></u-icon>
+      ${this.href ? html`<u-icon lib="internal-chat" name="external-link"></u-icon>` : nothing}
 
       <u-tooltip interactive placement="bottom" offset="4">
         <slot name="tooltip"></slot>

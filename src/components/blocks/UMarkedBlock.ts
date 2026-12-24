@@ -29,6 +29,16 @@ import { LinkActivationController } from "../../utilities/LinkActivation.js";
 import { WordHighlighter } from "../../utilities/wordHighlight.js";
 import { wordHighlightStyles } from "../../utilities/wordHighlight.styles.js";
 
+/** 글의 제목 하나 — 목차를 짓는 데 쓴다. */
+export interface MarkedHeading {
+  /** 1 – 6. */
+  level: number;
+  /** 서식을 뺀 글자. */
+  text: string;
+  /** 그려진 제목 — 그리로 스크롤한다. 글이 바뀌면 새 요소일 수 있다. */
+  element: HTMLHeadingElement;
+}
+
 /**
  * 마크다운 컨텐츠를 렌더링하는 컴포넌트입니다.
  *
@@ -49,6 +59,7 @@ import { wordHighlightStyles } from "../../utilities/wordHighlight.styles.js";
  * - 인덱스 기반 삽입(ref.endIndex)이 깨지지 않도록 "normalize(제로폭 제거)"를 insertRefs 전에 1회 수행합니다.
  *
  * @event link-activate - 사람이 렌더된 링크를 활성화했다(클릭 · 가운데 클릭 · Enter). 취소 가능 — 막으면 브라우저 이동도 막힌다. detail: `LinkActivateEventDetail`
+ * @event headings-change - 글의 제목이 바뀌었다. 목차는 `headings` 를 다시 읽는다
  */
 @customElement("u-marked-block")
 export class UMarkedBlock extends UElement {
@@ -68,6 +79,18 @@ export class UMarkedBlock extends UElement {
   @property({ type: Array }) highlights?: string[];
   /** 글 안의 표가 도구 줄(검색 · 행 수 · 내려받기)을 세우는 최소 행 수 — `u-table-block` 의 `toolbarMinRows` 로 넘긴다. */
   @property({ type: Number, attribute: 'table-toolbar-min-rows' }) tableToolbarMinRows: number = 0;
+
+  /** 지금 그려진 글의 제목들, 글의 차례대로입니다. 바뀌면 `headings-change` 로 알립니다. */
+  get headings(): MarkedHeading[] {
+    return [...this.renderRoot.querySelectorAll<HTMLHeadingElement>('h1, h2, h3, h4, h5, h6')].map((element) => {
+      const words = element.cloneNode(true) as HTMLElement;
+      words.querySelectorAll('u-ref-tag, .new-tab-hint, annotation').forEach((n) => n.remove()); // 인용 번호 · 숨김 알림 · 수식의 원문은 제목의 글자가 아니다
+      return { level: Number(element.localName[1]), text: (words.textContent ?? '').trim(), element };
+    });
+  }
+
+  /** 마지막으로 알린 제목들. */
+  private announced = '';
 
   private readonly wordHighlighter = new WordHighlighter();
 
@@ -142,6 +165,10 @@ export class UMarkedBlock extends UElement {
       table.highlights = this.highlights;
       table.toolbarMinRows = this.tableToolbarMinRows;
     });
+    const headings = JSON.stringify(this.headings.map(({ level, text }) => [level, text]));
+    if (headings === this.announced || (headings === '[]' && this.announced === '')) return;
+    this.announced = headings;
+    this.fire('headings-change', { bubbles: false, cancelable: false });
   }
 
   protected shouldUpdate(_changedProperties: PropertyValues): boolean {
@@ -401,5 +428,9 @@ export class UMarkedBlock extends UElement {
 declare global {
   interface HTMLElementTagNameMap {
     "u-marked-block": UMarkedBlock;
+  }
+  interface HTMLElementEventMap {
+    /** `u-marked-block` 의 제목이 바뀌었다. */
+    "headings-change": CustomEvent<null>;
   }
 }

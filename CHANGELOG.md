@@ -32,6 +32,8 @@
   so two people with the same name stay apart. A name typed by hand counts when only one item has it. Arrows, Enter, Tab
   and Escape work the list; the Enter that ends an IME composition neither chooses nor sends. `picks` is also a property.
 - **`u-text-block` — `marks`**: ranges of the text to put a ground behind (`--text-block-mark-background`).
+- **`u-marked-block` — `headings` and `headings-change`**: the headings on screen in order (`level`, `text`, `element`), to build
+  a table of contents next to the text.
 - **`setLinkResolver()`** — one place that decides where markdown links lead, table cells included. Return another address
   (to resolve relative ones against their own site) or `null` to draw the link as plain text.
 - **`u-table-block` — `toolbarMinRows`** (`toolbar-min-rows`): how many rows a table needs before its toolbar stands;
@@ -43,6 +45,8 @@
 
 - `u-text-block` and `u-prompt`: after pasting more lines than fit, the end of the text — where the caret is — stayed out of
   view until the next key.
+- `u-ref-tag` without an `href`: it showed the «opens in a new tab» icon and words though there was nothing to open, and the source
+  card could not be reached with the keyboard.
 - Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
   the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
 
