@@ -26,6 +26,7 @@ export default defineConfig({
         resolve(__dirname, 'src/code-highlighting.ts'),
         resolve(__dirname, 'src/blocks/diagram.ts'),
         resolve(__dirname, 'src/blocks/widget.ts'),
+        resolve(__dirname, 'src/sources/iyu-conversations.ts'),
       ],
       formats: ['es'],
       fileName: (format, entry) => {

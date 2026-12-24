@@ -117,6 +117,7 @@ to size this component.
 
 | Method | Description |
 |--------|-------------|
+| `focus()` | Puts the caret in the text. After setting `value` it is at the end |
 | `submit()` | Programmatically submit. Fires `stop` if loading, otherwise fires `send` (only when value or files present) |
 
 ## Events

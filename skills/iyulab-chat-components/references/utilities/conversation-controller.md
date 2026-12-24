@@ -28,6 +28,9 @@ prompt.addEventListener('send', (e) => chat.ask(e.detail.value, { picks: e.detai
 prompt.addEventListener('stop', () => chat.stop());
 thread.addEventListener('stop', () => chat.stop());
 thread.addEventListener('retry', (e) => chat.retry(e.detail.turnId));
+thread.addEventListener('compose', (e) => { prompt.value = e.detail.text; prompt.focus(); });
+thread.rateable = chat.canRate;
+thread.addEventListener('rate', (e) => chat.rate(e.detail.turnId, e.detail.rating));
 thread.addEventListener('reopen', () => chat.open(chat.state.id));
 ```
 
@@ -41,6 +44,9 @@ thread.addEventListener('reopen', () => chat.open(chat.state.id));
 | `ask(request, signal)` | Returns an `AsyncIterable<TurnEvent>`. The last event is `turn` or `end`; a stream that ends without one was cut off |
 | `resume?(conversationId, turn, signal)` | Joins an answer again. Yield `restart` first to send it from the beginning |
 | `stop?(conversationId, turnId)` | Tells the server to stop. Without it, stopping aborts the `signal` of `ask` |
+| `rate?(conversationId, turnId, rating)` | Keeps a rating, or clears it (`null`) |
+
+For an `Iyu.AI.Conversations` server there is a ready source: [`iyuConversations`](./iyu-conversations.md).
 
 The screen makes `turnId`, so a server can answer a question that arrives twice only once.
 
@@ -53,6 +59,8 @@ The screen makes `turnId`, so a server can answer a question that arrives twice 
 | `ask(question, { files?, picks? })` | Returns `false` while an answer is running or no conversation is open |
 | `retry(turnId)` | Asks that question again as a new turn; the earlier answer stays |
 | `stop()` | Stops the answer. With `source.stop`, waits up to 5 seconds for the last event |
+| `rate(turnId, rating)` | Shows the rating at once and sends it. Puts it back and resolves to `false` when the source does not take it |
+| `canRate` | Whether the source has `rate` |
 | `dispose()` | Lets everything go. Call it when the view is removed |
 
 ## State

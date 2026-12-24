@@ -16,6 +16,14 @@ All custom events bubble and are composed (cross shadow DOM boundary) unless not
 | `reopen` | `CustomEvent` | — | `u-thread`: open the conversation again after it could not be opened |
 | `remove` | `RemoveEvent` | `RemoveEventDetail` | Fired when an attached file's remove button is clicked inside the prompt |
 
+### Answers
+
+| Event | Type | Detail | Description |
+|-------|------|--------|-------------|
+| `compose` | `ComposeEvent` | `ComposeEventDetail` | `u-thread`, `u-data-answer`: text to put into the input. Not sent, so it can be corrected first |
+| `rate` | `RateEvent` | `RateEventDetail` | `u-thread` (with `turnId`), `u-answer-rating`: rated, or taken back (`rating: null`) |
+| `reference-select` | `ReferenceSelectEvent` | `ReferenceSelectEventDetail` | `u-ref-tag` without `href`: pressed. `index` is the place in `refs` |
+
 ### `u-file-block`
 
 | Event | Type | Detail | Description |

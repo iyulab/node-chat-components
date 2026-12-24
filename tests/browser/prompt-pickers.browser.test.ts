@@ -262,4 +262,13 @@ describe('u-text-block marks', () => {
     expect(end).toBeGreaterThan(60);
     expect(area().scrollTop).toBeGreaterThanOrEqual(end - 5);
   });
+
+  it('takes focus with the caret after text that was just put in', async () => {
+    area().blur();
+    el.value = 'By item';
+    el.focus();
+    await settle();
+    await type(' and month');
+    expect(el.value).toBe('By item and month');
+  });
 });

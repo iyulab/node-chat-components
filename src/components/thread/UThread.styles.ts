@@ -65,6 +65,11 @@ export const styles = css`
     font-size: max(var(--chat-min-font-size, 0px), 0.85em);
     line-height: 1.5;
   }
+  .read-as {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
   .read-as b {
     color: var(--u-txt-color, #212121);
     font-weight: 600;
@@ -151,41 +156,19 @@ export const styles = css`
     border-radius: 14px;
   }
 
-  .notice {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: max(var(--chat-min-font-size, 0px), 0.9em);
-    line-height: 1.5;
-  }
-  .notice .said {
-    flex: 1;
-    min-width: 0;
-  }
-  .notice u-button,
-  .notice u-icon {
-    flex: none;
-  }
-  .notice.bad {
-    background-color: var(--u-danger-bg-color, #FFEBEE);
-  }
-  .notice.bad > u-icon {
-    color: var(--u-danger-color-strong, #C62828);
-  }
-  .notice.warn {
-    background-color: var(--u-warning-bg-color, #FFF59D);
-  }
-  .notice.warn > u-icon {
-    color: var(--u-warning-color-strong, #8A4A00);
-  }
-
   .actions {
     display: flex;
+    align-items: flex-start;
     justify-content: flex-end;
     gap: 4px;
     color: var(--u-txt-color-weak, #616161);
+  }
+
+  .actions u-answer-rating {
+    flex: 1;
+  }
+  .actions > :not(u-answer-rating) {
+    flex: none;
   }
 
   .latest {
@@ -210,9 +193,6 @@ export const styles = css`
     }
     .asked {
       max-width: 92%;
-    }
-    .notice {
-      flex-wrap: wrap;
     }
   }
   @media (prefers-reduced-motion: reduce) {

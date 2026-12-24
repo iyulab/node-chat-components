@@ -1,5 +1,5 @@
 import type { AskRequest, ConversationSource, ConversationState } from '../types/Conversation.js';
-import type { Turn, TurnEvent } from '../types/Turn.js';
+import type { Turn, TurnEvent, TurnRating } from '../types/Turn.js';
 import { applyTurnEvent, settleTurn } from './turnEvents.js';
 
 /** 끊긴 답에 다시 잇기까지 기다리는 시간(ms) — 이만큼 해 보고 «끊김» 으로 둔다. 새 사건이 오면 처음부터 다시 센다. */
@@ -22,6 +22,10 @@ export class ConversationController {
   /** 받고 있는 흐름 — 놓을 때 끊는다. */
   private running?: { turnId: string; aborter: AbortController; done: Promise<void> };
   private opening?: AbortController;
+  /** 마지막으로 보낸 평가 */
+  private rating: Promise<unknown> = Promise.resolve();
+  /** 보내는 중인 턴에서 원천이 마지막으로 받은 평가 — 받지 않으면 여기로 되돌린다 */
+  private readonly accepted = new Map<string, { rating?: TurnRating; sending: number }>();
 
   constructor(private readonly source: ConversationSource, private readonly onChange: (state: ConversationState) => void = () => {}) {}
 
@@ -91,6 +95,32 @@ export class ConversationController {
     this.update({ ...this.current, answering: false });
   }
 
+  /** 매길 수 있는가 — 원천에 `rate` 가 있는가. `u-thread` 의 `rateable` 에 넣습니다. */
+  get canRate(): boolean {
+    return !!this.source.rate;
+  }
+
+  /** 답을 매기거나 지웁니다(`null`). 화면은 곧바로 바뀌고, 원천이 받지 않으면 되돌리고 `false` 를 돌려줍니다. */
+  async rate(turnId: string, rating: TurnRating | null): Promise<boolean> {
+    const before = this.turn(turnId);
+    if (!this.source.rate || !before || before.state === 'running') return false;
+    const next = rating ?? undefined;
+    this.replace(turnId, { ...before, rating: next });
+    const id = this.current.id;
+    const kept = this.accepted.get(turnId) ?? { rating: before.rating, sending: 0 };
+    kept.sending++;
+    this.accepted.set(turnId, kept);
+    // 앞의 것이 끝난 뒤에 보낸다 — 매기고 곧 까닭을 더하면 둘이 뒤바뀌어 닿을 수 있다.
+    const sent = this.rating.then(() => this.source.rate!(id, turnId, rating)).then(() => true, () => false);
+    this.rating = sent;
+    const accepted = await sent;
+    if (accepted) kept.rating = next;
+    if (--kept.sending === 0) this.accepted.delete(turnId);
+    const now = this.turn(turnId);
+    if (!accepted && now && now.rating === next) this.replace(turnId, { ...now, rating: kept.rating });
+    return accepted;
+  }
+
   /** 받던 것을 모두 놓습니다 — 화면이 사라질 때 부릅니다. */
   dispose(): void {
     this.release();
@@ -154,12 +184,13 @@ export class ConversationController {
   }
 
   private apply(turnId: string, event: TurnEvent): void {
-    const at = this.current.turns.findIndex((t) => t.id === turnId);
-    if (at < 0) return;
-    const before = this.current.turns[at];
+    const before = this.turn(turnId);
     // 마지막 턴이 다른 id 로 와도 자리를 잃지 않게 우리 id 를 지킨다.
-    const after = { ...applyTurnEvent(before, event), id: turnId };
-    this.update({ ...this.current, turns: this.current.turns.with(at, after) });
+    if (before) this.replace(turnId, { ...applyTurnEvent(before, event), id: turnId });
+  }
+
+  private replace(turnId: string, turn: Turn): void {
+    this.update({ ...this.current, turns: this.current.turns.map((t) => (t.id === turnId ? turn : t)) });
   }
 }
 

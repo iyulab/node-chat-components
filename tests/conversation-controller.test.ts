@@ -166,4 +166,38 @@ describe('ConversationController', () => {
     expect(new ConversationController(source()).state.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     vi.unstubAllGlobals();
   });
+
+  it('rates at once, sends in order, and takes back what the source did not accept', async () => {
+    const sent: unknown[] = [];
+    let accept = true;
+    const rate = vi.fn(async (_c: string, _t: string, rating: unknown) => { await new Promise((r) => setTimeout(r, sent.length ? 0 : 50)); sent.push(rating); if (!accept) throw new Error('no'); });
+    const chat = new ConversationController(source({ open: async () => ({ turns: [stored()] }), rate }));
+    await chat.open('c');
+    expect(chat.canRate).toBe(true);
+    const first = chat.rate('s', { value: 'bad' });
+    const second = chat.rate('s', { value: 'bad', reason: 'late' });
+    expect(chat.state.turns[0].rating).toEqual({ value: 'bad', reason: 'late' });
+    await settle(100);
+    expect(await Promise.all([first, second])).toEqual([true, true]);
+    expect(sent).toEqual([{ value: 'bad' }, { value: 'bad', reason: 'late' }]);
+    accept = false;
+    const third = chat.rate('s', null);
+    expect(chat.state.turns[0].rating).toBeUndefined();
+    await settle(100);
+    expect(await third).toBe(false);
+    expect(chat.state.turns[0].rating).toEqual({ value: 'bad', reason: 'late' });
+    // 둘 다 받지 않았으면 첫째가 아니라 마지막으로 받은 것으로 돌아간다.
+    const both = [chat.rate('s', { value: 'good' }), chat.rate('s', { value: 'bad', reason: 'other' })];
+    await settle(100);
+    expect(await Promise.all(both)).toEqual([false, false]);
+    expect(chat.state.turns[0].rating).toEqual({ value: 'bad', reason: 'late' });
+  });
+
+  it('has no rating without a source that takes one', async () => {
+    const chat = new ConversationController(source({ open: async () => ({ turns: [stored()] }) }));
+    await chat.open('c');
+    expect(chat.canRate).toBe(false);
+    expect(await chat.rate('s', { value: 'good' })).toBe(false);
+    expect(chat.state.turns[0].rating).toBeUndefined();
+  });
 });

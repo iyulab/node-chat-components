@@ -74,6 +74,28 @@ export type ChatMessageKey =
   | 'openAgain'
   | 'openingConversation'
   | 'generating'
+  // 자료와 문서에서 온 답 · 평가
+  | 'editQuestion'
+  | 'followUps'
+  | 'periodIgnored'
+  | 'periodIgnoredHint'
+  | 'addPeriod'
+  | 'periodIsNow'
+  | 'textWithheld'
+  | 'partOfRows'
+  | 'firstRowsOnly'
+  | 'totalsOfAll'
+  | 'total'
+  | 'passagesFound'
+  | 'rateGood'
+  | 'rateBad'
+  | 'ratedGood'
+  | 'ratedBad'
+  | 'ratedBadFor'
+  | 'ratingQuestion'
+  | 'ratingMore'
+  | 'ratingSend'
+  | 'ratingClose'
   // 엔진이 그리는 블록
   | 'diagram'
   | 'blockNotDrawn';
@@ -165,6 +187,28 @@ messages.register('en', {
   openingConversation: 'Opening the conversation',
   // 응답이 만들어지는 동안 로더의 이름.
   generating: 'Generating a response',
+  // 자료와 문서에서 온 답 · 평가.
+  editQuestion: 'Correct and ask again',
+  followUps: 'Ask next',
+  periodIgnored: 'This answer is not limited to the period you asked about.',
+  periodIgnoredHint: 'Name the period and ask again.',
+  addPeriod: 'Add a period',
+  periodIsNow: 'The period you asked about includes today, so this is the state right now.',
+  textWithheld: 'The figures in the text could not be matched with the data, so the text was withheld.',
+  partOfRows: 'Showing {shown} of {total} rows',
+  firstRowsOnly: 'Showing the first {shown} rows only',
+  totalsOfAll: 'the totals cover every row',
+  total: 'Total',
+  passagesFound: 'Passages found: {count} · cited in the answer: {cited}',
+  rateGood: 'Good answer',
+  rateBad: 'Bad answer',
+  ratedGood: 'You said this helped',
+  ratedBad: 'You said this did not help',
+  ratedBadFor: 'You said: “{reason}”',
+  ratingQuestion: 'What was wrong?',
+  ratingMore: 'Anything to add (optional)',
+  ratingSend: 'Send',
+  ratingClose: 'Close',
   // 엔진이 그리는 블록 — 옆으로 미는 도식의 이름 · 선언을 그리지 못했을 때.
   diagram: 'Diagram',
   blockNotDrawn: 'This could not be drawn. Here is what was written.',
@@ -243,6 +287,27 @@ messages.register('ko', {
   openAgain: '다시 열기',
   openingConversation: '대화를 여는 중',
   generating: '응답 생성 중',
+  editQuestion: '고쳐서 다시 묻기',
+  followUps: '이어서 물어보기',
+  periodIgnored: '이 답은 물어본 기간으로 한정되지 않았습니다.',
+  periodIgnoredHint: '기간을 넣어 다시 물어보세요.',
+  addPeriod: '기간 넣어 다시 묻기',
+  periodIsNow: '물어본 기간에 오늘이 들어 있어 지금 상태로 답했습니다.',
+  textWithheld: '글의 숫자를 자료와 맞춰 보지 못해 글을 거뒀습니다.',
+  partOfRows: '{total}행 가운데 {shown}행을 보입니다',
+  firstRowsOnly: '앞의 {shown}행만 보입니다',
+  totalsOfAll: '합계는 전체 행의 값입니다',
+  total: '합계',
+  passagesFound: '찾은 구절 {count}개 · 답이 인용한 것 {cited}개',
+  rateGood: '좋아요',
+  rateBad: '별로예요',
+  ratedGood: '도움이 됐다고 알렸습니다',
+  ratedBad: '별로라고 알렸습니다',
+  ratedBadFor: '«{reason}» — 이렇게 알렸습니다',
+  ratingQuestion: '무엇이 별로였나요?',
+  ratingMore: '더 적을 것(선택)',
+  ratingSend: '보내기',
+  ratingClose: '닫기',
   diagram: '도식',
   blockNotDrawn: '그리지 못해 받은 내용을 그대로 보입니다.',
 });

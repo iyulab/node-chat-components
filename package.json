@@ -55,6 +55,7 @@
     "./extra": "./src/extra.js",
     "./blocks/diagram": "./src/blocks/diagram.js",
     "./blocks/widget": "./src/blocks/widget.js",
+    "./sources/iyu-conversations": "./src/sources/iyu-conversations.js",
     "./code-highlighting": "./src/code-highlighting.js",
     "./dist/*": "./src/*",
     "./react": "./dist/react/index.js",

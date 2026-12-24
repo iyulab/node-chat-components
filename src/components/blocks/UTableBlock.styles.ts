@@ -89,6 +89,7 @@ export const styles = css`
   }
 
   .table-wrapper {
+    container-type: inline-size;
     flex: 1 1 auto;
     min-height: 0;
     overflow-x: auto;
@@ -118,13 +119,14 @@ export const styles = css`
   thead {
     position: sticky;
     top: 0;
+    z-index: 2;
   }
 
   thead tr {
     background-color: var(--u-neutral-100);
   }
 
-  th {
+  thead th {
     padding: 0;
     font-weight: 600;
     text-align: start;
@@ -146,26 +148,26 @@ export const styles = css`
     color: inherit;
     cursor: pointer;
   }
-  th[align="center"] .sort-button { justify-content: center; }
-  th[align="right"] .sort-button { justify-content: flex-end; }
+  thead th[align="center"] .sort-button { justify-content: center; }
+  thead th[align="right"] .sort-button { justify-content: flex-end; }
   .sort-button:focus-visible {
     outline: 2px solid var(--u-primary-color, #1976D2);
     outline-offset: -2px;
   }
-  th:hover {
+  thead th:hover {
     background-color: var(--u-neutral-200);
   }
-  th:hover .sort-icon {
+  thead th:hover .sort-icon {
     opacity: 0.7;
   }
-  th[active] {
+  thead th[active] {
     color: var(--u-primary-color-strong, #1565C0);
   }
-  th[active] .sort-icon {
+  thead th[active] .sort-icon {
     opacity: 1;
   }
 
-  th .sort-icon {
+  thead th .sort-icon {
     display: inline-flex;
     margin-inline-start: 4px;
     font-size: calc(12em / 14);
@@ -176,14 +178,15 @@ export const styles = css`
   tbody tr {
     background-color: var(--u-neutral-0);
   }
-  tbody tr:hover td {
+  tbody tr:hover :is(td, th) {
     background-color: var(--u-neutral-50, #FAFAFA);
   }
-  tbody tr:last-child td {
+  tbody tr:last-child :is(td, th) {
     border-bottom: none;
   }
 
-  td {
+  td,
+  tbody th {
     padding: 8px 12px;
     border-bottom: 1px solid var(--u-border-color);
     vertical-align: top;
@@ -193,6 +196,7 @@ export const styles = css`
   tfoot {
     position: sticky;
     bottom: 0;
+    z-index: 2;
   }
   tfoot td {
     background-color: var(--u-neutral-100);
@@ -201,15 +205,52 @@ export const styles = css`
     font-weight: 600;
   }
 
+  tbody th {
+    background-color: var(--u-neutral-0);
+    font-weight: 500;
+    text-align: start;
+  }
+  .detail {
+    display: block;
+    color: var(--u-txt-color-weak);
+    font-size: max(var(--chat-min-font-size, 0px), calc(11em / 13));
+    font-weight: 400;
+    line-height: 1.3;
+  }
+  .note {
+    flex: none;
+    padding: 8px 12px;
+    border-top: 1px solid var(--u-border-color);
+    background-color: var(--u-neutral-100);
+    color: var(--u-txt-color-weak);
+    font-size: max(var(--chat-min-font-size, 0px), var(--table-block-meta-font-size, calc(12em / 16)));
+  }
+
+  /* 행의 이름 — 옆으로 굴러도 붙어 있다. 좁은 곳에서는 표를 다 가리지 않게 폭을 줄인다. */
+  .named tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+  .named thead tr > :first-child {
+    background-color: var(--u-neutral-100);
+  }
+  @container (max-width: 480px) {
+    .named tbody th .cell {
+      max-inline-size: 45cqi;
+    }
+  }
+
   /* physical-ok: the markdown column marker (:--- / ---:) names a screen side, not a reading direction */
-  th[align="left"], td[align="left"] {
+  thead th[align="left"], tbody th[align="left"], td[align="left"] {
     text-align: left; 
   }
-  th[align="center"], td[align="center"] { 
+  thead th[align="center"], tbody th[align="center"], td[align="center"] { 
     text-align: center; 
   }
-  th[align="right"], td[align="right"] {
+  thead th[align="right"], tbody th[align="right"], td[align="right"] {
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   /* 셀 안의 링크 — u-marked-block 의 본문 링크와 같은 규칙이고, 그 안에서는 --fgColor-accent 를 물려받아 색도 같다. */

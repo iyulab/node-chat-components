@@ -66,6 +66,14 @@ npx skills add ./node_modules/@iyulab/chat-components
 | `u-message` | Chat message wrapper. Slot-based block layout, loading animation, bubble/default styles |
 | `u-prompt` | Chat input. Auto-resize textarea, file attachment preview, integrated send/stop button, `@`/`/` lists that open while writing |
 
+### Answers with evidence
+
+| Tag | Description |
+|-----|-------------|
+| `u-data-answer` | An answer from data: text with its values marked, the table, the period, totals, what to ask next |
+| `u-document-answer` | An answer from documents: `[n]` in the text leads to the passage |
+| `u-answer-rating` | Good or bad, and why |
+
 ### Content Blocks
 
 | Tag | Description |
@@ -121,6 +129,9 @@ import '@iyulab/chat-components/blocks/widget';  // npm install @iyulab/u-widget
 |-------|--------|--------|-------------|
 | `send` | `u-prompt` | — | Send button clicked or Enter pressed |
 | `stop` | `u-prompt` | — | Stop button clicked while loading |
+| `compose` | `u-thread`, `u-data-answer` | — | Text to put into the input |
+| `rate` | `u-thread`, `u-answer-rating` | — | An answer was rated |
+| `reference-select` | `u-ref-tag` | — | A citation without an address was pressed |
 | `remove` | `u-file-block` | — | Remove button clicked |
 
 ---

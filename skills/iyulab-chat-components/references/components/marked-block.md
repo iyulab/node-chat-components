@@ -46,6 +46,19 @@ scrolling.
 **Fenced code becomes a nested [`u-code-block`](code-block.md)**, not a plain `<pre>`, so fenced
 code follows that component's contract (no vertical cap; long lines scroll horizontally).
 
+## Numbered citations
+
+`citationsIn` turns the `[n]` of a text into `refs`. Numbers without a source, links and code stay as written.
+
+```ts
+import { citationsIn } from '@iyulab/chat-components';
+
+const { value, refs } = citationsIn('The limit is 120 [1].', (n) => sources[n - 1]);
+block.value = value;
+block.refs = refs;
+block.addEventListener('reference-select', (e) => showSource(refs[e.detail.index]));   // sources without a url
+```
+
 ## Properties
 
 | Property | Type | Default | Description |

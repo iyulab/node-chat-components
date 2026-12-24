@@ -323,6 +323,11 @@ export class UPrompt extends UElement {
     if (!this.composing) this.readCaret();
   }
 
+  /** 글 칸에 초점을 둡니다. */
+  public override focus(options?: FocusOptions): void {
+    this.blockEl?.textareaEl?.focus(options);
+  }
+
   private handleTextBlockBlur = () => {
     this.caret = undefined;
     this.requestUpdate();

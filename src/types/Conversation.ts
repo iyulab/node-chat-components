@@ -1,6 +1,6 @@
 import type { FileBlockItem } from './BlockItem';
 import type { PromptPick } from './PromptPicker';
-import type { Turn, TurnEvent } from './Turn';
+import type { Turn, TurnEvent, TurnRating } from './Turn';
 
 /** 사람이 보낸 질문 하나. `turnId` 는 화면이 만든다 — 같은 질문이 두 번 닿아도 서버가 한 번만 답할 수 있게. */
 export interface AskRequest {
@@ -24,6 +24,8 @@ export interface ConversationSource {
   resume?(conversationId: string, turn: Turn, signal: AbortSignal): AsyncIterable<TurnEvent>;
   /** 답을 멈춘다. 없으면 `ask` 의 `signal` 을 끊는 것이 멈추기다. */
   stop?(conversationId: string, turnId: string): Promise<void>;
+  /** 답을 매기거나(`rating`) 매긴 것을 지운다(`null`). */
+  rate?(conversationId: string, turnId: string, rating: TurnRating | null): Promise<void>;
 }
 
 /** 지금 화면에 보일 대화. 바뀔 때마다 새 객체다. */

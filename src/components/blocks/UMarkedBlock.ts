@@ -399,7 +399,7 @@ export class UMarkedBlock extends UElement {
         tooltip = HtmlBuilder.build("u-ref-card-group", { slot: "tooltip" }, cards);
       }
 
-      const html = HtmlBuilder.build("u-ref-tag", { href: link }, label + tooltip);
+      const html = HtmlBuilder.build("u-ref-tag", { href: link, index: String(refs.indexOf(ref)) }, label + tooltip);
       const key = this.placeholder.store(html);
       value = value.slice(0, ref.endIndex) + key + value.slice(ref.endIndex);
     }

@@ -37,6 +37,13 @@ export interface TableCell {
    * (원시 HTML 은 글자로, 위험한 링크 프로토콜 차단)의 출력으로 채운다. 외부 문자열을 그대로 넣지 말 것.
    */
   html?: string;
+  /** 화면의 글자와 다른 원래 값 — 정렬과 내려받기가 `text` 대신 쓴다(보이는 것은 `1,284`, 값은 `1284`). */
+  value?: string | number;
+  /**
+   * 글자 아래 작게 붙는 둘째 줄 — 이름 아래의 코드. 검색에 걸린다. 머리 칸에 적으면 그 줄의 이름이고 화면에는 보이지 않는다 —
+   * 내려받는 파일에서는 그 이름의 칸이 하나 더 선다.
+   */
+  detail?: string;
   /** 셀 내용의 정렬 방식. 기본값은 "left" */
   align: "left" | "center" | "right" | null;
 }
@@ -75,6 +82,8 @@ export interface SortState {
  * 컬럼 정렬, CSV 다운로드 기능을 지원합니다.
  * light DOM 내 `<script type="application/json">` 에서 데이터를 자동으로 읽어냅니다.
  *
+ * @csspart note - 표 아래의 한 줄(`note`)
+ *
  * @event link-activate - 사람이 렌더된 링크를 활성화했다(클릭 · 가운데 클릭 · Enter). 취소 가능 — 막으면 브라우저 이동도 막힌다. detail: `LinkActivateEventDetail`
  */
 @customElement("u-table-block")
@@ -102,6 +111,15 @@ export class UTableBlock extends UDataElement {
    * 검색어가 걸려 있는 동안은 행이 줄어도 남는다(거른 것을 풀 길이 사라지지 않게).
    */
   @property({ type: Number, attribute: 'toolbar-min-rows' }) toolbarMinRows: number = 0;
+
+  /** 첫 칸이 행의 이름이다 — 옆으로 굴러도 붙어 있고 보조기기가 행 머리로 읽는다. */
+  @property({ type: Boolean, attribute: 'row-names' }) rowNames: boolean = false;
+  /** 행의 일부만 받았을 때 전체 행 수 — 도구 줄이 이 수를 말한다. */
+  @property({ type: Number, attribute: 'total-rows' }) totalRows?: number;
+  /** 도구 줄의 행 수 옆에 붙는 짧은 글 — 기간 · 자료의 이름. */
+  @property({ type: String }) caption?: string;
+  /** 표 아래에 붙는 한 줄 — 무엇이 빠졌는지, 합계가 무엇의 합계인지. */
+  @property({ type: String }) note?: string;
 
   @state() private loading: boolean = false;
   @state() private sort: SortState = { index: -1, dir: "asc" };
@@ -161,7 +179,7 @@ export class UTableBlock extends UDataElement {
             <u-icon slot="prefix" lib="internal" name="search"></u-icon>
           </u-input>
           <span class="toolbar-count">
-            ${messages.text('rowCount', { shown: rows.length, total: this.rows.length })}
+            ${messages.text('rowCount', { shown: rows.length, total: this.totalRows ?? this.rows.length })}${this.caption ? html` · <bdi>${this.caption}</bdi>` : nothing}
           </span>
         </div>
         <div class="toolbar-right">
@@ -176,7 +194,7 @@ export class UTableBlock extends UDataElement {
         </div>
       </div>` : nothing}
       <div class="table-wrapper" scrollable>
-        <table>
+        <table class=${this.rowNames ? 'named' : ''}>
           <thead ?hidden=${!this.headers.length}>
             <tr>
               ${repeat(this.headers, (_, i) => i, (h, i) => {
@@ -213,12 +231,15 @@ export class UTableBlock extends UDataElement {
               `
               : repeat(rows, (_, i) => i, row => html`
                 <tr>
-                  ${repeat(row, (_, j) => j, cell => html`
-                    <td align=${ifDefined(cell.align ?? undefined)}>
-                      <!-- 칸 최대 폭은 안쪽 상자가 갖는다 — 표 칸의 max-width 는 CSS 상 정의되지 않는다. -->
-                      <div class="cell"><bdi>${this.cellContent(cell)}</bdi></div>
-                    </td>
-                  `)}
+                  ${repeat(row, (_, j) => j, (cell, j) => {
+                    // 칸 최대 폭은 안쪽 상자가 갖는다 — 표 칸의 max-width 는 CSS 상 정의되지 않는다.
+                    const content = html`<div class="cell"><bdi>${this.cellContent(cell)}</bdi>${cell.detail
+                      ? html`<span class="detail"><bdi>${cell.detail}</bdi></span>` : nothing}</div>`;
+                    const align = ifDefined(cell.align ?? undefined);
+                    return this.rowNames && j === 0
+                      ? html`<th scope="row" align=${align}>${content}</th>`
+                      : html`<td align=${align}>${content}</td>`;
+                  })}
                 </tr>
             `)}
           </tbody>
@@ -234,6 +255,7 @@ export class UTableBlock extends UDataElement {
             </tfoot>` : nothing}
         </table>
       </div>
+      ${this.note ? html`<div class="note" part="note">${this.note}</div>` : nothing}
     </div>`;
   }
 
@@ -242,11 +264,15 @@ export class UTableBlock extends UDataElement {
   }
 
   /** 파일에 싣는 줄들 — 머리 · 행 전체 · (골랐으면) 바닥 줄. 화면의 검색과 정렬은 파일에 영향을 주지 않는다. */
-  private downloadLines(): string[][] {
+  private downloadLines(): (string | number)[][] {
     const lines = [this.headers, ...this.rows];
     const footer = this.footerInDownload ? this.footerCells(this.rows) : [];
     if (footer.length) lines.push(footer);
-    return lines.map(line => line.map(cell => cell.text));
+    return lines.map((line, n) => line.flatMap((cell, i) => {
+      const own = cell.value ?? cell.text;
+      const second = this.headers[i]?.detail;
+      return second === undefined ? [own] : [own, n === 0 ? second : cell.detail ?? ''];
+    }));
   }
 
   /** 셀 내용 — 서식 마크업(`html`)이 있으면 그것을, 없으면 글자(`text`)를 그린다. */
@@ -298,7 +324,7 @@ export class UTableBlock extends UDataElement {
     if (q) {
       // components 의 검색 일치 — 대소문자 · 발음 구별 기호를 접고, 조합 중인 음절은 자모 앞부분으로 견준다(형제 표와 같은 규칙).
       const options = { composing: this.searchComposing };
-      rows = rows.filter(row => row.some(cell => Locale.matchesSearch(cell.text, q, options)));
+      rows = rows.filter(row => row.some(cell => Locale.matchesSearch(cell.text, q, options) || (!!cell.detail && Locale.matchesSearch(cell.detail, q, options))));
     }
 
     // 정렬 적용, 숫자면 숫자 비교, 아니면 글자 비교 — 앱 로캘(`Locale.get()`)의 순서로, 숫자 구간은 수로(`A-2` < `A-10`, 형제 표와 같다)
@@ -306,13 +332,15 @@ export class UTableBlock extends UDataElement {
     if (index < 0) return rows;
 
     return [...rows].sort((a, b) => {
-      const av = a[index]?.text ?? "";
-      const bv = b[index]?.text ?? ""; 
+      const av = a[index]?.value ?? a[index]?.text ?? "";
+      const bv = b[index]?.value ?? b[index]?.text ?? "";
+      // 빈 칸은 0 이 아니다 — 어느 방향이든 끝에 둔다.
+      if (av === "" || bv === "") return Number(av === "") - Number(bv === "");
       const an = Number(av);
       const bn = Number(bv);
       const cmp = (!isNaN(an) && !isNaN(bn))
         ? an - bn
-        : compareText(av, bv);
+        : compareText(String(av), String(bv));
       return dir === "asc" ? cmp : -cmp;
     });
   }
@@ -360,9 +388,10 @@ export class UTableBlock extends UDataElement {
   /* CSV 다운로드 핸들러 */
   private handleDownloadCSV() {
     // CSV에서 쉼표, 큰따옴표, 줄바꿈이 포함된 값을 올바르게 처리하기 위한 이스케이프 함수
-    const escCsv = (v: string) => (v.includes(",") || v.includes('"') || v.includes("\n"))
-      ? `"${v.replace(/"/g, '""')}"`
-      : v;
+    const escCsv = (value: string | number) => {
+      const v = String(value);
+      return v.includes(",") || v.includes('"') || v.includes("\n") ? `"${v.replace(/"/g, '""')}"` : v;
+    };
     const lines = this.downloadLines().map(line => line.map(escCsv).join(","));
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     this.triggerDownload(`table-${Date.now()}.csv`, blob);
@@ -375,8 +404,9 @@ export class UTableBlock extends UDataElement {
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
-    const cell = (v: string) => `<Cell><Data ss:Type="String">${escXml(v)}</Data></Cell>`;
-    const row = (cells: string[]) => `<Row>${cells.map(cell).join("")}</Row>`;
+    // html-sink: 내려받는 XML 파일이다 — 문서에 들어가지 않고, 형식 이름은 두 상수 가운데 하나다
+    const cell = (v: string | number) => `<Cell><Data ss:Type="${typeof v === "number" ? "Number" : "String"}">${escXml(String(v))}</Data></Cell>`;
+    const row = (cells: (string | number)[]) => `<Row>${cells.map(cell).join("")}</Row>`;
 
     const xml = [
       `<?xml version="1.0" encoding="UTF-8"?>`,

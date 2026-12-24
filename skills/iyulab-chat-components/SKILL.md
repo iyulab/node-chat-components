@@ -43,6 +43,12 @@ import '@iyulab/chat-components/code-highlighting';   // code colours — the pa
 - [`u-message`](./references/components/message.md) — Chat message wrapper. Slot-based block layout, loading animation, bubble/default style variants
 - [`u-prompt`](./references/components/prompt.md) — Chat input component. File attachment preview, auto-resize textarea, integrated send/stop button, `@`/`/` lists that open while writing
 
+### Answers with evidence
+
+- [`u-data-answer`](./references/components/data-answer.md) — An answer from data: text, its table, the period, totals, what to ask next
+- [`u-document-answer`](./references/components/document-answer.md) — An answer from documents: `[n]` leads to the passage
+- [`u-answer-rating`](./references/components/answer-rating.md) — Good or bad, and why
+
 ### Content Blocks
 
 - [`u-marked-block`](./references/components/marked-block.md) — Renders markdown to HTML. KaTeX math, code highlighting, citation insertion, `block-json` extra handling
@@ -85,6 +91,8 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 - [`HtmlBuilder`](./references/utilities/html-builder.md) — Build custom-element HTML strings (used internally by `u-marked-block`)
 - [`applyTurnEvent`](./references/utilities/turn-events.md) — Build an answer from a stream of events: text, reasoning, tool calls, questions, data
 - [`ConversationController`](./references/utilities/conversation-controller.md) — Open a conversation, ask, resume a cut answer, stop. You supply the source
+- [`iyuConversations`](./references/utilities/iyu-conversations.md) — A ready source for an `Iyu.AI.Conversations` server
+- [`citationsIn`](./references/components/marked-block.md#numbered-citations) — `[n]` in a text to citations
 - [`registerCodeLanguage`](./references/components/code-block.md#languages-and-loading) — Add a language to the code blocks
 
 ---
@@ -105,6 +113,9 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 |-------|--------|-------------|--------------|
 | `send` | `u-prompt` | `SendEventDetail` (`{ value, files?, picks? }`) | Send button clicked or Enter pressed. Non-bubbling |
 | `stop` | `u-prompt` | `StopEventDetail` (`{}`) | Stop button clicked while loading. Non-bubbling |
+| `compose` | `u-thread`, `u-data-answer` | `ComposeEventDetail` (`{ text }`) | Text to put into the input, not sent |
+| `rate` | `u-thread`, `u-answer-rating` | `RateEventDetail` (`{ rating, turnId? }`) | An answer was rated, or the rating taken back |
+| `reference-select` | `u-ref-tag` | `ReferenceSelectEventDetail` (`{ index }`) | A citation without an address was pressed |
 | `remove` | `u-file-block` | `RemoveEventDetail` | Remove button clicked |
 
 ## Type size

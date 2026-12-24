@@ -4,6 +4,19 @@
 
 ### Added
 
+- **`u-data-answer`** — an answer made by querying data: the text, with the values that are really in the data marked, and its
+  table. Names stand over their codes, totals appear only for columns that may be added up and never from a table with rows
+  missing, and a period that was ignored or a text that was withheld is said first. Several questions get one answer each.
+- **`u-document-answer`** — an answer from documents: `[n]` in the text leads to the passage, by keyboard too.
+- **`u-answer-rating`** — good or bad, and why. `u-thread` shows it with `rateable`, and `ConversationController.rate()` sends it.
+- **`u-thread`** draws `data-query` and `document-query` parts itself; `renderPart` still comes first. `compose` hands over text
+  for the input: something to ask next, or the question as it was read, to correct.
+- **`iyuConversations()`** (`@iyulab/chat-components/sources/iyu-conversations`) — a ready source for an `Iyu.AI.Conversations`
+  server.
+- **`citationsIn()`** and **`reference-select`** — turn the `[n]` of a text into citations, and hear which one was pressed when
+  it has no address.
+- **`u-table-block`** — `row-names` keeps the first column in view, `caption` and `note` say what the table covers, `total-rows`
+  counts rows that were not given; a cell can carry a `value` for sort and downloads and a second line (`detail`).
 - **`u-thread`** — questions and answers in order. Follows a growing answer until the reader scrolls up, draws again only the
   turn that changed, shows the stages of a running answer and folds them afterwards, tells a stopped answer from a cut
   connection and a failure, and has empty, opening and failed states. Structured parts are drawn by the app (`renderPart`).
@@ -43,10 +56,12 @@
 
 ### Fixed
 
+- `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
 - `u-text-block` and `u-prompt`: after pasting more lines than fit, the end of the text — where the caret is — stayed out of
   view until the next key.
 - `u-ref-tag` without an `href`: it showed the «opens in a new tab» icon and words though there was nothing to open, and the source
   card could not be reached with the keyboard.
+- `u-prompt`: `focus()` did nothing. It now puts the caret in the text.
 - Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
   the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
 

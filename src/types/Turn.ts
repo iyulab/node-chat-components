@@ -59,7 +59,8 @@ export interface AskPart {
   note?: string;
 }
 
-/** 구조가 있는 답(표 · 구절). 모르는 `kind` 는 그리지 않는다. */
+/** 구조가 있는 답. `u-thread` 는 `data-query`(`DataAnswer`)와 `document-query`(`DocumentAnswer`)를 그리고, 그 밖의 `kind` 는 앱이
+ * `renderPart` 로 그린다. */
 export interface DataPart {
   type: 'data';
   kind: string;
@@ -69,6 +70,12 @@ export interface DataPart {
 export type TurnPart = TextPart | ReasoningPart | ToolPart | AskPart | DataPart;
 
 export type TurnState = 'running' | 'completed' | 'stopped' | 'failed' | 'interrupted';
+
+/** 사람이 답에 매긴 것 */
+export interface TurnRating {
+  value: 'good' | 'bad';
+  reason?: string;
+}
 
 /** 질문 하나와 그 답. 답은 글 하나가 아니라 차례가 있는 조각이다 — 글 · 도구 · 글이 번갈아 온다. */
 export interface Turn {
@@ -83,7 +90,7 @@ export interface Turn {
   stages: { name: string; detail?: string }[];
   parts: TurnPart[];
   error?: { code?: string; message: string };
-  rating?: { value: 'good' | 'bad'; reason?: string };
+  rating?: TurnRating;
 }
 
 /** 답이 만들어지는 동안 오는 것. 도구와 물음은 바뀐 것만 싣고, 같은 `id` 면 덮어쓴다. */

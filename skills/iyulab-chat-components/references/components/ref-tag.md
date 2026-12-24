@@ -37,12 +37,14 @@ Typically inserted automatically by `u-marked-block` when `refs` data is provide
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
+| `index` | `number` | `undefined` | Which of the citations in the text this is, from 0. `u-marked-block` sets it |
 | `href` | `string` | `undefined` | External link URL. Click is suppressed if not set |
 
 ## Events
 
 | Event | Detail | Description |
 |-------|--------|--------------|
+| `reference-select` | `{ index: number }` | A tag without `href` was pressed (click, Enter, Space): show that source. `index` is the place in `refs` of `u-marked-block`, -1 without one |
 | `link-activate` | `LinkActivateEventDetail` | A person activated a link the block rendered (click, middle click, Enter). Cancelable — `preventDefault()` also cancels the navigation. See [Links](../security.md#links) |
 
 ## CSS Parts

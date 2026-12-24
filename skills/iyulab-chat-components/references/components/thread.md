@@ -23,8 +23,10 @@ thread.stageLabels = { search: 'Searching the records', write: 'Writing the answ
 - It follows a growing answer while the reader is at the end. A reader who scrolled up is left alone and gets a button back
   to the end. A new question is always shown.
 - Only a turn that changed is drawn again. Replace a turn with a new object instead of changing it — `applyTurnEvent` does.
-- An answer is drawn in the order it came: text (`u-marked-block`), tools and reasoning (`u-tool-group`), and whatever
-  `renderPart` returns. The question is drawn as text.
+- An answer is drawn in the order it came: text (`u-marked-block`), tools and reasoning (`u-tool-group`), structured
+  answers, and whatever `renderPart` returns. The question is drawn as text.
+- A `data` part of kind `data-query` is drawn by [`u-data-answer`](./data-answer.md) and `document-query` by
+  [`u-document-answer`](./document-answer.md), each together with the text right before it.
 - A stopped answer, a cut connection and a failure look different. The last two offer to ask again.
 - Assistive technology hears each stage and the end of an answer, not the growing text.
 
@@ -38,7 +40,9 @@ thread.stageLabels = { search: 'Searching the records', write: 'Writing the answ
 | `loading` | `boolean` | `false` | ✓ | The conversation is being opened: a skeleton is shown |
 | `error` | `string` | `undefined` | — | Why it could not be opened. Shown instead of the turns, also when empty |
 | `stageLabels` | `Readonly<Record<string, string>>` | `{}` | — | Stage name → words for a person. A name not in it is shown as it is |
-| `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | Draws structured parts and questions (a Lit template or a node). A part for which it returns nothing is left out |
+| `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | Draws structured parts and questions (a Lit template or a node). For a part for which it returns nothing, the thread draws the kinds it knows and leaves out the rest |
+| `rateable` | `boolean` | `false` | — | Shows [`u-answer-rating`](./answer-rating.md) under each answer. Turn it on when you handle `rate` |
+| `rateReasons` | `readonly string[]` | `[]` | — | Reasons to choose from after a bad rating |
 
 Keep the same `renderPart` function between renders; a new one draws every turn again.
 
@@ -59,6 +63,8 @@ thread.renderPart = (part) =>
 |-------|--------|-------------|
 | `retry` | `{ turnId: string }` | Ask again was pressed |
 | `stop` | `{}` | Stop was pressed while answering |
+| `compose` | `{ text: string }` | Text to put into the input: something to ask next, a question to add a period to, or the question as it was read, to correct |
+| `rate` | `{ turnId: string, rating: TurnRating \| null }` | An answer was rated, or the rating taken back |
 | `reopen` | — | Open again was pressed on a conversation that could not be opened |
 
 ## Slots

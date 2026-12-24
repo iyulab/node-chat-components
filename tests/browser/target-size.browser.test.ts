@@ -363,6 +363,32 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     },
     targets: () => inShadow(document.querySelector('u-thread')!, 'button, u-button, u-icon-button, u-copy-button'),
   },
+  'u-data-answer': {
+    html: '<u-data-answer></u-data-answer>',
+    prepare: async (el) => {
+      Object.assign(el, { text: 'A', question: 'Q', data: { periodIgnored: true, followUps: ['By item', 'By month'] } });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-data-answer')!, 'button, u-button'),
+  },
+  'u-document-answer': {
+    // 구절 목록의 접기 · 긴 구절의 나머지 보기.
+    html: '<u-document-answer></u-document-answer>',
+    prepare: async (el) => {
+      Object.assign(el, { text: 'A [1]', data: { citations: [{ n: 1, title: 'T', content: 'a word '.repeat(100) }] } });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-document-answer')!, 'summary, button'),
+  },
+  'u-answer-rating': {
+    html: '<u-answer-rating></u-answer-rating>',
+    prepare: async (el) => {
+      Object.assign(el, { reasons: ['Wrong', 'Too long'] });
+      inShadow(el, '.bad').forEach((b) => (b as HTMLElement).click());
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-answer-rating')!, 'u-icon-button, button, u-button'),
+  },
   'u-map-block': {
     html: '<u-map-block lat="37.5" lng="127.0" label="Seoul"></u-map-block>',
     targets: () => inShadow(document.querySelector('u-map-block')!, 'a.caption'),
@@ -646,7 +672,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 12(13상태) · 미판정 0() · 대상아님 9 · 인라인예외 1');
+      ).toBe('판정 15(16상태) · 미판정 0() · 대상아님 9 · 인라인예외 1');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {

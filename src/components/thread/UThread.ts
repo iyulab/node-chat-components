@@ -11,14 +11,20 @@ import '@iyulab/components/skeleton';
 import { UElement } from '@iyulab/components/base';
 import { Locale } from '@iyulab/components/utilities/locale';
 import '../../utilities/icons.js';
+import '../answer/UAnswerRating.js';
+import '../answer/UDataAnswer.js';
+import '../answer/UDocumentAnswer.js';
 import '../blocks/UFileBlock.js';
 import '../blocks/UMarkedBlock.js';
 import '../blocks/UToolGroup.js';
+import type { ComposeEventDetail, RateEvent, RateEventDetail } from '../../events/AnswerEvents.js';
+import type { DataAnswer, DocumentAnswer } from '../../types/Answer.js';
 import type { RetryEventDetail } from '../../events/ThreadEvents.js';
 import type { StopEventDetail } from '../../events/StopEvent.js';
 import type { AskPart, DataPart, Turn } from '../../types/Turn.js';
 import { messages } from '../../utilities/messages.js';
 import { groupTurnParts } from '../../utilities/turnEvents.js';
+import { notice, noticeStyles } from '../notice.js';
 import { styles } from './UThread.styles.js';
 
 /** 이만큼 안이면 맨 아래를 보고 있는 것이다(px). */
@@ -43,11 +49,13 @@ const NEAR_END = 40;
  *
  * @event {CustomEvent<RetryEventDetail>} retry - 다시 묻기를 눌렀을 때
  * @event {CustomEvent<StopEventDetail>} stop - 답하는 중에 멈추기를 눌렀을 때
+ * @event {CustomEvent<ComposeEventDetail>} compose - 입력창에 넣을 글 — 되묻기 칩 · 기간 넣어 다시 묻기 · 읽은 질문 고치기
+ * @event {CustomEvent<RateEventDetail>} rate - 답을 매기거나 지웠을 때(`turnId` 와 함께)
  * @event {CustomEvent<void>} reopen - 열지 못한 대화에서 다시 열기를 눌렀을 때
  */
 @customElement('u-thread')
 export class UThread extends UElement {
-  static styles = [super.styles, styles];
+  static styles = [super.styles, noticeStyles, styles];
 
   /** 질문과 답 — 오래된 것부터 */
   @property({ attribute: false }) turns: readonly Turn[] = [];
@@ -58,10 +66,16 @@ export class UThread extends UElement {
   /** 단계 이름 → 보일 낱말. 없는 이름은 그대로 보인다 */
   @property({ attribute: false }) stageLabels: Readonly<Record<string, string>> = {};
   /**
-   * 구조가 있는 답(`data`)과 물음(`ask`)을 그린다. 아무것도 돌려주지 않으면 그 조각은 그리지 않는다.
+   * 구조가 있는 답(`data`)과 물음(`ask`)을 그린다. 아무것도 돌려주지 않으면 `data-query` 와 `document-query` 는 이 요소가 그리고,
+   * 나머지는 그리지 않는다.
    * 렌더마다 새 함수를 주면 모든 턴이 다시 그려진다.
    */
   @property({ attribute: false }) renderPart?: (part: DataPart | AskPart, turn: Turn) => unknown;
+
+  /** 답을 매길 수 있는가 — `rate` 를 받아 저장할 때 켠다 */
+  @property({ type: Boolean }) rateable = false;
+  /** 별로일 때 고를 까닭들 */
+  @property({ attribute: false }) rateReasons: readonly string[] = [];
 
   /** 단계를 펼친 턴 */
   @state() private unfolded: ReadonlySet<string> = new Set();
@@ -138,7 +152,7 @@ export class UThread extends UElement {
     }
     if (this.turns.length === 0) return html`<slot name="empty"></slot>`;
     return repeat(this.turns, (turn) => turn.id, (turn) =>
-      guard([turn, this.unfolded.has(turn.id), this.stageLabels, this.renderPart, Locale.revision], () => this.renderTurn(turn)));
+      guard([turn, this.unfolded.has(turn.id), this.stageLabels, this.renderPart, this.rateable, this.rateReasons, Locale.revision], () => this.renderTurn(turn)));
   }
 
   private renderTurn(turn: Turn) {
@@ -149,19 +163,46 @@ export class UThread extends UElement {
           ${turn.files?.length ? html`<div class="files">${turn.files.map((f) =>
             html`<u-file-block .name=${f.name} .type=${f.mimeType} .size=${f.size} .url=${f.url}></u-file-block>`)}</div>` : nothing}
           ${turn.question ? html`<div class="question" part="question" dir="auto">${turn.question}</div>` : nothing}
-          ${turn.readAs ? html`<div class="read-as">${messages.text('readAs')} <b><bdi>${turn.readAs}</bdi></b></div>` : nothing}
+          ${turn.readAs ? html`<div class="read-as"><span>${messages.text('readAs')} <b><bdi>${turn.readAs}</bdi></b></span>
+            <u-icon-button lib="internal-chat" name="pencil" @click=${() => this.compose(turn.readAs!)}>${messages.text('editQuestion')}</u-icon-button></div>` : nothing}
         </div>
         <div class="answer" part="answer">
           ${turn.stages.length ? this.renderStages(turn) : nothing}
-          ${groupTurnParts(turn.parts).map((part) => {
-            if (part.type === 'text') return html`<u-marked-block .value=${part.text}></u-marked-block>`;
-            if (part.type === 'steps') return html`<u-tool-group .parts=${part.parts}></u-tool-group>`;
-            return this.renderPart?.(part, turn) ?? nothing;
-          })}
+          ${this.renderParts(turn)}
           ${running ? this.renderPending(turn) : this.renderEnd(turn)}
         </div>
       </article>
     `;
+  }
+
+  private renderParts(turn: Turn) {
+    const parts = groupTurnParts(turn.parts);
+    const drawn: unknown[] = [];
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (part.type === 'steps') drawn.push(html`<u-tool-group .parts=${part.parts}></u-tool-group>`);
+      else if (part.type !== 'text') drawn.push(this.renderPart?.(part, turn) ?? this.renderAnswer(part, '', turn));
+      else {
+        // 글 바로 뒤의 자료는 그 글의 근거다 — 한 블록으로 그려야 글의 숫자와 번호가 자료를 가리킨다.
+        const next = parts[i + 1];
+        const together = next?.type === 'data' && this.renderPart?.(next, turn) == null ? this.renderAnswer(next, part.text, turn) : undefined;
+        if (together) i++;
+        drawn.push(together ?? html`<u-marked-block .value=${part.text}></u-marked-block>`);
+      }
+    }
+    return drawn;
+  }
+
+  /** 이 요소가 그릴 줄 아는 구조의 답 — 모르는 것이면 `undefined`. */
+  private renderAnswer(part: DataPart | AskPart, text: string, turn: Turn) {
+    if (part.type !== 'data' || typeof part.data !== 'object' || part.data === null) return undefined;
+    if (part.kind === 'data-query') {
+      return html`<u-data-answer .text=${text} .data=${part.data as DataAnswer} .question=${turn.readAs ?? turn.question}></u-data-answer>`;
+    }
+    if (part.kind === 'document-query') {
+      return html`<u-document-answer .text=${text} .data=${part.data as DocumentAnswer}></u-document-answer>`;
+    }
+    return undefined;
   }
 
   private renderStages(turn: Turn) {
@@ -209,17 +250,29 @@ export class UThread extends UElement {
     return html`
       ${turn.state === 'stopped' ? html`<div class="folded" part="notice">${messages.text('answerStopped')}</div>` : nothing}
       <div class="actions">
+        ${this.renderRating(turn)}
         ${text ? html`<u-copy-button .value=${text}>${messages.text('copyAnswer')}</u-copy-button>` : nothing}
         <u-icon-button lib="internal-chat" name="refresh" @click=${again}>${messages.text('askAgain')}</u-icon-button>
       </div>`;
   }
 
   private renderNotice(tone: 'bad' | 'warn', title: string, detail: string | undefined, action: string, act: () => void) {
-    return html`<div class="notice ${tone}" part="notice">
-      <u-icon lib="internal" name="alert-triangle-fill" aria-hidden="true"></u-icon>
-      <div class="said"><b>${title}</b> ${detail}</div>
-      <u-button appearance="outlined" @click=${act}><u-icon slot="prefix" lib="internal-chat" name="refresh"></u-icon>${action}</u-button>
-    </div>`;
+    return notice(tone, title, detail,
+      html`<u-button appearance="outlined" @click=${act}><u-icon slot="prefix" lib="internal-chat" name="refresh"></u-icon>${action}</u-button>`);
+  }
+
+  private compose(text: string): void {
+    this.fire<ComposeEventDetail>('compose', { detail: { text } });
+  }
+
+  /** 볼 수 있는 자료가 없다는 답은 매길 것이 없다. */
+  private renderRating(turn: Turn) {
+    const refused = turn.parts.some((p) => p.type === 'data' && p.kind === 'data-query' && (p.data as DataAnswer | null)?.outcome === 'no_views');
+    if (!this.rateable || refused) return nothing;
+    return html`<u-answer-rating .rating=${turn.rating} .reasons=${this.rateReasons} @rate=${(e: RateEvent) => {
+      e.stopPropagation();
+      this.fire<RateEventDetail>('rate', { detail: { ...e.detail, turnId: turn.id } });
+    }}></u-answer-rating>`;
   }
 
   private stageName(name: string): string {
