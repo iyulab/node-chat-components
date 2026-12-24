@@ -41,6 +41,7 @@ export default defineConfig({
         /^marked.*/,
         /^highlight.js.*/,
         /^katex.*/,
+        /^mermaid.*/,
       ],
       output: {
         preserveModules: true,

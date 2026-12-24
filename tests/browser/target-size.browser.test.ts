@@ -239,7 +239,7 @@ function slottedContentAt(el: Element, x: number, y: number): boolean {
  */
 const NOT_A_TARGET = new Set<string>([
   // 표시 전용 — 사용자가 활성화하는 영역이 없다.
-  'u-element-block', 'u-text-block', 'u-message', 'u-video-block',
+  'u-element-block', 'u-text-block', 'u-message', 'u-video-block', 'u-mermaid-block',
 
   // 🔴**타깃이 «형제 컴포넌트»인 것 — 그 크기는 `@iyulab/components` 의 계약이다.**
   //   `u-code-block` 은 `u-copy-button`, `u-chart-block`·`u-prompt` 는 `u-button` 을 놓을
@@ -646,7 +646,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 12(13상태) · 미판정 0() · 대상아님 8 · 인라인예외 1');
+      ).toBe('판정 12(13상태) · 미판정 0() · 대상아님 9 · 인라인예외 1');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {

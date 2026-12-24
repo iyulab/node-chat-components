@@ -9,6 +9,7 @@ import { mathRenderer } from "../../utilities/mathRenderer.js";
 import { cjkFriendlyEmphasis } from "../../utilities/cjkFriendlyEmphasis.js";
 
 import "./UCodeBlock.js";
+import "./UMermaidBlock.js";
 import "../references/URefTag.js";
 import "../references/URefCardGroup.js";
 import { URefCard } from "../references/URefCard.js";

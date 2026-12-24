@@ -50,6 +50,8 @@ import '@iyulab/chat-components/dist/components-extra/UImagesBlock.js';
 
 ## Diagrams and charts by declaration
 
+A `mermaid` fence needs nothing: `u-marked-block` draws it.
+
 Two more blocks are drawn by engines your app installs. Each has its own entry, so an app takes only what it uses:
 
 | Fence | Entry | Install |
@@ -67,7 +69,7 @@ const systemPrompt = `You are a helpful assistant.\n\n${ElementPromptBuilder.ins
 
 The engines are loaded when the first block appears. A declaration that cannot be drawn stays on screen as code.
 
-Details: [diagram-block](./components/diagram-block.md) · [widget-block](./components/widget-block.md).
+Details: [mermaid-block](./components/mermaid-block.md) · [diagram-block](./components/diagram-block.md) · [widget-block](./components/widget-block.md).
 
 ## Registering Custom Extras
 

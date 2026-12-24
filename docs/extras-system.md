@@ -61,6 +61,8 @@ import '@iyulab/chat-components/dist/components-extra/UImagesBlock.js';
 
 ## Diagrams and charts by declaration
 
+A `mermaid` fence needs nothing: `u-marked-block` draws it.
+
 Two more blocks are drawn by engines your app installs. Each has its own entry, so an app takes only what it uses:
 
 | Fence | Entry | Install |

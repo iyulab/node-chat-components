@@ -10,6 +10,7 @@ Renders markdown text to HTML. Supports KaTeX math equations (KaTeX loads with t
 
 **Special code fence:**
 - `` ```block-json `` → automatically rendered via [`u-element-block`](./element-block.md)
+- `` ```mermaid `` → drawn as a diagram by [`u-mermaid-block`](./mermaid-block.md)
 - All other HTML inside markdown is escaped to prevent XSS
 - Strikethrough takes two tildes (`~~text~~`). A single tilde stays text, so ranges such as `10~20` or `~5 min` read as written — GFM's single-tilde strikethrough (`~text~`) is not recognised
 - Bold and italic work next to Korean, Japanese and Chinese text: `**`a.txt`**입니다`, `**「重要」**です` and `请看**（注意）**。` are emphasis. CommonMark leaves them literal (a closing `**` after punctuation may not be followed by a letter); the CJK-friendly amendment treats a CJK character there as punctuation. Latin text keeps CommonMark behaviour

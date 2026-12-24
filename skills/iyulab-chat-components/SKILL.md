@@ -47,6 +47,7 @@ import '@iyulab/chat-components/code-highlighting';   // code colours — the pa
 
 - [`u-marked-block`](./references/components/marked-block.md) — Renders markdown to HTML. KaTeX math, code highlighting, citation insertion, `block-json` extra handling
 - [`u-code-block`](./references/components/code-block.md) — Highlight.js code block with language label and clipboard copy
+- [`u-mermaid-block`](./references/components/mermaid-block.md) — Diagrams from a `mermaid` fence, nothing to turn on
 - [`u-text-block`](./references/components/text-block.md) — Plain text display or editable textarea
 - [`u-file-block`](./references/components/file-block.md) — File attachment card. Type icon or image/video thumbnail, click-to-preview, remove
 - [`u-tool-group`](./references/components/tool-group.md) — Tool calls and reasoning between two texts as one line. Failures stay visible

@@ -9,7 +9,7 @@ import { messages } from '../utilities/messages.js';
 import { registerFenceBlock } from '../utilities/ElementRegistry.js';
 import { onSchemeChange, schemeOf } from '../utilities/colorScheme.js';
 import { readWidgetSpec, type ReadWidget } from '../utilities/widgetSpec.js';
-import { engineBlockStyles } from './engineBlock.styles.js';
+import { engineBlockStyles } from '../components/engineBlock.styles.js';
 import { styles } from './UWidgetBlock.styles.js';
 import schema from './UWidgetBlock.schema.js';
 

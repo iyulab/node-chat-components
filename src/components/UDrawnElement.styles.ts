@@ -13,7 +13,7 @@ export const styles = css`
     display: block;
     width: 100%;
     height: auto;
-    min-width: calc(var(--diagram-width) * 0.8);
-    max-width: var(--diagram-width);
+    min-width: calc(var(--drawing-width) * var(--drawing-floor, 0.8));
+    max-width: var(--drawing-width);
   }
 `;

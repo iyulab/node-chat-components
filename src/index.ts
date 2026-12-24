@@ -3,6 +3,7 @@ export * from './components/blocks/UCodeBlock.js';
 export * from './components/blocks/UElementBlock.js';
 export * from './components/blocks/UFileBlock.js';
 export * from './components/blocks/UMarkedBlock.js';
+export * from './components/blocks/UMermaidBlock.js';
 export * from './components/blocks/UTextBlock.js';
 export * from './components/blocks/URefBlock.js';
 export * from './components/blocks/UTableBlock.js';

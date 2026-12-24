@@ -80,7 +80,7 @@ describe('펜스 블록 — 등록된 펜스 언어 → 블록 속성 하나', (
   });
 
   it('등록되지 않은 언어는 종전대로 코드 블록이다 — 블록이 되지 않는다', async () => {
-    const el = await render('```mermaid\ngraph TD; A-->B\n```');
+    const el = await render('```unknown-diagram\ngraph TD; A-->B\n```');
     expect(el.shadowRoot!.querySelector('u-element-block')).toBeNull();
     expect(el.shadowRoot!.querySelector('u-code-block')).not.toBeNull();
   });

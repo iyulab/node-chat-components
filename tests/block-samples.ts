@@ -37,3 +37,24 @@ export const WIDGETS: Record<string, unknown>[] = [
   { widget: 'steps', data: [{ label: '모으기', status: 'done' }, { label: '셈', status: 'active' }, { label: '쓰기', status: 'pending' }] },
   { widget: 'compose', layout: 'grid', children: [{ widget: 'metric', data: { value: 42 } }, { widget: 'chart.bar', data: months, mapping: { x: 'month', y: 'a' } }] },
 ];
+
+/** 답 글에 흔한 mermaid 종류 — 이름은 우리가 부르는 말이다. */
+export const MERMAID: Record<string, string> = {
+flowchart:'flowchart LR\n  A[접수] --> B{검수}\n  B -->|통과| C[환불]\n  B -->|실패| D[돌려보냄]\n  classDef hot fill:#f96,stroke:#333\n  class B hot',
+sequence:'sequenceDiagram\n  participant A as 사용자\n  participant B as 서버\n  A->>B: 묻기\n  B-->>A: 답',
+class:'classDiagram\n  Animal <|-- Duck\n  Animal : +int age\n  Animal: +isMammal()',
+state:'stateDiagram-v2\n  [*] --> 열림\n  열림 --> 닫힘 : 결제\n  닫힘 --> [*]',
+er:'erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER { int id string name }',
+gantt:'gantt\n  title 일정\n  dateFormat YYYY-MM-DD\n  section 준비\n  설계 :a1, 2026-01-01, 10d\n  구현 :after a1, 20d',
+pie:'pie title 비율\n  "가" : 40\n  "나" : 60',
+mindmap:'mindmap\n  root((중심))\n    하나\n    둘',
+timeline:'timeline\n  title 연혁\n  2024 : 시작\n  2025 : 확장',
+gitgraph:'gitGraph\n  commit\n  branch dev\n  commit\n  checkout main\n  merge dev',
+journey:'journey\n  title 하루\n  section 아침\n    출근: 3: 나\n    회의: 2: 나, 너',
+quadrant:'quadrantChart\n  title Q\n  x-axis Low --> High\n  y-axis Low --> High\n  A: [0.3, 0.6]',
+xychart:'xychart-beta\n  title "매출"\n  x-axis ["1월", "2월", "3월"]\n  y-axis "억" 0 --> 10\n  bar [3, 5, 8]',
+sankey:'sankey-beta\n\nA,B,10\nA,C,5',
+kanban:'kanban\n  할일\n    [문서 쓰기]\n  끝\n    [시험]',
+block:'block-beta\n  columns 2\n  a["가"] b["나"]',
+architecture:'architecture-beta\n  group api(cloud)[API]\n  service db(database)[DB] in api\n  service s(server)[Server] in api\n  db:L -- R:s',
+};

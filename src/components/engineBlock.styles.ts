@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-/** 엔진이 그리는 블록 둘(도식 · 위젯)이 함께 쓰는 것 — 자리 · 불러오는 동안 · 못 그렸을 때. */
+/** 엔진이 그리는 블록(도식 · 위젯)이 함께 쓰는 것 — 자리와 못 그렸을 때의 한 줄. */
 export const engineBlockStyles = css`
   :host {
     display: block;

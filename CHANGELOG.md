@@ -13,6 +13,9 @@
   quiet line. While running it names what is being done now; afterwards it says how many tools were used and how long it
   took. A failed call and its reason stay on screen while the group is closed. Input and output are drawn as text, the
   first 4,000 characters first. Assistive technology hears the start once and the end once, not every call.
+- **`mermaid` fences are diagrams** — `u-marked-block` draws them with nothing to turn on (`u-mermaid-block`). Colours and type
+  follow the page, sideways flows stand up in narrow places, links and pictures inside a diagram are left out, and a diagram
+  with a mistake stays on screen as code. `mermaid` is a new dependency, loaded when the first diagram appears.
 - **`u-diagram-block`** (`@iyulab/chat-components/blocks/diagram`) — a `declart` fence in an answer becomes a diagram: steps,
   trees, timelines, states, systems, comparisons. Needs `@iyulab/declart-web`, loaded when the first diagram appears.
 - **`u-widget-block`** (`@iyulab/chat-components/blocks/widget`) — a `u-widget` fence becomes a chart, a figure or a state, in

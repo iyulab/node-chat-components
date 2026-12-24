@@ -109,9 +109,16 @@ describe('safeSvg', () => {
       <image href="https://example.com/a.png"/><style>@import "https://example.com/a.css"</style><animate attributeName="href"/>
       <a xlink:href="javascript:1"><text>x</text></a>
       <rect onclick="1" style="fill:url(https://example.com/a)" fill="url(https://example.com/#a)" stroke="url(#g)"/>`);
-    expect(cleaned.querySelectorAll('*').length).toBe(1);
+    expect([...cleaned.querySelectorAll('*')].map((e) => e.localName)).toEqual(['text', 'rect']);
+    expect(cleaned.querySelector('text')!.textContent).toBe('x'); // the link is gone, what it said is not
     const rect = cleaned.querySelector('rect')!;
     expect([...rect.attributes].map((a) => a.name)).toEqual(['stroke']);
+  });
+
+  it('keeps the styles an engine writes when asked, except one that asks for something', () => {
+    const cleaned = safeSvg(`<svg xmlns="http://www.w3.org/2000/svg"><rect style="fill: red"/><rect style="fill: u\\72l(https://example.com)"/>
+      <rect style="fill: image-set('https://example.com/a.png' 1x)"/><rect style="fill: url(#g)"/></svg>`, { styles: true })!;
+    expect([...cleaned.querySelectorAll('rect')].map((r) => r.style.fill)).toEqual(['red', '', '', 'url("#g")']);
   });
 
   it('is not an SVG document: null', () => {
