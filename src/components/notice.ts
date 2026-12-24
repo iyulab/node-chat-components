@@ -13,15 +13,17 @@ export function notice(tone: 'bad' | 'warn' | 'info', title: string | undefined,
 export const noticeStyles = css`
   .notice {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 6px 10px;
     padding: 10px 12px;
     border-radius: 8px;
     font-size: max(var(--chat-min-font-size, 0px), 0.9em);
     line-height: 1.5;
   }
+  /* 글이 설 폭이 없으면 단추가 다음 줄로 간다. */
   .notice .said {
-    flex: 1;
+    flex: 1 1 min(200px, calc(100% - 40px));
     min-width: 0;
   }
   .notice u-button,
@@ -45,10 +47,5 @@ export const noticeStyles = css`
   }
   .notice.info > u-icon {
     color: var(--u-txt-color-weak, #616161);
-  }
-  @media (max-width: 640px) {
-    .notice {
-      flex-wrap: wrap;
-    }
   }
 `;

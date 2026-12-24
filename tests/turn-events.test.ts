@@ -112,3 +112,23 @@ describe('readableValue', () => {
     expect(readableValue(10n)).toBe('10');
   });
 });
+
+describe('a question to the person', () => {
+  const asked = (over = {}) => applyTurnEvent(
+    { id: 't', question: 'q', state: 'running', stages: [], parts: [] },
+    { type: 'ask', id: 'a', prompt: 'Send it?', choices: [{ key: 'yes', label: 'Yes' }], ...over });
+  const part = (turn: Turn) => turn.parts[0];
+
+  it('keeps nothing of the state it left', () => {
+    let turn = applyTurnEvent(asked(), { type: 'ask', id: 'a', state: 'sending', answer: { keys: ['yes'] } });
+    turn = applyTurnEvent(turn, { type: 'ask', id: 'a', state: 'open', error: 'offline' });
+    expect(part(turn)).toMatchObject({ state: 'open', error: 'offline', answer: undefined });
+    turn = applyTurnEvent(turn, { type: 'ask', id: 'a', state: 'answered', answer: { keys: ['yes'] } });
+    expect(part(turn)).toMatchObject({ state: 'answered', error: undefined, answer: { keys: ['yes'] } });
+  });
+
+  it('an answer that was on its way when the turn ended is not an answer', () => {
+    const sending = applyTurnEvent(asked(), { type: 'ask', id: 'a', state: 'sending', answer: { keys: ['yes'] } });
+    expect(part(applyTurnEvent(sending, { type: 'end', state: 'stopped' }))).not.toHaveProperty('answer');
+  });
+});

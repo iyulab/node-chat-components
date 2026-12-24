@@ -1,4 +1,5 @@
 // components exports
+export * from './components/blocks/UAskBlock.js';
 export * from './components/blocks/UCodeBlock.js';
 export * from './components/blocks/UElementBlock.js';
 export * from './components/blocks/UFileBlock.js';
@@ -16,6 +17,8 @@ export * from './components/answer/UDataAnswer.js';
 export * from './components/answer/UDocumentAnswer.js';
 export * from './components/answer/UAnswerRating.js';
 export * from './components/thread/UThread.js';
+export * from './components/conversation/UConversationList.js';
+export * from './components/conversation/UConversation.js';
 export * from './components/references/URefTag.js';
 export * from './components/references/URefCard.js';
 export * from './components/references/URefCardGroup.js';
@@ -34,6 +37,8 @@ export type * from './events/SendEvent';
 export type * from './events/StopEvent';
 export type * from './events/ThreadEvents';
 export type * from './events/AnswerEvents';
+export type * from './events/AskEvents';
+export type * from './events/ConversationEvents';
 export type * from './events/ReferenceSelectEvent';
 export type * from './events/LinkActivateEvent';
 
@@ -44,6 +49,7 @@ export * from './utilities/ElementRegistry.js';
 export * from './utilities/ToolRegistry.js';
 export * from './utilities/turnEvents.js';
 export * from './utilities/ConversationController.js';
+export * from './utilities/ConversationListController.js';
 export * from './utilities/citations.js';
 export * from './utilities/sanitizers.js';
 export * from './utilities/imageSources.js';

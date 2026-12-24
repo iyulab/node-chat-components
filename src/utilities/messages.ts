@@ -96,6 +96,36 @@ export type ChatMessageKey =
   | 'ratingMore'
   | 'ratingSend'
   | 'ratingClose'
+  // 물음
+  | 'askWaiting'
+  | 'askAnswered'
+  | 'askClosed'
+  | 'askNotSent'
+  | 'askWrite'
+  | 'askDetail'
+  // 대화 목록 · 셸
+  | 'conversations'
+  | 'newConversation'
+  | 'findConversation'
+  | 'noConversations'
+  | 'noConversationMatches'
+  | 'listFailed'
+  | 'readAgain'
+  | 'listMoreFailed'
+  | 'renameFailed'
+  | 'removeFailed'
+  | 'loadingConversations'
+  | 'conversationMenu'
+  | 'rename'
+  | 'delete'
+  | 'save'
+  | 'cancel'
+  | 'conversationTitle'
+  | 'removeQuestion'
+  | 'answeringNow'
+  | 'dayToday' | 'dayYesterday' | 'dayWeek' | 'dayMonth' | 'dayOlder'
+  | 'greeting'
+  | 'closeList'
   // 엔진이 그리는 블록
   | 'diagram'
   | 'blockNotDrawn';
@@ -209,6 +239,40 @@ messages.register('en', {
   ratingMore: 'Anything to add (optional)',
   ratingSend: 'Send',
   ratingClose: 'Close',
+  // 물음.
+  askWaiting: 'Your answer is needed: {prompt}',
+  askAnswered: 'Your answer was received',
+  askClosed: 'This ended before it was answered.',
+  askNotSent: 'Your answer could not be sent. Choose again.',
+  askWrite: 'Write an answer',
+  askDetail: 'Details',
+  // 대화 목록 · 셸.
+  conversations: 'Conversations',
+  newConversation: 'New conversation',
+  findConversation: 'Find by title',
+  noConversations: 'No conversations yet. Ask your first question.',
+  noConversationMatches: 'No conversation has “{search}” in its title.',
+  listFailed: 'The conversations could not be read.',
+  readAgain: 'Read again',
+  listMoreFailed: 'The older conversations could not be read.',
+  renameFailed: 'The new name could not be saved.',
+  removeFailed: 'The conversation could not be deleted.',
+  loadingConversations: 'Reading the conversations',
+  conversationMenu: 'Menu of “{title}”',
+  rename: 'Rename',
+  delete: 'Delete',
+  save: 'Save',
+  cancel: 'Cancel',
+  conversationTitle: 'Conversation title',
+  removeQuestion: 'Delete this conversation? It cannot be brought back.',
+  answeringNow: 'Answering',
+  dayToday: 'Today',
+  dayYesterday: 'Yesterday',
+  dayWeek: 'Last 7 days',
+  dayMonth: 'Last 30 days',
+  dayOlder: 'Older',
+  greeting: 'What would you like to know?',
+  closeList: 'Close the list',
   // 엔진이 그리는 블록 — 옆으로 미는 도식의 이름 · 선언을 그리지 못했을 때.
   diagram: 'Diagram',
   blockNotDrawn: 'This could not be drawn. Here is what was written.',
@@ -308,6 +372,38 @@ messages.register('ko', {
   ratingMore: '더 적을 것(선택)',
   ratingSend: '보내기',
   ratingClose: '닫기',
+  askWaiting: '답이 필요합니다: {prompt}',
+  askAnswered: '답을 받았습니다',
+  askClosed: '답하기 전에 끝났습니다.',
+  askNotSent: '답을 보내지 못했습니다. 다시 골라 주세요.',
+  askWrite: '직접 적기',
+  askDetail: '내용 보기',
+  conversations: '대화',
+  newConversation: '새 대화',
+  findConversation: '제목으로 찾기',
+  noConversations: '아직 대화가 없습니다. 첫 질문을 해 보세요.',
+  noConversationMatches: '«{search}» 가 제목에 든 대화가 없습니다.',
+  listFailed: '대화 목록을 읽지 못했습니다.',
+  readAgain: '다시 읽기',
+  listMoreFailed: '지난 대화를 더 읽지 못했습니다.',
+  renameFailed: '바꾼 이름을 저장하지 못했습니다.',
+  removeFailed: '대화를 지우지 못했습니다.',
+  loadingConversations: '대화 목록을 읽는 중',
+  conversationMenu: '«{title}» 메뉴',
+  rename: '이름 바꾸기',
+  delete: '지우기',
+  save: '저장',
+  cancel: '취소',
+  conversationTitle: '대화 제목',
+  removeQuestion: '이 대화를 지울까요? 되돌릴 수 없습니다.',
+  answeringNow: '답하는 중',
+  dayToday: '오늘',
+  dayYesterday: '어제',
+  dayWeek: '지난 7일',
+  dayMonth: '지난 30일',
+  dayOlder: '더 오래전',
+  greeting: '무엇이 궁금하세요?',
+  closeList: '목록 닫기',
   diagram: '도식',
   blockNotDrawn: '그리지 못해 받은 내용을 그대로 보입니다.',
 });

@@ -62,6 +62,8 @@ npx skills add ./node_modules/@iyulab/chat-components
 
 | Tag | Description |
 |-----|-------------|
+| `u-conversation` | A whole conversation screen: list, thread and input over one source |
+| `u-conversation-list` | Earlier conversations by day — find, rename, delete, older ones |
 | `u-thread` | Questions and answers in order. Follows a growing answer, stages, stop, ask again, empty/opening/failed states |
 | `u-message` | Chat message wrapper. Slot-based block layout, loading animation, bubble/default styles |
 | `u-prompt` | Chat input. Auto-resize textarea, file attachment preview, integrated send/stop button, `@`/`/` lists that open while writing |
@@ -85,6 +87,7 @@ npx skills add ./node_modules/@iyulab/chat-components
 | `u-tool-group` | The tool calls and thoughts between two texts as one line; failures stay visible |
 | `u-tool-block` | One tool call — state, time, input and output |
 | `u-reasoning-block` | A model's reasoning, collapsed to one line |
+| `u-ask-block` | Asks a person: an approval or a question; never answers by itself |
 | `u-ref-block` | Reference source group — collapse/expand, card grid |
 | `u-table-block` | Table — column sort, search, CSV/XLS download |
 
@@ -131,6 +134,8 @@ import '@iyulab/chat-components/blocks/widget';  // npm install @iyulab/u-widget
 | `stop` | `u-prompt` | — | Stop button clicked while loading |
 | `compose` | `u-thread`, `u-data-answer` | — | Text to put into the input |
 | `rate` | `u-thread`, `u-answer-rating` | — | An answer was rated |
+| `answer` | `u-thread`, `u-ask-block` | — | A question to the person was answered |
+| `conversation-change` | `u-conversation` | — | Another conversation is open |
 | `reference-select` | `u-ref-tag` | — | A citation without an address was pressed |
 | `remove` | `u-file-block` | — | Remove button clicked |
 

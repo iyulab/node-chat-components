@@ -24,7 +24,7 @@ thread.stageLabels = { search: 'Searching the records', write: 'Writing the answ
   to the end. A new question is always shown.
 - Only a turn that changed is drawn again. Replace a turn with a new object instead of changing it — `applyTurnEvent` does.
 - An answer is drawn in the order it came: text (`u-marked-block`), tools and reasoning (`u-tool-group`), structured
-  answers, and whatever `renderPart` returns. The question is drawn as text.
+  answers, questions to the person ([`u-ask-block`](./ask-block.md)), and whatever `renderPart` returns. The question is drawn as text.
 - A `data` part of kind `data-query` is drawn by [`u-data-answer`](./data-answer.md) and `document-query` by
   [`u-document-answer`](./document-answer.md), each together with the text right before it.
 - A stopped answer, a cut connection and a failure look different. The last two offer to ask again.
@@ -41,10 +41,11 @@ thread.stageLabels = { search: 'Searching the records', write: 'Writing the answ
 | `error` | `string` | `undefined` | — | Why it could not be opened. Shown instead of the turns, also when empty |
 | `stageLabels` | `Readonly<Record<string, string>>` | `{}` | — | Stage name → words for a person. A name not in it is shown as it is |
 | `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | Draws structured parts and questions (a Lit template or a node). For a part for which it returns nothing, the thread draws the kinds it knows and leaves out the rest |
+| `renderAfter` | `(turn: Turn) => unknown` | `undefined` | — | Draws more under a finished answer, such as the statement that ran, for an operator |
 | `rateable` | `boolean` | `false` | — | Shows [`u-answer-rating`](./answer-rating.md) under each answer. Turn it on when you handle `rate` |
 | `rateReasons` | `readonly string[]` | `[]` | — | Reasons to choose from after a bad rating |
 
-Keep the same `renderPart` function between renders; a new one draws every turn again.
+Keep the same `renderPart` and `renderAfter` functions between renders; a new one draws every turn again.
 
 ```ts
 thread.renderPart = (part) =>
@@ -55,6 +56,7 @@ thread.renderPart = (part) =>
 
 | Method | Description |
 |--------|-------------|
+| `focus()` | Puts the focus on the scrolling part, to read with the arrow keys |
 | `scrollToLatest()` | Goes to the end and follows the answer again |
 
 ## Events
@@ -65,6 +67,7 @@ thread.renderPart = (part) =>
 | `stop` | `{}` | Stop was pressed while answering |
 | `compose` | `{ text: string }` | Text to put into the input: something to ask next, a question to add a period to, or the question as it was read, to correct |
 | `rate` | `{ turnId: string, rating: TurnRating \| null }` | An answer was rated, or the rating taken back |
+| `answer` | `{ turnId: string, askId: string, keys: string[], text?: string }` | A question of the answer was answered — see [`u-ask-block`](./ask-block.md) |
 | `reopen` | — | Open again was pressed on a conversation that could not be opened |
 
 ## Slots

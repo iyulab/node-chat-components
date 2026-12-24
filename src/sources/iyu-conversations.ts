@@ -84,6 +84,15 @@ export function iyuConversations(options: IyuConversationsOptions = {}): Convers
   }
 
   return {
+    async list({ search, loaded }, signal) {
+      const query = new URLSearchParams({ skip: String(loaded), ...(search && { search }) });
+      const { items, more } = await (await call('GET', `${base}/?${query}`, undefined, signal)).json() as
+        { items: { id: string; title: string; lastAskedAt?: string }[]; more: boolean };
+      return { items: items.map(({ id, title, lastAskedAt }) => ({ id, title, updatedAt: lastAskedAt })), cursor: more ? 'more' : undefined };
+    },
+    async remove(id) {
+      await call('DELETE', path(id));
+    },
     async open(id, signal) {
       const { title, turns } = await (await call('GET', path(id), undefined, signal)).json() as { title?: string; turns: WireTurn[] };
       return { title, turns: turns.map(turnOf) };

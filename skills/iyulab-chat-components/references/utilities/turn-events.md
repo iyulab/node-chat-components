@@ -18,7 +18,7 @@ Returns a new turn; the given one is not changed.
 | `{ type: 'text', delta }` | Continues the last part if it is text, otherwise opens a new one |
 | `{ type: 'tool', id, …changes }` | Same `id`: overwrites the given fields. New `id`: adds a call (`state` starts as `running`) |
 | `{ type: 'reasoning', id, delta?, done? }` | Adds to the thought. It is also done when another part begins |
-| `{ type: 'ask', id, …changes }` | A question or an approval, by the same rule as `tool`. Nothing here ever answers it |
+| `{ type: 'ask', id, …changes }` | A question or an approval, by the same rule as `tool`. Nothing here ever answers it; one still open when the turn ends becomes `closed` |
 | `{ type: 'data', kind, data }` | A structured part. `u-thread` draws the kinds `data-query` ([`DataAnswer`](../components/data-answer.md)) and `document-query` ([`DocumentAnswer`](../components/document-answer.md)) |
 | `{ type: 'stage', name, detail? }` | Adds a stage |
 | `{ type: 'restart' }` | Empties what was built |

@@ -1,5 +1,5 @@
 import type { AskRequest, ConversationSource, ConversationState } from '../types/Conversation.js';
-import type { Turn, TurnEvent, TurnRating } from '../types/Turn.js';
+import type { AskAnswer, AskPart, Turn, TurnEvent, TurnRating } from '../types/Turn.js';
 import { applyTurnEvent, settleTurn } from './turnEvents.js';
 
 /** 끊긴 답에 다시 잇기까지 기다리는 시간(ms) — 이만큼 해 보고 «끊김» 으로 둔다. 새 사건이 오면 처음부터 다시 센다. */
@@ -55,7 +55,7 @@ export class ConversationController {
         // 답하는 중으로 저장된 턴에 이을 길이 없으면 끝나지 않는 «답하는 중» 으로 두지 않는다.
         turns: turns.map((t) => (t === last && resume ? t : settleTurn(t.state === 'running' ? { ...t, state: 'interrupted' } : t))),
       });
-      if (last && resume) void this.answer(last.id, (signal) => this.source.resume!(id, last, signal));
+      if (last && resume) void this.follow(last.id, (signal) => this.source.resume!(id, last, signal));
     } catch (error) {
       if (opening.signal.aborted) return;
       this.opening = undefined;
@@ -71,7 +71,7 @@ export class ConversationController {
     };
     const request: AskRequest = { conversationId: this.current.id, turnId: turn.id, question, ...extra };
     this.update({ ...this.current, turns: [...this.current.turns, turn] });
-    void this.answer(turn.id, (signal) => this.source.ask(request, signal));
+    void this.follow(turn.id, (signal) => this.source.ask(request, signal));
     return true;
   }
 
@@ -121,6 +121,27 @@ export class ConversationController {
     return accepted;
   }
 
+  /**
+   * 물음에 답합니다. 보내는 동안 물음은 `sending` 이고, 원천이 `ask` 사건으로 알려야 `answered` 가 됩니다. 받지 않으면 다시
+   * `open` 으로 돌아가고 `false` 를 돌려줍니다.
+   */
+  async answer(turnId: string, askId: string, answer: AskAnswer): Promise<boolean> {
+    const state = () => this.turn(turnId)?.parts.find((p) => p.type === 'ask' && p.id === askId) as AskPart | undefined;
+    if (state()?.state !== 'open') return false;
+    const { id } = this.current;
+    this.apply(turnId, { type: 'ask', id: askId, state: 'sending', answer });
+    try {
+      if (!this.source.answer) throw new Error('This source has no `answer`.');
+      await this.source.answer(id, turnId, askId, answer);
+      return true;
+    } catch (error) {
+      if (this.current.id === id && state()?.state === 'sending') {
+        this.apply(turnId, { type: 'ask', id: askId, state: 'open', error: messageOf(error) });
+      }
+      return false;
+    }
+  }
+
   /** 받던 것을 모두 놓습니다 — 화면이 사라질 때 부릅니다. */
   dispose(): void {
     this.release();
@@ -139,7 +160,7 @@ export class ConversationController {
   }
 
   /** 흐름 하나를 끝까지 받는다. 놓인 뒤에는 아무것도 바꾸지 않는다. */
-  private answer(turnId: string, start: (signal: AbortSignal) => AsyncIterable<TurnEvent>): Promise<void> {
+  private follow(turnId: string, start: (signal: AbortSignal) => AsyncIterable<TurnEvent>): Promise<void> {
     const aborter = new AbortController();
     const { signal } = aborter;
     const conversationId = this.current.id;
@@ -194,6 +215,8 @@ export class ConversationController {
   }
 }
 
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
 const blank = (): ConversationState => ({ id: newId(), turns: [], status: 'ready', answering: false });
 
 /** `crypto.randomUUID` 는 https 와 localhost 에만 있다 — 사내 http 주소에서도 id 는 만들어져야 한다. */
@@ -205,8 +228,6 @@ function newId(): string {
   const hex = [...b].map((n) => n.toString(16).padStart(2, '0')).join('');
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 }
-
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /** `ms` 만큼, 또는 놓일 때까지 기다린다. */
 function wait(ms: number, signal?: AbortSignal): Promise<void> {

@@ -6,7 +6,8 @@ import type { ConversationSource, ConversationState, AskRequest } from '@iyulab/
 ```
 
 Opens a conversation, asks, and builds the answers from a stream. It draws nothing and assumes no wire format: you give it
-a source, it gives you a state.
+a source, it gives you a state. [`u-conversation`](../components/conversation.md) is this wiring done, with a list and an
+input.
 
 ```ts
 const source: ConversationSource = {
@@ -31,6 +32,7 @@ thread.addEventListener('retry', (e) => chat.retry(e.detail.turnId));
 thread.addEventListener('compose', (e) => { prompt.value = e.detail.text; prompt.focus(); });
 thread.rateable = chat.canRate;
 thread.addEventListener('rate', (e) => chat.rate(e.detail.turnId, e.detail.rating));
+thread.addEventListener('answer', ({ detail: { turnId, askId, keys, text } }) => chat.answer(turnId, askId, { keys, text }));
 thread.addEventListener('reopen', () => chat.open(chat.state.id));
 ```
 
@@ -45,6 +47,9 @@ thread.addEventListener('reopen', () => chat.open(chat.state.id));
 | `resume?(conversationId, turn, signal)` | Joins an answer again. Yield `restart` first to send it from the beginning |
 | `stop?(conversationId, turnId)` | Tells the server to stop. Without it, stopping aborts the `signal` of `ask` |
 | `rate?(conversationId, turnId, rating)` | Keeps a rating, or clears it (`null`) |
+| `answer?(conversationId, turnId, askId, { keys, text? })` | Takes the answer to an `ask`. Say that it was accepted with an `ask` event (`state: 'answered'`) |
+| `list?({ search?, cursor?, loaded }, signal)` | Returns `{ items, cursor? }`, the last asked first. A `cursor` means there are more. `loaded` is how many are held, for a server that pages by position |
+| `rename?(id, title)`, `remove?(id)` | Renames and deletes a conversation |
 
 For an `Iyu.AI.Conversations` server there is a ready source: [`iyuConversations`](./iyu-conversations.md).
 
@@ -60,6 +65,7 @@ The screen makes `turnId`, so a server can answer a question that arrives twice 
 | `retry(turnId)` | Asks that question again as a new turn; the earlier answer stays |
 | `stop()` | Stops the answer. With `source.stop`, waits up to 5 seconds for the last event |
 | `rate(turnId, rating)` | Shows the rating at once and sends it. Puts it back and resolves to `false` when the source does not take it |
+| `answer(turnId, askId, { keys, text? })` | Answers a question. It is `sending` until the source says `answered`, and `open` again with an `error` when the source refuses |
 | `canRate` | Whether the source has `rate` |
 | `dispose()` | Lets everything go. Call it when the view is removed |
 

@@ -43,20 +43,37 @@ export interface ToolPart {
   endedAt?: number;
 }
 
+/** 물음에 한 답. 고른 것이 없으면(`keys` 가 비면) 허락이 아니다 — 적은 글만 온 것이다. */
+export interface AskAnswer {
+  /** 고른 선택지의 `key` */
+  keys: string[];
+  /** 적은 글 */
+  text?: string;
+}
+
+/** `sending` 은 사람이 골랐고 아직 받아들여지지 않은 것, `closed` 는 답하지 않은 채 턴이 끝난 것이다. */
+export type AskState = 'open' | 'sending' | 'answered' | 'closed';
+
 /** 사람에게 묻는 것 — 승인도 질문도 이 모양이다. 어떤 선택지가 «허락» 인지는 앱만 안다. */
 export interface AskPart {
   type: 'ask';
   id: string;
   prompt: string;
+  /** 무엇에 답하는지(부르려는 명령 · 보낼 내용) — 글자 그대로 전부 보인다. */
   detail?: unknown;
   /** 이 물음이 걸린 도구 호출. */
   toolId?: string;
   choices: { key: string; label: string; tone?: 'danger' }[];
+  /** 여럿을 고를 수 있는가 */
   multiple?: boolean;
+  /** 글로도 답할 수 있는가 */
   freeText?: boolean;
-  state: 'open' | 'answered' | 'closed';
-  answer?: { keys: string[]; text?: string };
+  state: AskState;
+  answer?: AskAnswer;
+  /** 답한 뒤에 덧붙일 말 — 정책이 대신 답했다거나, 얼마나 기억하는지 */
   note?: string;
+  /** 답을 보내지 못한 까닭. 있으면 다시 고를 수 있다. */
+  error?: string;
 }
 
 /** 구조가 있는 답. `u-thread` 는 `data-query`(`DataAnswer`)와 `document-query`(`DocumentAnswer`)를 그리고, 그 밖의 `kind` 는 앱이

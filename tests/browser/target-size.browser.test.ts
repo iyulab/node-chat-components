@@ -380,6 +380,31 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     },
     targets: () => inShadow(document.querySelector('u-document-answer')!, 'summary, button'),
   },
+  'u-ask-block': {
+    html: '<u-ask-block></u-ask-block>',
+    prepare: async (el) => {
+      Object.assign(el, { ask: { type: 'ask', id: 'a', prompt: 'Go?', state: 'open', freeText: true, choices: [{ key: 'y', label: 'Yes' }, { key: 'n', label: 'No' }] } });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-ask-block')!, 'u-button:not([disabled])'),
+  },
+  'u-conversation-list': {
+    html: '<u-conversation-list style="width:288px;height:300px" renamable></u-conversation-list>',
+    prepare: async (el) => {
+      Object.assign(el, { items: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }] });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    // 줄 전체가 단추이고 그 끝에 메뉴가 얹힌다 — 줄의 끝을 누르면 메뉴가 받는 것이 맞아 줄은 재지 않는다(높이 44px).
+    targets: () => inShadow(document.querySelector('u-conversation-list')!, 'u-icon-button, u-button'),
+  },
+  'u-conversation': {
+    html: '<u-conversation style="width:380px;height:600px"></u-conversation>',
+    prepare: async (el) => {
+      Object.assign(el, { source: { open: async () => ({ turns: [] }), ask: async function* () {}, list: async () => ({ items: [] }) }, examples: [{ question: 'A?' }, { question: 'B?' }] });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 150));
+    },
+    targets: () => inShadow(document.querySelector('u-conversation')!, 'header u-icon-button, .hello button'),
+  },
   'u-answer-rating': {
     html: '<u-answer-rating></u-answer-rating>',
     prepare: async (el) => {
@@ -672,7 +697,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 15(16상태) · 미판정 0() · 대상아님 9 · 인라인예외 1');
+      ).toBe('판정 18(19상태) · 미판정 0() · 대상아님 9 · 인라인예외 1');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {

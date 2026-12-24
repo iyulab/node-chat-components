@@ -67,4 +67,17 @@ describe('iyuConversations', () => {
     ]);
     await expect(source.rate!('c', 't', { value: 'good' })).rejects.toBeInstanceOf(ConversationRefusal);
   });
+
+  it('lists by what is already held, searches, and deletes', async () => {
+    const page = (more: boolean) => new Response(JSON.stringify({ items: [{ id: 'c', title: 'Sales', lastAskedAt: '2026-12-01T00:00:00Z' }], more }));
+    const fetch = answering(page(true), page(false), new Response(null, { status: 204 }));
+    const source = iyuConversations({ fetch });
+    expect(await source.list!({ loaded: 0 }, signal)).toEqual({ items: [{ id: 'c', title: 'Sales', updatedAt: '2026-12-01T00:00:00Z' }], cursor: expect.any(String) });
+    expect((await source.list!({ loaded: 30, search: 'a&b', cursor: 'more' }, signal)).cursor).toBeUndefined();
+    await source.remove!('c');
+    expect(fetch.mock.calls.map(([url, init]) => `${init.method} ${url}`)).toEqual([
+      'GET /ai/conversations/?skip=0', 'GET /ai/conversations/?skip=30&search=a%26b', 'DELETE /ai/conversations/c',
+    ]);
+    expect(source.rename).toBeUndefined();
+  });
 });

@@ -20,6 +20,7 @@ thread.rateable = chat.canRate;
 | `baseUrl` | `'/ai/conversations'` | The prefix the server maps |
 | `fetch` | the browser's | `(url, init) => Promise<Response>`, to add headers or use your own client |
 
-It opens, asks, joins a cut answer again, stops and rates. A request the server refuses (4xx) ends the turn as `failed`
+It lists, searches and deletes conversations, opens them, asks, joins a cut answer again, stops and rates. The server has no
+renaming, so [`u-conversation`](../components/conversation.md) shows none. A request the server refuses (4xx) ends the turn as `failed`
 with the server's `code` and words; a server that cannot be reached is a cut connection and is tried again. `open`, `stop`
 and `rate` throw `ConversationRefusal` (`status`, `code`) for a refusal.

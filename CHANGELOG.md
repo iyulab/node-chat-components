@@ -4,6 +4,13 @@
 
 ### Added
 
+- **`u-conversation`** — a whole conversation screen over one `ConversationSource`: list, thread and input. What the source cannot
+  do is not shown. Fits the place it is in; in a narrow one the list becomes a cover.
+- **`u-conversation-list`** and **`ConversationListController`** — earlier conversations by day, with search, renaming, deletion and
+  older pages. `iyuConversations()` lists and deletes too.
+- **`u-ask-block`** — asks a person for an approval or an answer. It recommends nothing, never answers by itself, and is answered
+  only when the source says so. `u-thread` draws `ask` parts with it, and `ConversationController.answer()` sends the answer.
+- **`u-thread`**: `renderAfter` draws more under a finished answer.
 - **`u-data-answer`** — an answer made by querying data: the text, with the values that are really in the data marked, and its
   table. Names stand over their codes, totals appear only for columns that may be added up and never from a table with rows
   missing, and a period that was ignored or a text that was withheld is said first. Several questions get one answer each.

@@ -7,6 +7,8 @@ export const styles = css`
     display: block;
     min-height: 0;
     height: 100%;
+    /* 창이 아니라 놓인 자리의 폭을 따른다 — 넓은 창의 좁은 패널에도 선다. */
+    container-type: inline-size;
   }
   .scroller {
     height: 100%;
@@ -186,7 +188,7 @@ export const styles = css`
     ${visuallyHidden}
   }
 
-  @media (max-width: 640px) {
+  @container (max-width: 640px) {
     .turns {
       padding: 16px 14px 24px;
       gap: 28px;

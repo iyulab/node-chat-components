@@ -43,10 +43,11 @@ export function applyTurnEvent(turn: Turn, event: TurnEvent): Turn {
         () => ({ type: 'tool', id, name: '', state: 'running', ...change }));
     }
     case 'ask': {
-      const { id, prompt, detail, toolId, choices, multiple, freeText, state, answer, note } = event;
-      const change = defined({ prompt, detail, toolId, choices, multiple, freeText, state, answer, note });
+      const { id, prompt, detail, toolId, choices, multiple, freeText, state, answer, note, error } = event;
+      const change = defined({ prompt, detail, toolId, choices, multiple, freeText, state, answer, note, error });
       return merged<AskPart>(turn, 'ask', id,
-        (part) => ({ ...part, ...change }),
+        // 상태가 바뀌면 앞 상태의 것은 남지 않는다 — 다시 열린 물음에 고른 답이, 답한 물음에 실패한 까닭이.
+        (part) => ({ ...part, ...(state && { error: undefined }), ...(state === 'open' && { answer: undefined }), ...change }),
         () => ({ type: 'ask', id, prompt: '', choices: [], state: 'open', ...change }));
     }
     case 'data':
@@ -66,7 +67,10 @@ export function settleTurn(turn: Turn): Turn {
     ...turn,
     parts: turn.parts.map((part): TurnPart => {
       if ((part.type === 'tool' || part.type === 'reasoning') && part.state === 'running') return { ...part, state: 'stopped' };
-      if (part.type === 'ask' && part.state === 'open') return { ...part, state: 'closed' };
+      if (part.type === 'ask' && (part.state === 'open' || part.state === 'sending')) {
+        const { answer: _answer, error: _error, ...asked } = part;
+        return { ...asked, state: 'closed' };
+      }
       return part;
     }),
   };

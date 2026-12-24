@@ -14,9 +14,11 @@ import '../../utilities/icons.js';
 import '../answer/UAnswerRating.js';
 import '../answer/UDataAnswer.js';
 import '../answer/UDocumentAnswer.js';
+import '../blocks/UAskBlock.js';
 import '../blocks/UFileBlock.js';
 import '../blocks/UMarkedBlock.js';
 import '../blocks/UToolGroup.js';
+import type { AnswerEvent, AnswerEventDetail } from '../../events/AskEvents.js';
 import type { ComposeEventDetail, RateEvent, RateEventDetail } from '../../events/AnswerEvents.js';
 import type { DataAnswer, DocumentAnswer } from '../../types/Answer.js';
 import type { RetryEventDetail } from '../../events/ThreadEvents.js';
@@ -51,6 +53,7 @@ const NEAR_END = 40;
  * @event {CustomEvent<StopEventDetail>} stop - 답하는 중에 멈추기를 눌렀을 때
  * @event {CustomEvent<ComposeEventDetail>} compose - 입력창에 넣을 글 — 되묻기 칩 · 기간 넣어 다시 묻기 · 읽은 질문 고치기
  * @event {CustomEvent<RateEventDetail>} rate - 답을 매기거나 지웠을 때(`turnId` 와 함께)
+ * @event {CustomEvent<AnswerEventDetail>} answer - 물음에 답했을 때(`turnId` 와 함께)
  * @event {CustomEvent<void>} reopen - 열지 못한 대화에서 다시 열기를 눌렀을 때
  */
 @customElement('u-thread')
@@ -66,11 +69,14 @@ export class UThread extends UElement {
   /** 단계 이름 → 보일 낱말. 없는 이름은 그대로 보인다 */
   @property({ attribute: false }) stageLabels: Readonly<Record<string, string>> = {};
   /**
-   * 구조가 있는 답(`data`)과 물음(`ask`)을 그린다. 아무것도 돌려주지 않으면 `data-query` 와 `document-query` 는 이 요소가 그리고,
-   * 나머지는 그리지 않는다.
+   * 구조가 있는 답(`data`)과 물음(`ask`)을 그린다. 아무것도 돌려주지 않으면 물음 · `data-query` · `document-query` 는 이 요소가
+   * 그리고, 모르는 `kind` 는 그리지 않는다.
    * 렌더마다 새 함수를 주면 모든 턴이 다시 그려진다.
    */
   @property({ attribute: false }) renderPart?: (part: DataPart | AskPart, turn: Turn) => unknown;
+
+  /** 끝난 답 아래에 더 그린다 — 운영자에게만 보일 실행 문장처럼. 렌더마다 새 함수를 주면 모든 턴이 다시 그려진다. */
+  @property({ attribute: false }) renderAfter?: (turn: Turn) => unknown;
 
   /** 답을 매길 수 있는가 — `rate` 를 받아 저장할 때 켠다 */
   @property({ type: Boolean }) rateable = false;
@@ -98,6 +104,11 @@ export class UThread extends UElement {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.resized.disconnect();
+  }
+
+  /** 구르는 자리에 초점을 둡니다 — 화살표로 읽을 수 있게. */
+  public override focus(options?: FocusOptions): void {
+    this.scroller?.focus(options);
   }
 
   /** 맨 아래로 굴리고, 자라는 답을 다시 따라갑니다. */
@@ -152,7 +163,7 @@ export class UThread extends UElement {
     }
     if (this.turns.length === 0) return html`<slot name="empty"></slot>`;
     return repeat(this.turns, (turn) => turn.id, (turn) =>
-      guard([turn, this.unfolded.has(turn.id), this.stageLabels, this.renderPart, this.rateable, this.rateReasons, Locale.revision], () => this.renderTurn(turn)));
+      guard([turn, this.unfolded.has(turn.id), this.stageLabels, this.renderPart, this.renderAfter, this.rateable, this.rateReasons, Locale.revision], () => this.renderTurn(turn)));
   }
 
   private renderTurn(turn: Turn) {
@@ -169,7 +180,7 @@ export class UThread extends UElement {
         <div class="answer" part="answer">
           ${turn.stages.length ? this.renderStages(turn) : nothing}
           ${this.renderParts(turn)}
-          ${running ? this.renderPending(turn) : this.renderEnd(turn)}
+          ${running ? this.renderPending(turn) : html`${this.renderAfter?.(turn)}${this.renderEnd(turn)}`}
         </div>
       </article>
     `;
@@ -195,7 +206,13 @@ export class UThread extends UElement {
 
   /** 이 요소가 그릴 줄 아는 구조의 답 — 모르는 것이면 `undefined`. */
   private renderAnswer(part: DataPart | AskPart, text: string, turn: Turn) {
-    if (part.type !== 'data' || typeof part.data !== 'object' || part.data === null) return undefined;
+    if (part.type === 'ask') {
+      return html`<u-ask-block .ask=${part} @answer=${(e: AnswerEvent) => {
+        e.stopPropagation();
+        this.fire<AnswerEventDetail>('answer', { detail: { ...e.detail, turnId: turn.id } });
+      }}></u-ask-block>`;
+    }
+    if (typeof part.data !== 'object' || part.data === null) return undefined;
     if (part.kind === 'data-query') {
       return html`<u-data-answer .text=${text} .data=${part.data as DataAnswer} .question=${turn.readAs ?? turn.question}></u-data-answer>`;
     }

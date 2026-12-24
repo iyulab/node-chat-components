@@ -58,7 +58,7 @@ export default defineConfig({
         optimizeDeps,
         test: {
           name: 'webkit',
-          include: ['thread', 'answers', 'tool-group', 'diagram-block', 'widget-block', 'mermaid-block', 'table-block-sort-keyboard', 'table-block-toolbar-buttons', 'new-tab-link-name', 'prompt-pickers'].map((name) => `tests/browser/${name}.browser.test.ts`),
+          include: ['thread', 'answers', 'ask-block', 'conversation', 'tool-group', 'diagram-block', 'widget-block', 'mermaid-block', 'table-block-sort-keyboard', 'table-block-toolbar-buttons', 'new-tab-link-name', 'prompt-pickers'].map((name) => `tests/browser/${name}.browser.test.ts`),
           browser: {
             enabled: true,
             provider: playwright(),
