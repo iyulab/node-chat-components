@@ -35,6 +35,8 @@
     "./src/components-extra/U*.ts",
     "./dist/components/*/U*.js",
     "./src/components/*/U*.ts",
+    "./dist/blocks/*.js",
+    "./src/blocks/*.ts",
     "./dist/extra.js",
     "./src/extra.ts",
     "./dist/code-highlighting.js",
@@ -51,6 +53,8 @@
       "import": "./src/index.js"
     },
     "./extra": "./src/extra.js",
+    "./blocks/diagram": "./src/blocks/diagram.js",
+    "./blocks/widget": "./src/blocks/widget.js",
     "./code-highlighting": "./src/code-highlighting.js",
     "./dist/*": "./src/*",
     "./react": "./dist/react/index.js",
@@ -77,11 +81,19 @@
   },
   "peerDependencies": {
     "@iyulab/components": "^4.0.0",
+    "@iyulab/declart-web": ">=0.27.0 <1.0.0",
+    "@iyulab/u-widgets": ">=0.54.0 <1.0.0",
     "@lit/react": "^1.0.8",
     "chart.js": "^4.5.1",
     "react": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
+    "@iyulab/declart-web": {
+      "optional": true
+    },
+    "@iyulab/u-widgets": {
+      "optional": true
+    },
     "@lit/react": {
       "optional": true
     },
@@ -96,9 +108,12 @@
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@eslint/js": "^10.0.1",
     "@iyulab/components": "^4.0.0",
+    "@iyulab/declart-web": "^0.27.0",
+    "@iyulab/u-widgets": "^0.54.0",
     "@types/node": "^26.6.11",
     "@vitest/browser-playwright": "^5.1.2",
     "chart.js": "^4.6.3",
+    "echarts": "^6.1.0",
     "eslint": "^10.16.0",
     "eslint-plugin-lit": "^2.4.0",
     "globals": "^17.15.0",

@@ -71,6 +71,11 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 - [`u-chart-block`](./references/components/chart-block.md) — Chart.js charts (bar, line, pie, etc.)
 - [`u-map-block`](./references/components/map-block.md) — OpenStreetMap embed
 
+### Blocks drawn by an engine (optional, one entry each)
+
+- [`u-diagram-block`](./references/components/diagram-block.md) — Diagrams from a `declart` fence (`@iyulab/chat-components/blocks/diagram`)
+- [`u-widget-block`](./references/components/widget-block.md) — Charts, figures and states from a `u-widget` fence (`@iyulab/chat-components/blocks/widget`)
+
 ---
 
 ## Utilities

@@ -24,6 +24,8 @@ export default defineConfig({
         resolve(__dirname, 'src/index.ts'),
         resolve(__dirname, 'src/extra.ts'),
         resolve(__dirname, 'src/code-highlighting.ts'),
+        resolve(__dirname, 'src/blocks/diagram.ts'),
+        resolve(__dirname, 'src/blocks/widget.ts'),
       ],
       formats: ['es'],
       fileName: (format, entry) => {
@@ -32,7 +34,8 @@ export default defineConfig({
     },
     rolldownOptions: {
       external: [
-        /^@iyulab.*/,
+        // 형제 패키지는 밖에 둔다 — 단 `?inline` 시트는 글자로 묶는다(소비자의 번들러가 그 물음표를 모른다).
+        /^@iyulab(?!.*\?inline$).*/,
         /^lit.*/,
         /^chart.js.*/,
         /^marked.*/,
@@ -55,7 +58,8 @@ export default defineConfig({
     react({
       input: 'src',
       output: 'react',
-      exclude: ['src/components-extra/UChartBlock.ts'],
+      // 엔진을 따로 설치해야 하는 블록 — 묶음 진입점에 넣으면 쓰지 않는 앱도 그 엔진을 찾는다.
+      exclude: ['src/components-extra/UChartBlock.ts', 'src/components-extra/UDiagramBlock.ts', 'src/components-extra/UWidgetBlock.ts'],
     }),
     raw(),
   ]

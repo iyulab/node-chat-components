@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import '../../src/index.js';
 import '../../src/components-extra/UImagesBlock.js';
+import '../../src/components-extra/UDiagramBlock.js';
+import '../../src/components-extra/UWidgetBlock.js';
 
 /**
  * A page whose policy refuses inline style attributes (`style-src 'self'`) gets every block drawn as designed. The policy is
@@ -35,6 +37,9 @@ const CASES: Record<string, { tag: string; set: Record<string, unknown>; drawsSi
   'u-thread': { tag: 'u-thread', drawsSibling: true, set: { turns: [{ id: '1', question: 'Q', state: 'running', stages: [{ name: 'run' }], parts: [] }] } },
   'u-ref-block': { tag: 'u-ref-block', set: { sources: [source] } },
   'u-images-block': { tag: 'u-images-block', drawsSibling: true, set: { items: [{ src: PIXEL, alt: 'a' }, { src: PIXEL, alt: 'b' }], index: 1 } },
+  'u-diagram-block': { tag: 'u-diagram-block', set: { declaration: { kind: 'flow', items: [{ label: 'A' }, { label: 'B' }] } } },
+  'u-widget-block, a chart': { tag: 'u-widget-block', set: { spec: { widget: 'chart.bar', data: [{ x: 'a', y: 1 }], mapping: { x: 'x', y: 'y' } } } },
+  'u-widget-block, figures': { tag: 'u-widget-block', set: { spec: { widget: 'stat-group', data: [{ label: 'a', value: 1 }] } } },
   'u-table-block': { tag: 'u-table-block', drawsSibling: true, set: { headers: [{ text: 'A', align: null }], rows: [[{ text: 'x', align: null }]], footer: [{ text: 'T', align: null }] } },
 };
 

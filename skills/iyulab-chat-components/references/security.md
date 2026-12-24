@@ -7,6 +7,8 @@ is trusted to contain:
 |---|---|---|
 | `u-marked-block` `value` | untrusted | Raw HTML shown as text · link/image URLs protocol-checked (`javascript:`/`data:`/`vbscript:`/`//host` → `#`) · code fences escaped · table cells same rules |
 | `block-json` fences | untrusted | Only registered blocks; only the schema's property names are assigned |
+| `declart` fences | untrusted | The engine refuses unknown fields and escapes text; of its SVG only drawing elements enter the page — no scripts, styles or references outside the drawing |
+| `u-widget` fences | untrusted | Only widgets that show data; buttons, form fields and raw chart options are left out; pictures pass the image origin policy |
 | `refs` | untrusted | Text rendered as text · URLs protocol-checked in `u-ref-tag` and `u-ref-card` · a source `image` passes the image origin policy |
 | `u-table-block` cell `text` bound directly | untrusted | Rendered as text; search, sort and downloads use it |
 | `u-table-block` cell `html` bound directly | **trusted HTML** | Display only. Sanitize before binding. `block-json` cannot reach it |

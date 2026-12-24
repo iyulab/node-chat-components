@@ -13,6 +13,13 @@
   quiet line. While running it names what is being done now; afterwards it says how many tools were used and how long it
   took. A failed call and its reason stay on screen while the group is closed. Input and output are drawn as text, the
   first 4,000 characters first. Assistive technology hears the start once and the end once, not every call.
+- **`u-diagram-block`** (`@iyulab/chat-components/blocks/diagram`) — a `declart` fence in an answer becomes a diagram: steps,
+  trees, timelines, states, systems, comparisons. Needs `@iyulab/declart-web`, loaded when the first diagram appears.
+- **`u-widget-block`** (`@iyulab/chat-components/blocks/widget`) — a `u-widget` fence becomes a chart, a figure or a state, in
+  the colours of the page. Only widgets that show data are drawn; buttons, forms, media and raw chart options are not. Needs
+  `@iyulab/u-widgets` and `echarts`, loaded when they are first needed.
+- Both entries add how to write their fence to `ElementPromptBuilder`, and a declaration that cannot be drawn stays on
+  screen as code.
 - **`registerToolBlock()`** — draw the output of one tool with your own element.
 - **`Turn` and `applyTurnEvent()`** — an answer as ordered parts (text, reasoning, tool, question, data) and a pure function
   that adds one event of a stream to it, with `settleTurn()` for stored turns and `groupTurnParts()` for drawing. No wire

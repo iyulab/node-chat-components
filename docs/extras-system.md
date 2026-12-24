@@ -59,6 +59,29 @@ import '@iyulab/chat-components/dist/components-extra/UImagesBlock.js';
 
 ---
 
+## Diagrams and charts by declaration
+
+Two more blocks are drawn by engines your app installs. Each has its own entry, so an app takes only what it uses:
+
+| Fence | Entry | Install |
+|---|---|---|
+| `declart` — diagrams | `@iyulab/chat-components/blocks/diagram` | `@iyulab/declart-web` |
+| `u-widget` — charts, figures, states | `@iyulab/chat-components/blocks/widget` | `@iyulab/u-widgets`, `echarts` |
+
+```ts
+import '@iyulab/chat-components/blocks/diagram';
+import '@iyulab/chat-components/blocks/widget';
+import { ElementPromptBuilder } from '@iyulab/chat-components';
+
+const systemPrompt = `You are a helpful assistant.\n\n${ElementPromptBuilder.instance.build()}`;
+```
+
+The engines are loaded when the first block appears. A declaration that cannot be drawn stays on screen as code.
+
+Vite's development server must not pre-bundle the diagram engine: `optimizeDeps: { exclude: ['@iyulab/declart-web'] }`.
+
+---
+
 ## Preset Extras
 
 ### `u-images-block` — Image Gallery

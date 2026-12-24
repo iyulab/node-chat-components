@@ -102,6 +102,13 @@ const systemPrompt = `You are a helpful assistant.\n\n${extraInstructions}`;
 markedBlock.value = llmResponse;
 ```
 
+Diagrams (`declart` fence) and charts and figures (`u-widget` fence) are drawn by engines your app installs, one entry each:
+
+```ts
+import '@iyulab/chat-components/blocks/diagram'; // npm install @iyulab/declart-web
+import '@iyulab/chat-components/blocks/widget';  // npm install @iyulab/u-widgets echarts
+```
+
 > - Extras system details: **[docs/extras-system.md](./docs/extras-system.md)**
 
 ---

@@ -73,7 +73,10 @@ export type ChatMessageKey =
   | 'openFailed'
   | 'openAgain'
   | 'openingConversation'
-  | 'generating';
+  | 'generating'
+  // 엔진이 그리는 블록
+  | 'diagram'
+  | 'blockNotDrawn';
 
 export const messages = Locale.namespace<ChatMessageKey>('@iyulab/chat-components');
 
@@ -162,6 +165,9 @@ messages.register('en', {
   openingConversation: 'Opening the conversation',
   // 응답이 만들어지는 동안 로더의 이름.
   generating: 'Generating a response',
+  // 엔진이 그리는 블록 — 옆으로 미는 도식의 이름 · 선언을 그리지 못했을 때.
+  diagram: 'Diagram',
+  blockNotDrawn: 'This could not be drawn. Here is what was written.',
 });
 
 messages.register('ko', {
@@ -237,4 +243,6 @@ messages.register('ko', {
   openAgain: '다시 열기',
   openingConversation: '대화를 여는 중',
   generating: '응답 생성 중',
+  diagram: '도식',
+  blockNotDrawn: '그리지 못해 받은 내용을 그대로 보입니다.',
 });
