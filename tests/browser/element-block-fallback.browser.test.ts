@@ -55,11 +55,12 @@ describe('u-element-block — 만들지 못한 블록은 원문으로 남는다'
 
   it('깨진 JSON 으로 흐름이 끝나면 원문을 block-json 코드 블록으로 그린다', async () => {
     const broken = '{"tag":"x-fallback-probe","properties":{"text":"a <b> & c';
-    const el = await stream('앞 문장.\n\n' + fence(broken) + '\n\n뒤 문장.');
+    const el = await stream('앞 문장.\n\n' + fence(broken));
 
-    // 흐름 중에는 스켈레톤
+    // 흐름의 끝에 있는 동안에는 스켈레톤 — 뒤에 글이 오면 다 온 것이다.
     const during = el.shadowRoot!.querySelector('u-element-block') as Block;
     expect(during.loading).toBe(true);
+    el.value += '\n\n뒤 문장.';
 
     const block = await settle(el);
     expect(block.loading).toBe(false);
