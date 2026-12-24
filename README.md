@@ -115,11 +115,14 @@ markedBlock.value = llmResponse;
 
 A `mermaid` fence is drawn as a diagram with nothing to turn on.
 
-Other diagrams (`declart` fence) and charts and figures (`u-widget` fence) are drawn by engines your app installs, one entry each:
+Other diagrams (`declart` fence), charts (`u-widget`), engineering figures (`u-scene`) and forms (`formdown`) are drawn by engines your app
+installs, one entry each:
 
 ```ts
 import '@iyulab/chat-components/blocks/diagram'; // npm install @iyulab/declart-web
 import '@iyulab/chat-components/blocks/widget';  // npm install @iyulab/u-widgets echarts
+import '@iyulab/chat-components/blocks/scene';   // npm install @iyulab/u-scene
+import '@iyulab/chat-components/blocks/form';    // npm install @formdown/core @formdown/ui
 ```
 
 > - Extras system details: **[docs/extras-system.md](./docs/extras-system.md)**
@@ -132,7 +135,7 @@ import '@iyulab/chat-components/blocks/widget';  // npm install @iyulab/u-widget
 |-------|--------|--------|-------------|
 | `send` | `u-prompt` | — | Send button clicked or Enter pressed |
 | `stop` | `u-prompt` | — | Stop button clicked while loading |
-| `compose` | `u-thread`, `u-data-answer` | — | Text to put into the input |
+| `compose` | `u-thread`, `u-data-answer`, `u-form-block` | — | Text to put into the input |
 | `rate` | `u-thread`, `u-answer-rating` | — | An answer was rated |
 | `answer` | `u-thread`, `u-ask-block` | — | A question to the person was answered |
 | `conversation-change` | `u-conversation` | — | Another conversation is open |

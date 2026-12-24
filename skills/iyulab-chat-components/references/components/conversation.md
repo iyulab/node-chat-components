@@ -51,7 +51,7 @@ chat.addEventListener('conversation-change', (e) => putInTheAddress(e.detail.id)
 | Method | Description |
 |--------|-------------|
 | `create()` | Starts a new conversation |
-| `compose(text)` | Puts text into the input, with the focus. Does not send |
+| `compose(text)` | Puts text into the input, after what is being written there, with the focus. Text put there before and not changed since is replaced. Does not send |
 
 ## Events
 

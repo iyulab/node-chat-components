@@ -41,7 +41,13 @@
 - **`u-widget-block`** (`@iyulab/chat-components/blocks/widget`) — a `u-widget` fence becomes a chart, a figure or a state, in
   the colours of the page. Only widgets that show data are drawn; buttons, forms, media and raw chart options are not. Needs
   `@iyulab/u-widgets` and `echarts`, loaded when they are first needed.
-- Both entries add how to write their fence to `ElementPromptBuilder`, and a declaration that cannot be drawn stays on
+- **`u-scene-block`** (`@iyulab/chat-components/blocks/scene`) — a `u-scene` fence becomes an engineering figure to scale: angles,
+  sections, loads, curves. Needs `@iyulab/u-scene`, loaded when the first figure appears.
+- **`u-form-block`** (`@iyulab/chat-components/blocks/form`) — a `formdown` fence becomes a form that asks for several things at
+  once. It sends nothing: the answers come out of `compose` as text, and `u-conversation` puts them into the input. Passwords,
+  files and hidden fields are not asked for, and nothing written on a field reaches the page unread. Needs `@formdown/core` and
+  `@formdown/ui`, loaded when the first form appears.
+- These entries add how to write their fence to `ElementPromptBuilder`, and a declaration that cannot be drawn stays on
   screen as code.
 - **`registerToolBlock()`** — draw the output of one tool with your own element.
 - **`Turn` and `applyTurnEvent()`** — an answer as ordered parts (text, reasoning, tool, question, data) and a pure function

@@ -14,7 +14,7 @@ import { playwright } from '@vitest/browser-playwright';
 
 /** 처음 쓸 때 불러오는 라이브러리들 — 미리 묶어 두지 않으면 시험 도중 Vite 가 새로 발견해 페이지를 다시 연다. */
 const optimizeDeps = {
-  include: ['katex', 'mermaid', 'highlight.js/lib/common', 'highlight.js/lib/languages/powershell', 'highlight.js/lib/languages/dockerfile', 'highlight.js/lib/languages/dart',
+  include: ['katex', 'mermaid', '@formdown/ui', '@formdown/core', '@formdown/core/messages/ko', '@formdown/core/words/ko', '@iyulab/u-scene', '@iyulab/u-scene/engineering', 'highlight.js/lib/common', 'highlight.js/lib/languages/powershell', 'highlight.js/lib/languages/dockerfile', 'highlight.js/lib/languages/dart',
     ...['echarts/core', 'echarts/charts', 'echarts/components', 'echarts/renderers', '@formdown/core/format', '@formdown/core/parser'].map((name) => `@iyulab/u-widgets > ${name}`),
   ],
   // WebAssembly 를 싣는 패키지 — 미리 묶으면 엔진 조각이 둘로 갈려 뜨지 않는다(앱의 개발 서버도 같다 — README).
@@ -58,7 +58,7 @@ export default defineConfig({
         optimizeDeps,
         test: {
           name: 'webkit',
-          include: ['thread', 'answers', 'ask-block', 'conversation', 'tool-group', 'diagram-block', 'widget-block', 'mermaid-block', 'table-block-sort-keyboard', 'table-block-toolbar-buttons', 'new-tab-link-name', 'prompt-pickers'].map((name) => `tests/browser/${name}.browser.test.ts`),
+          include: ['thread', 'answers', 'ask-block', 'conversation', 'tool-group', 'diagram-block', 'widget-block', 'scene-block', 'form-block', 'mermaid-block', 'table-block-sort-keyboard', 'table-block-toolbar-buttons', 'new-tab-link-name', 'prompt-pickers'].map((name) => `tests/browser/${name}.browser.test.ts`),
           browser: {
             enabled: true,
             provider: playwright(),

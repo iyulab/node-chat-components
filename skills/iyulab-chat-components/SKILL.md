@@ -85,6 +85,8 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 
 - [`u-diagram-block`](./references/components/diagram-block.md) — Diagrams from a `declart` fence (`@iyulab/chat-components/blocks/diagram`)
 - [`u-widget-block`](./references/components/widget-block.md) — Charts, figures and states from a `u-widget` fence (`@iyulab/chat-components/blocks/widget`)
+- [`u-scene-block`](./references/components/scene-block.md) — Engineering figures to scale from a `u-scene` fence (`@iyulab/chat-components/blocks/scene`)
+- [`u-form-block`](./references/components/form-block.md) — A form from a `formdown` fence; the answers go into the input (`@iyulab/chat-components/blocks/form`)
 
 ---
 
@@ -117,7 +119,7 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 |-------|--------|-------------|--------------|
 | `send` | `u-prompt` | `SendEventDetail` (`{ value, files?, picks? }`) | Send button clicked or Enter pressed. Non-bubbling |
 | `stop` | `u-prompt` | `StopEventDetail` (`{}`) | Stop button clicked while loading. Non-bubbling |
-| `compose` | `u-thread`, `u-data-answer` | `ComposeEventDetail` (`{ text }`) | Text to put into the input, not sent |
+| `compose` | `u-thread`, `u-data-answer`, `u-form-block` | `ComposeEventDetail` (`{ text }`) | Text to put into the input, not sent |
 | `rate` | `u-thread`, `u-answer-rating` | `RateEventDetail` (`{ rating, turnId? }`) | An answer was rated, or the rating taken back |
 | `answer` | `u-thread`, `u-ask-block` | `AnswerEventDetail` (`{ askId, turnId?, keys, text? }`) | A question to the person was answered |
 | `conversation-change` | `u-conversation` | `ConversationChangeEventDetail` (`{ id? }`) | Another conversation is open |

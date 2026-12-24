@@ -20,7 +20,7 @@ All custom events bubble and are composed (cross shadow DOM boundary) unless not
 
 | Event | Type | Detail | Description |
 |-------|------|--------|-------------|
-| `compose` | `ComposeEvent` | `ComposeEventDetail` | `u-thread`, `u-data-answer`: text to put into the input. Not sent, so it can be corrected first |
+| `compose` | `ComposeEvent` | `ComposeEventDetail` | `u-thread`, `u-data-answer`, `u-form-block`: text to put into the input. Not sent, so it can be corrected first |
 | `rate` | `RateEvent` | `RateEventDetail` | `u-thread` (with `turnId`), `u-answer-rating`: rated, or taken back (`rating: null`) |
 | `answer` | `AnswerEvent` | `AnswerEventDetail` | `u-thread` (with `turnId`), `u-ask-block`: chosen or written. Empty `keys` is words only, never a permission |
 | `reference-select` | `ReferenceSelectEvent` | `ReferenceSelectEventDetail` | `u-ref-tag` without `href`: pressed. `index` is the place in `refs` |

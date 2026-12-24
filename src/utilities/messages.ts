@@ -128,7 +128,11 @@ export type ChatMessageKey =
   | 'closeList'
   // 엔진이 그리는 블록
   | 'diagram'
-  | 'blockNotDrawn';
+  | 'blockNotDrawn'
+  | 'putInMessage'
+  | 'formGoesToMessage'
+  | 'yes'
+  | 'no';
 
 export const messages = Locale.namespace<ChatMessageKey>('@iyulab/chat-components');
 
@@ -276,6 +280,11 @@ messages.register('en', {
   // 엔진이 그리는 블록 — 옆으로 미는 도식의 이름 · 선언을 그리지 못했을 때.
   diagram: 'Diagram',
   blockNotDrawn: 'This could not be drawn. Here is what was written.',
+  // 서식 — 적은 것은 입력창으로 가고, 보내는 것은 사람이 거기서 한다.
+  putInMessage: 'Put in the message',
+  formGoesToMessage: 'You can check it there before sending.',
+  yes: 'Yes',
+  no: 'No',
 });
 
 messages.register('ko', {
@@ -406,4 +415,8 @@ messages.register('ko', {
   closeList: '목록 닫기',
   diagram: '도식',
   blockNotDrawn: '그리지 못해 받은 내용을 그대로 보입니다.',
+  putInMessage: '입력창에 넣기',
+  formGoesToMessage: '보내기 전에 거기서 확인할 수 있습니다.',
+  yes: '예',
+  no: '아니요',
 });

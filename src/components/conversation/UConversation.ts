@@ -99,6 +99,8 @@ export class UConversation extends UElement {
   private listControl?: ConversationListController;
   /** 보내지 않은 글 — 대화마다. 다른 대화를 열었다 돌아와도 남는다. */
   private readonly drafts = new Map<string, string>();
+  /** 마지막으로 넣어 준 뒤의 입력창과, 그 앞에 사람이 쓴 글. */
+  private composed?: { after: string; value: string };
   private readonly resized = new ResizeObserver(([entry]) => {
     this.narrow = entry.contentRect.width < NARROW;
     if (!this.narrow) this.listOpen = false;
@@ -122,10 +124,15 @@ export class UConversation extends UElement {
     this.go(undefined);
   }
 
-  /** 입력창에 글을 넣고 초점을 둡니다. 보내지는 않습니다. */
+  /** 입력창에 글을 넣고 초점을 둡니다. 보내지는 않습니다. 쓰던 글이 있으면 그 뒤에 잇습니다. */
   public compose(text: string): void {
     if (!this.prompt) return;
-    this.prompt.value = text;
+    const now = this.prompt.value ?? '';
+    // 앞서 넣은 것을 고치지 않았으면 그 자리에 바꿔 넣는다 — 다른 것을 다시 고른 것이다.
+    const written = now && now === this.composed?.value ? this.composed.after : now;
+    const value = written.trim() ? `${written}\n${text}` : text;
+    this.prompt.value = value;
+    this.composed = { after: written, value };
     this.prompt.focus();
   }
 

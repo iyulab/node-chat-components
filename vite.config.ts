@@ -25,6 +25,8 @@ export default defineConfig({
         resolve(__dirname, 'src/extra.ts'),
         resolve(__dirname, 'src/code-highlighting.ts'),
         resolve(__dirname, 'src/blocks/diagram.ts'),
+        resolve(__dirname, 'src/blocks/form.ts'),
+        resolve(__dirname, 'src/blocks/scene.ts'),
         resolve(__dirname, 'src/blocks/widget.ts'),
         resolve(__dirname, 'src/sources/iyu-conversations.ts'),
       ],
@@ -37,6 +39,7 @@ export default defineConfig({
       external: [
         // 형제 패키지는 밖에 둔다 — 단 `?inline` 시트는 글자로 묶는다(소비자의 번들러가 그 물음표를 모른다).
         /^@iyulab(?!.*\?inline$).*/,
+        /^@formdown.*/,
         /^lit.*/,
         /^chart.js.*/,
         /^marked.*/,
@@ -61,7 +64,7 @@ export default defineConfig({
       input: 'src',
       output: 'react',
       // 엔진을 따로 설치해야 하는 블록 — 묶음 진입점에 넣으면 쓰지 않는 앱도 그 엔진을 찾는다.
-      exclude: ['src/components-extra/UChartBlock.ts', 'src/components-extra/UDiagramBlock.ts', 'src/components-extra/UWidgetBlock.ts'],
+      exclude: ['src/components-extra/UChartBlock.ts', 'src/components-extra/UDiagramBlock.ts', 'src/components-extra/UFormBlock.ts', 'src/components-extra/USceneBlock.ts', 'src/components-extra/UWidgetBlock.ts'],
     }),
     raw(),
   ]

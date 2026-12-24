@@ -48,20 +48,24 @@ import '@iyulab/chat-components/dist/components-extra/UImagesBlock.js';
 | `u-chart-block` | [components/chart-block.md](./components/chart-block.md) |
 | `u-map-block` | [components/map-block.md](./components/map-block.md) |
 
-## Diagrams and charts by declaration
+## Diagrams, charts, figures and forms by declaration
 
 A `mermaid` fence needs nothing: `u-marked-block` draws it.
 
-Two more blocks are drawn by engines your app installs. Each has its own entry, so an app takes only what it uses:
+Four more blocks are drawn by engines your app installs. Each has its own entry, so an app takes only what it uses:
 
 | Fence | Entry | Install |
 |---|---|---|
 | `declart` — diagrams | `@iyulab/chat-components/blocks/diagram` | `@iyulab/declart-web` |
 | `u-widget` — charts, figures, states | `@iyulab/chat-components/blocks/widget` | `@iyulab/u-widgets`, `echarts` |
+| `u-scene` — engineering figures to scale | `@iyulab/chat-components/blocks/scene` | `@iyulab/u-scene` |
+| `formdown` — a form to fill in | `@iyulab/chat-components/blocks/form` | `@formdown/core`, `@formdown/ui` |
 
 ```ts
 import '@iyulab/chat-components/blocks/diagram';
 import '@iyulab/chat-components/blocks/widget';
+import '@iyulab/chat-components/blocks/scene';
+import '@iyulab/chat-components/blocks/form';
 import { ElementPromptBuilder } from '@iyulab/chat-components';
 
 const systemPrompt = `You are a helpful assistant.\n\n${ElementPromptBuilder.instance.build()}`;
@@ -69,7 +73,9 @@ const systemPrompt = `You are a helpful assistant.\n\n${ElementPromptBuilder.ins
 
 The engines are loaded when the first block appears. A declaration that cannot be drawn stays on screen as code.
 
-Details: [mermaid-block](./components/mermaid-block.md) · [diagram-block](./components/diagram-block.md) · [widget-block](./components/widget-block.md).
+A form sends nothing by itself: its answers come out of the `compose` event as text for the input. `u-conversation` puts them there.
+
+Details: [mermaid-block](./components/mermaid-block.md) · [diagram-block](./components/diagram-block.md) · [widget-block](./components/widget-block.md) · [scene-block](./components/scene-block.md) · [form-block](./components/form-block.md).
 
 ## Registering Custom Extras
 

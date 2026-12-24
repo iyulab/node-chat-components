@@ -1,5 +1,5 @@
 import { nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 import { UDrawnElement } from '../components/UDrawnElement.js';
 import { LazyModule } from '../utilities/LazyModule.js';
@@ -25,24 +25,15 @@ export class UDiagramBlock extends UDrawnElement {
   /** declart 선언입니다 — 객체, 또는 그 JSON 글자. */
   @property({ attribute: false }) declaration?: object | string;
 
-  /** 엔진을 불러오지 못했다 — 기다리는 모양을 거두고 원문을 보인다. */
-  @state() private unavailable = false;
-
   private drawn?: { source: string; scheme: string; svg: SVGSVGElement | null };
-  private readonly redraw = () => this.requestUpdate();
 
   render() {
     if (this.declaration === undefined) return nothing;
     const source = typeof this.declaration === 'string' ? this.declaration : JSON.stringify(this.declaration, null, 2);
 
-    const loaded = engine.use(this.redraw);
-    if (!loaded) {
-      if (!this.unavailable) {
-        void engine.load().then((value) => { if (!value) this.unavailable = true; });
-        return this.renderWaiting();
-      }
-      return this.renderSource('json', source);
-    }
+    const loaded = this.useEngine(engine);
+    if (loaded === 'waiting') return this.renderWaiting();
+    if (!loaded) return this.renderSource('json', source);
 
     const scheme = schemeOf(this);
     if (this.drawn?.source !== source || this.drawn.scheme !== scheme) {

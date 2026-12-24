@@ -5,6 +5,7 @@ import { UElement } from '@iyulab/components/base';
 import '@iyulab/components/skeleton';
 import './blocks/UCodeBlock.js';
 import { messages } from '../utilities/messages.js';
+import type { LazyModule } from '../utilities/LazyModule.js';
 import { onSchemeChange } from '../utilities/colorScheme.js';
 import { engineBlockStyles } from './engineBlock.styles.js';
 import { styles } from './UDrawnElement.styles.js';
@@ -14,8 +15,11 @@ export abstract class UDrawnElement extends UElement {
   static styles = [super.styles, engineBlockStyles, styles];
 
   @state() private overflowing = false;
+  /** 엔진을 불러오지 못했다 — 기다리는 모양을 거두고 원문을 보인다. */
+  @state() private unavailable = false;
 
   private stopWatching?: () => void;
+  private readonly redraw = () => this.requestUpdate();
   private readonly sizes = new ResizeObserver(() => { this.measure(); this.resized(); });
 
   connectedCallback(): void {
@@ -38,6 +42,15 @@ export abstract class UDrawnElement extends UElement {
 
   /** 폭이 바뀌었다 — 폭에 맞춰 다시 그리는 엔진이 쓴다. */
   protected resized(): void {}
+
+  /** 불러온 엔진 · 불러오는 중이면 `'waiting'` · 불러오지 못했으면 `undefined`. */
+  protected useEngine<T>(engine: LazyModule<T>): T | 'waiting' | undefined {
+    const loaded = engine.use(this.redraw);
+    if (loaded !== undefined) return loaded;
+    if (this.unavailable) return undefined;
+    void engine.load().then((value) => { if (value === undefined) this.unavailable = true; });
+    return 'waiting';
+  }
 
   protected renderWaiting(): TemplateResult {
     return html`<div class="base" aria-busy="true"><u-skeleton effect="shimmer" width="100%" height="8em"></u-skeleton></div>`;
