@@ -251,4 +251,15 @@ describe('u-text-block marks', () => {
     expect(area().scrollTop).toBeGreaterThan(20);
     expect(block.shadowRoot!.querySelector('pre')!.scrollTop).toBe(area().scrollTop);
   });
+
+  it('the caret stays in view when many lines arrive at once', async () => {
+    el.maxRows = 3;
+    await settle();
+    // 붙여넣기처럼 한 번에 — 칸의 높이는 그 뒤에 정해진다.
+    document.execCommand('insertText', false, 'one\ntwo\nthree\nfour\nfive\nsix\nseven');
+    await settle();
+    const end = area().scrollHeight - area().clientHeight;
+    expect(end).toBeGreaterThan(60);
+    expect(area().scrollTop).toBeGreaterThanOrEqual(end - 5);
+  });
 });

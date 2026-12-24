@@ -26,6 +26,8 @@
 
 ### Fixed
 
+- `u-text-block` and `u-prompt`: after pasting more lines than fit, the end of the text — where the caret is — stayed out of
+  view until the next key.
 - Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
   the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
 

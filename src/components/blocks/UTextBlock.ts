@@ -44,8 +44,6 @@ export class UTextBlock extends UElement {
 
   protected updated(changedProperties: PropertyValues) {
     super.updated(changedProperties);
-    if (this.marks?.length) this.syncScroll();
-
     if (changedProperties.has('minRows') && this.minRows > 0) {
       const lineHeight = parseFloat(getComputedStyle(this.preEl).lineHeight);
       this.preEl.style.minHeight = `${this.minRows * lineHeight}px`;
@@ -54,6 +52,8 @@ export class UTextBlock extends UElement {
       const lineHeight = parseFloat(getComputedStyle(this.preEl).lineHeight);
       this.preEl.style.maxHeight = `${this.maxRows * lineHeight}px`;
     }
+    if (changedProperties.has('value')) this.showCaret();
+    if (this.marks?.length) this.syncScroll();
     if (changedProperties.has('editable') && this.editable) {
       requestAnimationFrame(() => {
         this.textareaEl.focus();
@@ -99,6 +99,12 @@ export class UTextBlock extends UElement {
       from = end;
     }
     return [...parts, text.slice(from)];
+  }
+
+  /** 브라우저는 칸의 높이가 정해지기 전에 커서를 보이게 한다 — 여러 줄이 한 번에 들어오면 그 끝이 가려지므로 여기서 다시 맞춘다. */
+  private showCaret(): void {
+    const area = this.textareaEl;
+    if (this.shadowRoot!.activeElement === area && area.selectionEnd === area.value.length) area.scrollTop = area.scrollHeight;
   }
 
   /** 글이 `maxRows` 를 넘어 스크롤되면 바탕도 함께 간다. */
