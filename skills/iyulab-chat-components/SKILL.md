@@ -40,7 +40,7 @@ import '@iyulab/chat-components/code-highlighting';   // code colours — the pa
 ### Message & Input
 
 - [`u-message`](./references/components/message.md) — Chat message wrapper. Slot-based block layout, loading animation, bubble/default style variants
-- [`u-prompt`](./references/components/prompt.md) — Chat input component. File attachment preview, auto-resize textarea, integrated send/stop button
+- [`u-prompt`](./references/components/prompt.md) — Chat input component. File attachment preview, auto-resize textarea, integrated send/stop button, `@`/`/` lists that open while writing
 
 ### Content Blocks
 
@@ -89,7 +89,7 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 
 | Event | Source | Detail Type | Description |
 |-------|--------|-------------|--------------|
-| `send` | `u-prompt` | `SendEventDetail` (`{ value, files? }`) | Send button clicked or Enter pressed. Non-bubbling |
+| `send` | `u-prompt` | `SendEventDetail` (`{ value, files?, picks? }`) | Send button clicked or Enter pressed. Non-bubbling |
 | `stop` | `u-prompt` | `StopEventDetail` (`{}`) | Stop button clicked while loading. Non-bubbling |
 | `remove` | `u-file-block` | `RemoveEventDetail` | Remove button clicked |
 

@@ -21,12 +21,15 @@ export const styles = css`
 
   .container {
     position: relative;
+    isolation: isolate;
     display: block;
     overflow: hidden;
   }
 
   textarea {
     position: absolute;
+    /* 표시한 구간의 바탕(pre)이 글자 뒤에 선다. */
+    z-index: 1;
     top: 0;
     inset-inline: 0;
     bottom: 0;
@@ -58,6 +61,11 @@ export const styles = css`
   :host([editable]) pre {
     scrollbar-gutter: stable;
   }
+  /* 바탕 클래스의 초점 고리(:focus-visible)가 위의 outline: none 을 이긴다. 넘침을 자르는 상자 안이라 고리는 온전히 그려지지 않고
+     화면에 따라 조각난 선만 남았다 — 초점은 이 칸을 담는 쪽(u-prompt 의 테두리)이 보인다. */
+  textarea:focus-visible {
+    outline: none;
+  }
   textarea[readonly] {
     cursor: default;
   }
@@ -80,6 +88,23 @@ export const styles = css`
     scrollbar-width: thin;
 
     pointer-events: none;
+    user-select: none;
     min-height: 1.5em;
+  }
+
+  /* 표시한 구간 — 바탕만 보인다. 여백을 주면 글자 자리가 textarea 와 어긋나므로 두지 않는다. */
+  mark {
+    visibility: visible;
+    color: transparent;
+    border-radius: 3px;
+    background-color: var(--text-block-mark-background, light-dark(color-mix(in srgb, var(--u-primary-color, #1976D2) 16%, transparent), color-mix(in srgb, var(--u-primary-color, #1976D2) 42%, transparent)));
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* 강제 색 모드는 바탕색을 덮는다 — 테두리로 보인다. */
+  @media (forced-colors: active) {
+    mark {
+      outline: 1px solid Highlight;
+    }
   }
 `;

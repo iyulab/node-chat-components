@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`u-prompt` — `pickers`**: lists that open while writing, such as `@` for people and `/` for commands. The text keeps the
+  plain name, a chosen name gets a ground behind its letters, and `send` carries `picks` — the key and place of each one,
+  so two people with the same name stay apart. A name typed by hand counts when only one item has it. Arrows, Enter, Tab
+  and Escape work the list; the Enter that ends an IME composition neither chooses nor sends. `picks` is also a property.
+- **`u-text-block` — `marks`**: ranges of the text to put a ground behind (`--text-block-mark-background`).
 - **`setLinkResolver()`** — one place that decides where markdown links lead, table cells included. Return another address
   (to resolve relative ones against their own site) or `null` to draw the link as plain text.
 - **`u-table-block` — `toolbarMinRows`** (`toolbar-min-rows`): how many rows a table needs before its toolbar stands;

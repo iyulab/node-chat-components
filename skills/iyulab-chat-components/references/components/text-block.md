@@ -45,6 +45,7 @@ block.focus();
 | `minRows` | `number` | `1` | — | Minimum visible rows |
 | `maxRows` | `number` | `undefined` | — | Maximum rows before scrolling |
 | `spellcheck` | `boolean` | `false` | — | Enables browser spell-check |
+| `marks` | `TextMark[]` | `undefined` | — | Ranges of `value` (`{ start, end }`, in order) to put a ground behind; colour: `--text-block-mark-background` |
 
 ## Methods
 

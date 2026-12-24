@@ -11,6 +11,16 @@ import { messages } from './messages';
 import { generateStreamingMessage, generateRandomId } from './generator';
 import type { ResponseOptions } from "./generator";
 import { SendEvent, UPrompt } from "../src";
+import type { PromptPicker } from "../src";
+
+const pickers: PromptPicker[] = [
+  { sign: '@', label: '부를 상대', items: [
+    { key: 'agent:gaon', name: '가온', note: '품질 기록을 읽습니다', kind: '에이전트' },
+    { key: 'user:1', name: '이민수', note: 'minsu.lee', kind: '사람' },
+    { key: 'user:2', name: '이민수', note: 'minsu.l2', kind: '사람' },
+  ] },
+  { sign: '/', label: '명령', at: 'start', items: [{ key: 'summary', name: '요약', note: '이 대화를 몇 줄로 줄입니다' }] },
+];
 
 @customElement('preview-app')
 export class PreviewApp extends LitElement {
@@ -149,6 +159,7 @@ export class PreviewApp extends LitElement {
 
           <u-prompt
             placeholder="메시지를 입력하세요..."
+            .pickers=${pickers}
             @remove=${(e: any) => console.log('Removed file:', e.target.file)}
             @send=${this.handlePromptSend}
             @stop=${this.handlePromptStop}>

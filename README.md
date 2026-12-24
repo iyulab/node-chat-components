@@ -63,7 +63,7 @@ npx skills add ./node_modules/@iyulab/chat-components
 | Tag | Description |
 |-----|-------------|
 | `u-message` | Chat message wrapper. Slot-based block layout, loading animation, bubble/default styles |
-| `u-prompt` | Chat input. Auto-resize textarea, file attachment preview, integrated send/stop button |
+| `u-prompt` | Chat input. Auto-resize textarea, file attachment preview, integrated send/stop button, `@`/`/` lists that open while writing |
 
 ### Content Blocks
 

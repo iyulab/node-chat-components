@@ -10,8 +10,8 @@ All custom events bubble and are composed (cross shadow DOM boundary) unless not
 
 | Event | Type | Detail | Description |
 |-------|------|--------|-------------|
-| `send` | `CustomEvent` | `unknown` | Fired when the user presses Enter (without Shift) or clicks the send button. Only fires if `value` or `files` is non-empty |
-| `stop` | `CustomEvent` | `unknown` | Fired when the send button is clicked while `loading` is `true` |
+| `send` | `CustomEvent` | `SendEventDetail` | Fired when the user presses Enter (without Shift) or clicks the send button. Only fires if `value` or `files` is non-empty |
+| `stop` | `CustomEvent` | `StopEventDetail` | Fired when the send button is clicked while `loading` is `true` |
 | `remove` | `RemoveEvent` | `RemoveEventDetail` | Fired when an attached file's remove button is clicked inside the prompt |
 
 ### `u-file-block`
@@ -30,7 +30,12 @@ All events are declared in `src/events/` and augment `HTMLElementEventMap` for T
 
 ```ts
 // src/events/SendEvent.ts
-export type SendEventDetail = unknown;
+export interface SendEventDetail {
+  value: string;
+  files?: FileBlockItem[];
+  /** What the text calls, when the prompt has `pickers`. */
+  picks?: PromptPick[];
+}
 export type SendEvent = CustomEvent<SendEventDetail>;
 
 declare global {
@@ -42,7 +47,7 @@ declare global {
 
 ```ts
 // src/events/StopEvent.ts
-export type StopEventDetail = unknown;
+export interface StopEventDetail {}
 export type StopEvent = CustomEvent<StopEventDetail>;
 
 declare global {
@@ -62,8 +67,8 @@ import '@iyulab/chat-components'; // registers event map declarations
 const prompt = document.querySelector('u-prompt')!;
 
 // Fully typed
-prompt.addEventListener('send', () => { /* void */ });
-prompt.addEventListener('stop', () => { /* void */ });
+prompt.addEventListener('send', (e) => { console.log(e.detail.value); });
+prompt.addEventListener('stop', () => { /* stop generating */ });
 ```
 
 ---
@@ -74,5 +79,5 @@ Components use the `fire()` helper from `UElement`:
 
 ```ts
 // Fires a composed, bubbling CustomEvent
-this.fire<SendEventDetail>('send');
+this.fire<SendEventDetail>('send', { detail: { value } });
 ```
