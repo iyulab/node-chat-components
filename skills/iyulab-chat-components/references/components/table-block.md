@@ -97,6 +97,7 @@ fill — and as tall as the search box, so the toolbar reads as one line under t
 | `footer` | `TableFooter` | — | A row under the table, such as totals: cells, or a function from the rows on screen to cells. See [Footer](#footer) |
 | `footerInDownload` | `boolean` | `false` | Also writes the footer as the last line of the CSV/XLS file (attribute `footer-in-download`) |
 | `highlights` | `string[]` | — | Words to mark in the cells. Same matching as [`u-marked-block`](./marked-block.md#highlights), which passes its own to the tables it renders |
+| `toolbarMinRows` | `number` | `0` | Rows the table needs before the toolbar (search, row count, downloads) stands; `Infinity` turns it off (attribute `toolbar-min-rows`). A search in progress keeps it. Inside markdown set `tableToolbarMinRows` on [`u-marked-block`](./marked-block.md) |
 
 ## Footer
 
@@ -133,6 +134,7 @@ function is called with all of them there.
 | `--table-block-max-height` | `480px` | The table area's height cap; `none` turns it off. A host `max-height` still wins when smaller |
 | `--table-block-cell-max-width` | `32em` | The widest a body cell grows before its text wraps; `none` keeps cells on one line |
 | `--table-block-font-size` | `calc(14em / 16)` | The table's type size (header and body cells) |
+| `--fgColor-accent` | `light-dark(#0969da, #4493f8)` | Link colour in cells; inside `u-marked-block` it is the same as the text's |
 | `--table-block-meta-font-size` | `calc(12em / 16)` | The toolbar's type size — search box, row count and download buttons |
 
 ## CSS Parts

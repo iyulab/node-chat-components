@@ -143,8 +143,8 @@ export const styles = css`
     margin: .67em 0;
     font-weight: var(--base-text-weight-semibold, 600);
     padding-bottom: .3em;
-    font-size: 2em;
-    border-bottom: 1px solid var(--borderColor-muted);
+    font-size: var(--marked-block-h1-font-size, 2em);
+    border-bottom: var(--marked-block-heading-border, 1px solid var(--borderColor-muted));
   }
 
   h1,
@@ -162,28 +162,28 @@ export const styles = css`
   h2 {
     font-weight: var(--base-text-weight-semibold, 600);
     padding-bottom: .3em;
-    font-size: 1.5em;
-    border-bottom: 1px solid var(--borderColor-muted);
+    font-size: var(--marked-block-h2-font-size, 1.5em);
+    border-bottom: var(--marked-block-heading-border, 1px solid var(--borderColor-muted));
   }
 
   h3 {
     font-weight: var(--base-text-weight-semibold, 600);
-    font-size: 1.25em;
+    font-size: var(--marked-block-h3-font-size, 1.25em);
   }
 
   h4 {
     font-weight: var(--base-text-weight-semibold, 600);
-    font-size: 1em;
+    font-size: var(--marked-block-h4-font-size, 1em);
   }
 
   h5 {
     font-weight: var(--base-text-weight-semibold, 600);
-    font-size: .875em;
+    font-size: var(--marked-block-h5-font-size, .875em);
   }
 
   h6 {
     font-weight: var(--base-text-weight-semibold, 600);
-    font-size: .85em;
+    font-size: var(--marked-block-h6-font-size, .85em);
     color: var(--fgColor-muted);
   }
 

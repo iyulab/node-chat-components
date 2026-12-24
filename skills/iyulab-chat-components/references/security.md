@@ -42,6 +42,18 @@ chat.addEventListener('link-activate', (e) => {
 });
 ```
 
+Decide which markdown links are links at all with `setLinkResolver()`, called once before rendering. It gets the written
+address after the protocol check and returns the address to use, or `null` to draw the link's text without a link. It is
+page-wide, reaches table cells, and what it returns is protocol-checked again. Citations and map captions, whose
+addresses your app supplies, do not go through it:
+
+```ts
+import { setLinkResolver } from '@iyulab/chat-components';
+
+// Only absolute addresses are links; `guide.md` and `#install` are text.
+setLinkResolver((href) => (/^[a-z][a-z0-9+.-]*:/i.test(href) ? href : null));
+```
+
 Nested blocks (a table inside markdown) fire once per press, from the innermost block. Links on the page around a
 block are not the block's and fire nothing. In React the wrappers take `onLinkActivate`.
 

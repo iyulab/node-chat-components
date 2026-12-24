@@ -52,6 +52,7 @@ code follows that component's contract (no vertical cap; long lines scroll horiz
 | `value` | `string` | `undefined` | Markdown text to render |
 | `refs` | `ReferenceCitation[]` | `undefined` | Citation list. `u-ref-tag` elements are automatically inserted at `startIndex`/`endIndex` positions |
 | `highlights` | `string[]` | `undefined` | Words to mark in the rendered text. See [Highlights](#highlights) |
+| `tableToolbarMinRows` | `number` | `0` | Rows a table in the text needs before its toolbar (search, row count, downloads) stands. Attribute `table-toolbar-min-rows`; `Infinity` turns the toolbar off. Passed to [`u-table-block`](./table-block.md) as `toolbarMinRows` |
 
 ## Highlights
 
@@ -92,6 +93,8 @@ Vendored from GitHub's markdown theme — light values shown, dark auto-applies 
 | Property | Description |
 |----------|-------------|
 | `--chat-highlight-background` / `--chat-highlight-color` | Background and text colour of `highlights` (default: a light primary tint, text colour unchanged). Also read by `u-table-block` |
+| `--marked-block-h1-font-size` … `--marked-block-h6-font-size` | Heading sizes (defaults `2em`, `1.5em`, `1.25em`, `1em`, `.875em`, `.85em` of the text around them) |
+| `--marked-block-heading-border` | The line under `h1` and `h2` (default `1px solid` in `--borderColor-muted`); `none` removes it |
 | `--fgColor-default` / `--fgColor-muted` / `--fgColor-accent` | Body text / secondary text / link color |
 | `--bgColor-default` / `--bgColor-muted` / `--bgColor-neutral-muted` / `--bgColor-attention-muted` | Body / code+table-stripe / hr+badge / warning-callout background |
 | `--borderColor-default` / `--borderColor-muted` / `--borderColor-neutral-muted` | Table and blockquote border weights |
@@ -100,11 +103,29 @@ Vendored from GitHub's markdown theme — light values shown, dark auto-applies 
 | `--base-size-4` / `-8` / `-16` / `-24` / `-40` | Spacing scale used throughout (margins, padding, gaps) |
 | `--base-text-weight-normal` / `-medium` / `-semibold` | Font-weight scale (body / table header / heading) |
 
+In a narrow place — a side panel, a result cell — bring the headings down so they do not outgrow the panel's own title.
+Set the properties on the block or any ancestor:
+
+```css
+.side-panel {
+  --marked-block-h1-font-size: 1.2em;
+  --marked-block-h2-font-size: 1.1em;
+  --marked-block-h3-font-size: 1em;
+  --marked-block-heading-border: none;
+}
+```
+
 ## CSS Parts
 
 | Part | Description |
 |------|-------------|
 | `image-blocked` | Alt text shown in place of an image the image origin policy blocked (see Images) |
+
+## Links that lead nowhere
+
+A relative address (`guide.md`, `#install`) in text that came from another document resolves against your page and leads
+to a screen that is not there. `setLinkResolver()` decides once for the whole page, table cells included: return the
+address to use, or `null` to draw the link as plain text. See [../security.md](../security.md#links).
 
 ## Images
 

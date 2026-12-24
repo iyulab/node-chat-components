@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`setLinkResolver()`** — one place that decides where markdown links lead, table cells included. Return another address
+  (to resolve relative ones against their own site) or `null` to draw the link as plain text.
+- **`u-table-block` — `toolbarMinRows`** (`toolbar-min-rows`): how many rows a table needs before its toolbar stands;
+  `Infinity` turns the toolbar off. `u-marked-block` passes its `tableToolbarMinRows` to the tables in the text.
+- **`u-marked-block` — heading sizes and rule as CSS properties**: `--marked-block-h1-font-size` … `-h6-font-size` and
+  `--marked-block-heading-border`, for text shown in a narrow panel.
+
+### Fixed
+
+- Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
+  the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
+
 ## [0.32.0] - 2026-12-23
 
 ### Added

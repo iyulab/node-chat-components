@@ -212,6 +212,20 @@ export const styles = css`
     text-align: right;
   }
 
+  /* 셀 안의 링크 — u-marked-block 의 본문 링크와 같은 규칙이고, 그 안에서는 --fgColor-accent 를 물려받아 색도 같다. */
+  a[href] {
+    color: var(--fgColor-accent, #0969da);
+    text-decoration: none;
+  }
+  @supports (color: light-dark(#000, #fff)) {
+    a[href] {
+      color: var(--fgColor-accent, light-dark(#0969da, #4493f8));
+    }
+  }
+  a[href]:hover {
+    text-decoration: underline;
+  }
+
   /* 셀 서식(마크다운 렌더러 출력)의 새 탭 링크 — 숨김 알림의 포함 블록이 링크가 된다. */
   a[target="_blank"] {
     position: relative;

@@ -16,8 +16,9 @@ import { UTableBlock } from "./UTableBlock.js";
 import { UElementBlock } from "./UElementBlock.js";
 import { getFenceBlock } from "../../utilities/ElementRegistry.js";
 import { UElement } from "@iyulab/components/base";
-import { escapeHtmlText, escapeHtmlAttr, escapeHtmlHref, stripZeroWidth } from "../../utilities/sanitizers.js";
+import { escapeHtmlText, escapeHtmlAttr, stripZeroWidth } from "../../utilities/sanitizers.js";
 import { resolveImageSource } from "../../utilities/imageSources.js";
+import { resolveLinkTarget } from "../../utilities/linkTargets.js";
 import { messages } from "../../utilities/messages.js";
 import { HtmlBuilder } from "../../utilities/HtmlBuilder.js";
 import type { ReferenceCitation } from "../../types/References.js";
@@ -37,7 +38,7 @@ import { wordHighlightStyles } from "../../utilities/wordHighlight.styles.js";
  *   텍스트로 escape합니다 — marked는 v5부터 sanitize 옵션을 제거했고 그 판단을
  *   소비자에게 위임하므로, 이 컴포넌트가 직접 책임집니다.
  * - 마크다운 링크/이미지(`[..](href)`, `![..](src)`, autolink)의 href/src는
- *   `escapeHtmlHref`로 protocol을 검사합니다(javascript:/data:/vbscript: 차단) —
+ *   `resolveLinkTarget`으로 protocol을 검사합니다(javascript:/data:/vbscript: 차단) —
  *   marked 자신은 URL을 encodeURI할 뿐 protocol을 걸러내지 않습니다.
  * - 이미지 src는 그 위에 출처 정책(`setAllowedImagePrefixes`)을 거칩니다 — 막힌 이미지는
  *   요청하지 않고 대체 텍스트로 그립니다(이미지 URL은 데이터 반출 경로다).
@@ -64,6 +65,8 @@ export class UMarkedBlock extends UElement {
    * 숫자는 값으로 견준다(`1350000` = `1,350,000`). 코드 · 수식 · 주소가 곧 글자인 링크는 빠진다. 표는 셀에서 표시한다.
    */
   @property({ type: Array }) highlights?: string[];
+  /** 글 안의 표가 도구 줄(검색 · 행 수 · 내려받기)을 세우는 최소 행 수 — `u-table-block` 의 `toolbarMinRows` 로 넘긴다. */
+  @property({ type: Number, attribute: 'table-toolbar-min-rows' }) tableToolbarMinRows: number = 0;
 
   private readonly wordHighlighter = new WordHighlighter();
 
@@ -134,7 +137,10 @@ export class UMarkedBlock extends UElement {
     // 블록 HTML 이 같으면 노드도 그대로지만, 글이 자라면 새 글자 노드가 생긴다 — 그릴 때마다 다시 찾는다.
     this.wordHighlighter.paint(this.shadowRoot, this.highlights);
     // 표는 자기 섀도에 글자를 그린다. 데이터(JSON)에 싣지 않고 속성으로 넘긴다 — 낱말이 바뀌어도 표가 다시 만들어지지 않는다.
-    this.shadowRoot?.querySelectorAll<UTableBlock>("u-table-block").forEach((table) => { table.highlights = this.highlights; });
+    this.shadowRoot?.querySelectorAll<UTableBlock>("u-table-block").forEach((table) => {
+      table.highlights = this.highlights;
+      table.toolbarMinRows = this.tableToolbarMinRows;
+    });
   }
 
   protected shouldUpdate(_changedProperties: PropertyValues): boolean {
@@ -285,17 +291,19 @@ export class UMarkedBlock extends UElement {
   }
 
   /**
-   * 마크다운 링크의 href는 `escapeHtmlHref`로 protocol을 검사합니다
-   * (javascript:/data:/vbscript: 등은 `#`로 무력화). marked 기본 렌더러는
-   * URL을 encodeURI할 뿐 protocol을 걸러내지 않는다.
+   * 마크다운 링크의 href는 protocol을 검사하고(javascript:/data:/vbscript: 등은 `#`로 무력화) 앱의
+   * 링크 풀이(`setLinkResolver`)를 거칩니다. marked 기본 렌더러는 URL을 encodeURI할 뿐 protocol을 걸러내지 않는다.
    */
   private renderLink(token: Tokens.Link): string {
     const text = token.tokens ? Parser.parseInline(token.tokens, this.parser.defaults) : token.text;
     // 주소·제목 안에 떨어진 인용은 링크 뒤로 옮긴다(속성 값 안에 태그가 복원되지 않게).
     const [href, inHref] = extractRefPlaceholders(token.href);
     const [title, inTitle] = extractRefPlaceholders(token.title ?? "");
-    const safeHref = escapeHtmlHref(href);
-    // html-sink: attr url — href is protocol-checked and attribute-escaped by escapeHtmlHref
+    const target = resolveLinkTarget(href);
+    // 갈 데 없는 링크는 글자다 — 누를 수 있게 보이지도, 링크로 읽히지도 않는다.
+    if (target === null) return text + inHref + inTitle;
+    const safeHref = escapeHtmlAttr(target);
+    // html-sink: attr url — href is protocol-checked by resolveLinkTarget and attribute-escaped above
     let out = `<a href="${safeHref}"`;
     // 모델 출력의 링크가 호스트 페이지를 떠나게 하지 않는다 — 새 탭이 기본이고, 앱은 `link-activate` 로
     // 가로챈다. 같은 문서 안 조각(`#…` — 막힌 프로토콜이 무력화된 `#` 포함)만 제자리에서 따라간다.

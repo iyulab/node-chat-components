@@ -97,6 +97,11 @@ export class UTableBlock extends UDataElement {
   @property({ type: Boolean, attribute: 'footer-in-download' }) footerInDownload: boolean = false;
   /** 셀에서 표시할 낱말들 — `u-marked-block` 의 `highlights` 와 같다. */
   @property({ type: Array }) highlights?: string[];
+  /**
+   * 도구 줄(검색 · 행 수 · 내려받기)을 세우는 최소 행 수. 행이 이보다 적은 표는 표만 보인다 — `Infinity` 면 언제나 표만.
+   * 검색어가 걸려 있는 동안은 행이 줄어도 남는다(거른 것을 풀 길이 사라지지 않게).
+   */
+  @property({ type: Number, attribute: 'toolbar-min-rows' }) toolbarMinRows: number = 0;
 
   @state() private loading: boolean = false;
   @state() private sort: SortState = { index: -1, dir: "asc" };
@@ -137,9 +142,10 @@ export class UTableBlock extends UDataElement {
   render() {
     const rows = this.getFilteredSortedRows();
     const footer = this.footerCells(rows);
+    const toolbar = !(this.rows.length < this.toolbarMinRows) || this.search !== "" || this.loading;
 
     return html`<div class="base" part="base">
-      <div class="toolbar">
+      ${toolbar ? html`<div class="toolbar">
         <div class="toolbar-left">
           <u-input
             class="toolbar-search"
@@ -168,7 +174,7 @@ export class UTableBlock extends UDataElement {
             <u-icon slot="suffix" lib="internal-chat" name="download"></u-icon>
           </u-button>
         </div>
-      </div>
+      </div>` : nothing}
       <div class="table-wrapper" scrollable>
         <table>
           <thead ?hidden=${!this.headers.length}>
