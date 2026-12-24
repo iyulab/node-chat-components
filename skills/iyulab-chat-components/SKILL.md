@@ -39,6 +39,7 @@ import '@iyulab/chat-components/code-highlighting';   // code colours — the pa
 
 ### Message & Input
 
+- [`u-thread`](./references/components/thread.md) — Questions and answers in order: follows a growing answer, stages, stop, ask again, empty/opening/failed states
 - [`u-message`](./references/components/message.md) — Chat message wrapper. Slot-based block layout, loading animation, bubble/default style variants
 - [`u-prompt`](./references/components/prompt.md) — Chat input component. File attachment preview, auto-resize textarea, integrated send/stop button, `@`/`/` lists that open while writing
 
@@ -77,6 +78,7 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 - [`ElementPromptBuilder`](./references/utilities/prompt-builder.md) — Build LLM system prompt instructions for `block-json` extras/elements
 - [`HtmlBuilder`](./references/utilities/html-builder.md) — Build custom-element HTML strings (used internally by `u-marked-block`)
 - [`applyTurnEvent`](./references/utilities/turn-events.md) — Build an answer from a stream of events: text, reasoning, tool calls, questions, data
+- [`ConversationController`](./references/utilities/conversation-controller.md) — Open a conversation, ask, resume a cut answer, stop. You supply the source
 - [`registerCodeLanguage`](./references/components/code-block.md#languages-and-loading) — Add a language to the code blocks
 
 ---
@@ -85,6 +87,7 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 
 - [`BlockItem`](./references/types.md) — Union type for message content blocks (text, markdown, file, reference)
 - [`Turn` / `TurnPart` / `TurnEvent`](./references/utilities/turn-events.md) — One question and its answer as ordered parts, and what a stream adds to it
+- [`ConversationSource` / `ConversationState`](./references/utilities/conversation-controller.md) — What a server is connected through, and what there is to draw
 - `ReferenceSource` / `ReferenceCitation` — Citation source and inline citation position types
 - `ElementSchema` / `JsonSchema` — Schema types for registering `block-json` extras/elements with `ElementPromptBuilder`
 

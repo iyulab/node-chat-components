@@ -55,6 +55,24 @@ export type ChatMessageKey =
   | 'durationSeconds'
   | 'durationMinutes'
   | 'stillWorking'
+  // 스레드
+  | 'conversation'
+  | 'questionAndAnswer'
+  | 'readAs'
+  | 'answerReady'
+  | 'answerStopped'
+  | 'answerInterrupted'
+  | 'answerFailed'
+  | 'askAgain'
+  | 'copyAnswer'
+  | 'stopAnswer'
+  | 'stepCount'
+  | 'showSteps'
+  | 'hideSteps'
+  | 'toLatest'
+  | 'openFailed'
+  | 'openAgain'
+  | 'openingConversation'
   | 'generating';
 
 export const messages = Locale.namespace<ChatMessageKey>('@iyulab/chat-components');
@@ -124,6 +142,24 @@ messages.register('en', {
   durationSeconds: '{s} s',
   durationMinutes: '{m} min {s} s',
   stillWorking: 'Still working · {time}',
+  // 스레드.
+  conversation: 'Conversation',
+  questionAndAnswer: 'Question and answer',
+  readAs: 'Read as:',
+  answerReady: 'The answer is ready',
+  answerStopped: 'You stopped this answer.',
+  answerInterrupted: 'The connection was lost before the answer was complete.',
+  answerFailed: 'No answer could be given.',
+  askAgain: 'Ask again',
+  copyAnswer: 'Copy the answer',
+  stopAnswer: 'Stop',
+  stepCount: '{count} steps',
+  showSteps: 'Show the steps',
+  hideSteps: 'Hide the steps',
+  toLatest: 'To the latest',
+  openFailed: 'This conversation could not be opened.',
+  openAgain: 'Open again',
+  openingConversation: 'Opening the conversation',
   // 응답이 만들어지는 동안 로더의 이름.
   generating: 'Generating a response',
 });
@@ -183,5 +219,22 @@ messages.register('ko', {
   durationSeconds: '{s}초',
   durationMinutes: '{m}분 {s}초',
   stillWorking: '아직 하는 중 · {time}',
+  conversation: '대화',
+  questionAndAnswer: '질문과 답',
+  readAs: '이렇게 읽었습니다:',
+  answerReady: '답이 왔습니다',
+  answerStopped: '답을 멈췄습니다.',
+  answerInterrupted: '답이 다 오기 전에 연결이 끊겼습니다.',
+  answerFailed: '답하지 못했습니다.',
+  askAgain: '다시 묻기',
+  copyAnswer: '답 복사',
+  stopAnswer: '멈추기',
+  stepCount: '{count}단계',
+  showSteps: '과정 보기',
+  hideSteps: '과정 접기',
+  toLatest: '맨 아래로',
+  openFailed: '이 대화를 열지 못했습니다.',
+  openAgain: '다시 열기',
+  openingConversation: '대화를 여는 중',
   generating: '응답 생성 중',
 });

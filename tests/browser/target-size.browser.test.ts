@@ -353,6 +353,16 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     html: '<u-reasoning-block value="Because." state="done"></u-reasoning-block>',
     targets: () => inShadow(document.querySelector('u-reasoning-block')!, 'button'),
   },
+  'u-thread': {
+    // 답하는 턴(멈추기) · 끝난 턴(과정 보기 · 복사 · 다시 묻기) · 실패한 턴(다시 묻기).
+    html: '<u-thread></u-thread>',
+    prepare: async (el) => {
+      const turn = { question: 'Q', stages: [{ name: 'run' }], parts: [{ type: 'text', text: 'A' }] };
+      Object.assign(el, { turns: [{ ...turn, id: '1', state: 'completed' }, { ...turn, id: '2', state: 'failed' }, { ...turn, id: '3', state: 'running' }] });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-thread')!, 'button, u-button, u-icon-button, u-copy-button'),
+  },
   'u-map-block': {
     html: '<u-map-block lat="37.5" lng="127.0" label="Seoul"></u-map-block>',
     targets: () => inShadow(document.querySelector('u-map-block')!, 'a.caption'),
@@ -636,7 +646,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 11(12상태) · 미판정 0() · 대상아님 8 · 인라인예외 1');
+      ).toBe('판정 12(13상태) · 미판정 0() · 대상아님 8 · 인라인예외 1');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {

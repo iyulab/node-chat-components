@@ -11,7 +11,9 @@ All custom events bubble and are composed (cross shadow DOM boundary) unless not
 | Event | Type | Detail | Description |
 |-------|------|--------|-------------|
 | `send` | `CustomEvent` | `SendEventDetail` | Fired when the user presses Enter (without Shift) or clicks the send button. Only fires if `value` or `files` is non-empty |
-| `stop` | `CustomEvent` | `StopEventDetail` | Fired when the send button is clicked while `loading` is `true` |
+| `stop` | `CustomEvent` | `StopEventDetail` | Fired when the send button is clicked while `loading` is `true`. `u-thread` fires it too, from the stop button of a running answer |
+| `retry` | `CustomEvent` | `RetryEventDetail` | `u-thread`: ask the question of `turnId` again |
+| `reopen` | `CustomEvent` | — | `u-thread`: open the conversation again after it could not be opened |
 | `remove` | `RemoveEvent` | `RemoveEventDetail` | Fired when an attached file's remove button is clicked inside the prompt |
 
 ### `u-file-block`

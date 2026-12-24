@@ -1,0 +1,84 @@
+# u-thread
+
+```ts
+import '@iyulab/chat-components/dist/components/thread/UThread.js';
+```
+
+**Tag:** `u-thread`
+
+Questions and answers, one after another. It calls no server: it takes `turns` and reports what was pressed. With a server
+behind it, use it together with [`ConversationController`](../utilities/conversation-controller.md); an app that runs its
+own loop can use it alone.
+
+```html
+<u-thread style="height: 100%"></u-thread>
+```
+
+```ts
+thread.turns = turns;                       // Turn[] — oldest first
+thread.stageLabels = { search: 'Searching the records', write: 'Writing the answer' };
+```
+
+- It scrolls itself, so **give it a height**.
+- It follows a growing answer while the reader is at the end. A reader who scrolled up is left alone and gets a button back
+  to the end. A new question is always shown.
+- Only a turn that changed is drawn again. Replace a turn with a new object instead of changing it — `applyTurnEvent` does.
+- An answer is drawn in the order it came: text (`u-marked-block`), tools and reasoning (`u-tool-group`), and whatever
+  `renderPart` returns. The question is drawn as text.
+- A stopped answer, a cut connection and a failure look different. The last two offer to ask again.
+- Assistive technology hears each stage and the end of an answer, not the growing text.
+
+---
+
+## Properties
+
+| Property | Type | Default | Reflect | Description |
+|----------|------|---------|---------|-------------|
+| `turns` | `readonly Turn[]` | `[]` | — | Questions and answers, oldest first — see [turn-events](../utilities/turn-events.md) |
+| `loading` | `boolean` | `false` | ✓ | The conversation is being opened: a skeleton is shown |
+| `error` | `string` | `undefined` | — | Why it could not be opened. Shown instead of the turns, also when empty |
+| `stageLabels` | `Readonly<Record<string, string>>` | `{}` | — | Stage name → words for a person. A name not in it is shown as it is |
+| `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | Draws structured parts and questions (a Lit template or a node). A part for which it returns nothing is left out |
+
+Keep the same `renderPart` function between renders; a new one draws every turn again.
+
+```ts
+thread.renderPart = (part) =>
+  part.type === 'data' && part.kind === 'table' ? html`<x-result-table .data=${part.data}></x-result-table>` : undefined;
+```
+
+## Methods
+
+| Method | Description |
+|--------|-------------|
+| `scrollToLatest()` | Goes to the end and follows the answer again |
+
+## Events
+
+| Event | Detail | Description |
+|-------|--------|-------------|
+| `retry` | `{ turnId: string }` | Ask again was pressed |
+| `stop` | `{}` | Stop was pressed while answering |
+| `reopen` | — | Open again was pressed on a conversation that could not be opened |
+
+## Slots
+
+| Slot | Description |
+|------|-------------|
+| `empty` | Shown when there is no turn: a greeting, example questions |
+
+## CSS Parts
+
+| Part | Description |
+|------|-------------|
+| `turn` | One question and its answer |
+| `question` | The question |
+| `answer` | The answer |
+| `notice` | The line about a stopped, cut or failed answer, or a conversation that did not open |
+| `latest` | The button back to the end |
+
+## CSS Custom Properties
+
+| Name | Description |
+|------|-------------|
+| `--thread-max-width` | Width of the column (default `920px`) |

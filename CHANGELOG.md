@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`u-thread`** — questions and answers in order. Follows a growing answer until the reader scrolls up, draws again only the
+  turn that changed, shows the stages of a running answer and folds them afterwards, tells a stopped answer from a cut
+  connection and a failure, and has empty, opening and failed states. Structured parts are drawn by the app (`renderPart`).
+- **`ConversationController`** — opens a conversation, asks, joins a cut answer again, stops. The app supplies a
+  `ConversationSource`; two methods, `open` and `ask`, are enough.
 - **`u-tool-group`, `u-tool-block`, `u-reasoning-block`** — the tool calls and thoughts between two pieces of text, as one
   quiet line. While running it names what is being done now; afterwards it says how many tools were used and how long it
   took. A failed call and its reason stay on screen while the group is closed. Input and output are drawn as text, the
