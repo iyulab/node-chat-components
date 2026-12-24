@@ -82,7 +82,9 @@ export interface SortState {
  * 컬럼 정렬, CSV 다운로드 기능을 지원합니다.
  * light DOM 내 `<script type="application/json">` 에서 데이터를 자동으로 읽어냅니다.
  *
+ * @csspart base - 블록의 상자(테두리 · 모서리 · 여백)
  * @csspart note - 표 아래의 한 줄(`note`)
+ * @csspart sort-button - 칸 머리의 정렬 단추
  *
  * @event link-activate - 사람이 렌더된 링크를 활성화했다(클릭 · 가운데 클릭 · Enter). 취소 가능 — 막으면 브라우저 이동도 막힌다. detail: `LinkActivateEventDetail`
  */
