@@ -56,6 +56,7 @@
 
 ### Fixed
 
+- `u-table-block`: in a column wider than the text limit, right-aligned and centred cells stood apart from their header.
 - `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
 - `u-text-block` and `u-prompt`: after pasting more lines than fit, the end of the text — where the caret is — stayed out of
   view until the next key.

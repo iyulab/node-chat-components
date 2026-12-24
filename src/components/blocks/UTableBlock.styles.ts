@@ -248,6 +248,13 @@ export const styles = css`
   thead th[align="center"], tbody th[align="center"], td[align="center"] { 
     text-align: center; 
   }
+  /* 칸이 글의 최대 폭보다 넓으면 상자도 그쪽에 서야 머리와 줄이 맞는다. */
+  [align="center"] > .cell {
+    margin-inline: auto;
+  }
+  [align="right"] > .cell {
+    margin-left: auto; /* physical-ok: same column marker */
+  }
   thead th[align="right"], tbody th[align="right"], td[align="right"] {
     text-align: right;
     font-variant-numeric: tabular-nums;
