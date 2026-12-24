@@ -52,4 +52,4 @@ To draw a figure your own app calculated, use the engine directly.
 
 | Part | Description |
 |------|-------------|
-| `viewport` | The area that scrolls sideways when the diagram is wider than its place |
+| `viewport` | The area that scrolls sideways when the figure is wider than its place |
