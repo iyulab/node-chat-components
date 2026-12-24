@@ -72,6 +72,8 @@
 - `u-prompt`: `focus()` did nothing. It now puts the caret in the text.
 - Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
   the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
+- `u-marked-block`: when an answer paused and went on, charts and other blocks above the growing end went back to their
+  placeholder and were built again. A block with something after it is now drawn once and stays.
 
 ## [0.32.0] - 2026-12-23
 

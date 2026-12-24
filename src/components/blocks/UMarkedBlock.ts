@@ -137,6 +137,8 @@ export class UMarkedBlock extends UElement {
   // 스트리밍 상태 플래그
   @state() private streaming: boolean = false;
   private streamingTimer?: number;
+  /** 지금 그리는 블록이 아직 자라는 중인가. */
+  private growing = false;
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -217,6 +219,7 @@ export class UMarkedBlock extends UElement {
     const blocks = this.renderBlocks(value);
     if (blocks) return blocks;
 
+    this.growing = this.streaming;
     const html = this.parser.parse(value, { async: false }) as string;
     // html-sink: 파서 출력 — 원시 HTML 토큰은 글자로, 링크는 프로토콜 검사(모듈 주석 «렌더러 설정» 참조)
     return unsafeHTML(this.placeholder.restore(html));
@@ -237,7 +240,10 @@ export class UMarkedBlock extends UElement {
       return null;
     }
     const out: DirectiveResult[] = [];
-    for (const token of tokens) {
+    for (const [i, token] of tokens.entries()) {
+      // 뒤에 다른 것이 온 블록은 더 자라지 않는다 — «흐르는 중» 을 거기까지 걸면 흐름이 쉴 때 그린 차트와 서식이, 글이 다시
+      // 이어질 때마다 뼈대로 돌아가 새로 만들어진다(적던 것이 사라진다).
+      this.growing = this.streaming && i === tokens.length - 1;
       const html = this.parser.parser([token]);
       // html-sink: 파서 출력 — 원시 HTML 토큰은 글자로, 링크는 프로토콜 검사(모듈 주석 «렌더러 설정» 참조)
       out.push(unsafeHTML(this.placeholder.restore(html)));
@@ -252,16 +258,16 @@ export class UMarkedBlock extends UElement {
     const lang = token.lang ?? "plaintext";
 
     // Extra 코드블록 감지
-    // 블록 자체가 닫혔더라도 메시지가 아직 스트리밍 중이면 loading을 유지합니다.
+    // 마지막 블록은 닫혔더라도 메시지가 아직 스트리밍 중이면 loading을 유지합니다.
     if (lang === 'block-json') {
       // JSON 페이로드 안에 인용 센티널이 남으면 전체 복원이 그 자리에 HTML 을 넣어 JSON 을 깨뜨린다.
       // 본문은 JSON 문자열 하나로 싣는다 — 깨진 본문이어도 받은 글자가 정확히 되돌아온다(u-element-block 의 원문 · 펜스 대입).
-      return UElementBlock.buildHTML(JSON.stringify(stripRefPlaceholders(token.text)), { loading: this.streaming });
+      return UElementBlock.buildHTML(JSON.stringify(stripRefPlaceholders(token.text)), { loading: this.growing });
     }
     // 등록된 펜스 언어만 블록으로 — 그 밖의 언어는 아래의 코드 블록이다(허용 목록).
     const fence = getFenceBlock(lang);
     if (fence) {
-      return UElementBlock.buildHTML(JSON.stringify(stripRefPlaceholders(token.text)), { fence: fence.lang, loading: this.streaming });
+      return UElementBlock.buildHTML(JSON.stringify(stripRefPlaceholders(token.text)), { fence: fence.lang, loading: this.growing });
     }
 
     // 코드블록은 refs 태그 제거 + HTML escape

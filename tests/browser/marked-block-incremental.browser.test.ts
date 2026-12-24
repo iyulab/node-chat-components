@@ -80,6 +80,20 @@ describe('u-marked-block — 스트리밍 증분 렌더', () => {
     expect(code.shadowRoot!.activeElement).toBe(copy);
   });
 
+  it('흐름이 쉬었다 이어져도 뒤에 글이 있는 펜스 블록은 뼈대로 돌아가지 않는다', async () => {
+    const el = mount();
+    el.value = ['```block-json', '{"tag":"u-code-block","value":"x"}', '```', '', 'After'].join('\n');
+    await wait(2000); // 흐름이 끝난 것으로 보는 1.5초를 넘긴다
+    const block = el.shadowRoot!.querySelector('u-element-block') as HTMLElement & { loading: boolean };
+    expect(block.loading).toBe(false);
+
+    el.value += ' and more';
+    await settle(el);
+
+    expect(el.shadowRoot!.querySelector('u-element-block')).toBe(block);
+    expect(block.loading).toBe(false);
+  });
+
   it('자라는 마지막 블록만 새로 그려진다 — 바로 앞 블록은 그대로다', async () => {
     const el = mount();
     el.value = 'One\n\nTwo';
