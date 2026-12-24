@@ -4,6 +4,14 @@
 
 ### Added
 
+- **`u-tool-group`, `u-tool-block`, `u-reasoning-block`** — the tool calls and thoughts between two pieces of text, as one
+  quiet line. While running it names what is being done now; afterwards it says how many tools were used and how long it
+  took. A failed call and its reason stay on screen while the group is closed. Input and output are drawn as text, the
+  first 4,000 characters first. Assistive technology hears the start once and the end once, not every call.
+- **`registerToolBlock()`** — draw the output of one tool with your own element.
+- **`Turn` and `applyTurnEvent()`** — an answer as ordered parts (text, reasoning, tool, question, data) and a pure function
+  that adds one event of a stream to it, with `settleTurn()` for stored turns and `groupTurnParts()` for drawing. No wire
+  format is assumed; an app maps its own stream to `TurnEvent`.
 - **`u-prompt` — `pickers`**: lists that open while writing, such as `@` for people and `/` for commands. The text keeps the
   plain name, a chosen name gets a ground behind its letters, and `send` carries `picks` — the key and place of each one,
   so two people with the same name stay apart. A name typed by hand counts when only one item has it. Arrows, Enter, Tab

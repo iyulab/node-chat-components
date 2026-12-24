@@ -335,6 +335,24 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     html: '<u-ref-block title="References"></u-ref-block>',
     targets: () => inShadow(document.querySelector('u-ref-block')!, 'button.header'),
   },
+  'u-tool-block': {
+    // 긴 출력이라 «나머지 보기» 까지 셋 — 줄 · 복사 · 나머지.
+    html: '<u-tool-block label="Read" state="done" open></u-tool-block>',
+    prepare: async (el) => { Object.assign(el, { output: 'a'.repeat(5000) }); await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50)); },
+    targets: () => inShadow(document.querySelector('u-tool-block')!, 'button'),
+  },
+  'u-tool-group': {
+    html: '<u-tool-group></u-tool-group>',
+    prepare: async (el) => {
+      const part = { type: 'tool', name: 'read', state: 'done' };
+      Object.assign(el, { parts: [{ ...part, id: '1' }, { ...part, id: '2' }] }); await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+    },
+    targets: () => inShadow(document.querySelector('u-tool-group')!, 'button'),
+  },
+  'u-reasoning-block': {
+    html: '<u-reasoning-block value="Because." state="done"></u-reasoning-block>',
+    targets: () => inShadow(document.querySelector('u-reasoning-block')!, 'button'),
+  },
   'u-map-block': {
     html: '<u-map-block lat="37.5" lng="127.0" label="Seoul"></u-map-block>',
     targets: () => inShadow(document.querySelector('u-map-block')!, 'a.caption'),
@@ -618,7 +636,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 8(9상태) · 미판정 0() · 대상아님 8 · 인라인예외 1');
+      ).toBe('판정 11(12상태) · 미판정 0() · 대상아님 8 · 인라인예외 1');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {

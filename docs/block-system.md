@@ -75,6 +75,26 @@ fileInput.addEventListener('change', (e) => {
 
 ---
 
+## u-tool-group
+
+An agent's answer alternates between text and tool calls. Keep it as a `Turn` — ordered parts — and draw every run of
+tools and reasoning as one group:
+
+```ts
+import { applyTurnEvent, groupTurnParts, type Turn } from '@iyulab/chat-components';
+
+let turn: Turn = { id: crypto.randomUUID(), question, state: 'running', stages: [], parts: [] };
+for await (const event of events) {          // your stream, mapped to TurnEvent
+  turn = applyTurnEvent(turn, event);
+  draw(groupTurnParts(turn.parts));          // 'steps' → u-tool-group, 'text' → u-marked-block
+}
+```
+
+A stream that ends without `turn` or `end` was cut off: apply `{ type: 'end', state: 'interrupted' }` so nothing is left
+looking as if it still ran.
+
+---
+
 ## u-ref-block
 
 Groups multiple reference sources in a collapsible block. Typically placed after the main content to list LLM citations.

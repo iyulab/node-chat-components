@@ -35,6 +35,26 @@ export type ChatMessageKey =
   | 'references'
   | 'authorUser' | 'authorAssistant' | 'authorSystem' | 'speakerPrefix'
   | 'pickerLabel' | 'pickerCount' | 'pickerNoMatch'
+  // 도구 호출 · 추론의 줄
+  | 'stepRunning'
+  | 'stepDone'
+  | 'stepFailed'
+  | 'stepDenied'
+  | 'stepStopped'
+  | 'toolUsedOnce'
+  | 'toolsUsed'
+  | 'usingTools'
+  | 'callNumber'
+  | 'failedCount'
+  | 'deniedCount'
+  | 'toolInput'
+  | 'toolOutput'
+  | 'showRest'
+  | 'thinking'
+  | 'thought'
+  | 'durationSeconds'
+  | 'durationMinutes'
+  | 'stillWorking'
   | 'generating';
 
 export const messages = Locale.namespace<ChatMessageKey>('@iyulab/chat-components');
@@ -84,6 +104,26 @@ messages.register('en', {
   pickerLabel: 'Suggestions',
   pickerCount: 'Suggestions: {count}',
   pickerNoMatch: 'Nothing matches “{query}”',
+  // 도구 호출 · 추론의 줄.
+  stepRunning: 'Running',
+  stepDone: 'Done',
+  stepFailed: 'Failed',
+  stepDenied: 'Not allowed',
+  stepStopped: 'Stopped',
+  toolUsedOnce: 'Used a tool once',
+  toolsUsed: 'Used tools {count} times',
+  usingTools: 'Using tools',
+  callNumber: 'call {n}',
+  failedCount: '{count} failed',
+  deniedCount: '{count} not allowed',
+  toolInput: 'Input',
+  toolOutput: 'Output',
+  showRest: 'Show {count} more characters',
+  thinking: 'Thinking',
+  thought: 'Thought',
+  durationSeconds: '{s} s',
+  durationMinutes: '{m} min {s} s',
+  stillWorking: 'Still working · {time}',
   // 응답이 만들어지는 동안 로더의 이름.
   generating: 'Generating a response',
 });
@@ -124,5 +164,24 @@ messages.register('ko', {
   pickerLabel: '고를 것',
   pickerCount: '{count}개',
   pickerNoMatch: '«{query}» 에 맞는 것이 없습니다',
+  stepRunning: '하는 중',
+  stepDone: '끝남',
+  stepFailed: '실패',
+  stepDenied: '허락하지 않음',
+  stepStopped: '멈춤',
+  toolUsedOnce: '도구 1번 씀',
+  toolsUsed: '도구 {count}번 씀',
+  usingTools: '도구를 쓰는 중',
+  callNumber: '{n}번째',
+  failedCount: '실패 {count}',
+  deniedCount: '허락하지 않음 {count}',
+  toolInput: '넣은 것',
+  toolOutput: '나온 것',
+  showRest: '나머지 {count}자 보기',
+  thinking: '생각하는 중',
+  thought: '생각함',
+  durationSeconds: '{s}초',
+  durationMinutes: '{m}분 {s}초',
+  stillWorking: '아직 하는 중 · {time}',
   generating: '응답 생성 중',
 });

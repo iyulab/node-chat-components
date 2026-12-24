@@ -73,6 +73,9 @@ npx skills add ./node_modules/@iyulab/chat-components
 | `u-code-block` | Syntax-highlighted code block (Highlight.js) with language label and copy button |
 | `u-text-block` | Plain text display or editable textarea |
 | `u-file-block` | File card — type-based preview (image/video) or icon, click-to-open overlay, download, remove |
+| `u-tool-group` | The tool calls and thoughts between two texts as one line; failures stay visible |
+| `u-tool-block` | One tool call — state, time, input and output |
+| `u-reasoning-block` | A model's reasoning, collapsed to one line |
 | `u-ref-block` | Reference source group — collapse/expand, card grid |
 | `u-table-block` | Table — column sort, search, CSV/XLS download |
 

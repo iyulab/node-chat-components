@@ -1,0 +1,102 @@
+import type { FileBlockItem } from './BlockItem';
+import type { PromptPick } from './PromptPicker';
+
+/** 답의 글(마크다운) 조각. */
+export interface TextPart {
+  type: 'text';
+  text: string;
+}
+
+export type ReasoningState = 'running' | 'done' | 'stopped';
+
+/** 답에 이르기까지의 생각 — 모델이 내보낸 글. */
+export interface ReasoningPart {
+  type: 'reasoning';
+  id: string;
+  text: string;
+  state: ReasoningState;
+  /** 시작한 때(epoch ms). */
+  startedAt?: number;
+  /** 끝난 때(epoch ms). */
+  endedAt?: number;
+}
+
+/** `denied` 는 사람이나 정책이 허락하지 않은 것, `stopped` 는 끝나기 전에 턴이 멈춘 것이다. */
+export type ToolState = 'running' | 'done' | 'failed' | 'denied' | 'stopped';
+
+/** 도구 호출 하나. */
+export interface ToolPart {
+  type: 'tool';
+  id: string;
+  /** 도구의 이름 — 그리는 법(`registerToolBlock`)을 찾는 열쇠. */
+  name: string;
+  /** 사람에게 보일 한 줄(«점검 기록에서 찾기»). 없으면 이름. */
+  label?: string;
+  state: ToolState;
+  input?: unknown;
+  output?: unknown;
+  /** 실패한 까닭 — 접혀 있어도 보인다. */
+  error?: string;
+  /** 시작한 때(epoch ms). */
+  startedAt?: number;
+  /** 끝난 때(epoch ms). */
+  endedAt?: number;
+}
+
+/** 사람에게 묻는 것 — 승인도 질문도 이 모양이다. 어떤 선택지가 «허락» 인지는 앱만 안다. */
+export interface AskPart {
+  type: 'ask';
+  id: string;
+  prompt: string;
+  detail?: unknown;
+  /** 이 물음이 걸린 도구 호출. */
+  toolId?: string;
+  choices: { key: string; label: string; tone?: 'danger' }[];
+  multiple?: boolean;
+  freeText?: boolean;
+  state: 'open' | 'answered' | 'closed';
+  answer?: { keys: string[]; text?: string };
+  note?: string;
+}
+
+/** 구조가 있는 답(표 · 구절). 모르는 `kind` 는 그리지 않는다. */
+export interface DataPart {
+  type: 'data';
+  kind: string;
+  data: unknown;
+}
+
+export type TurnPart = TextPart | ReasoningPart | ToolPart | AskPart | DataPart;
+
+export type TurnState = 'running' | 'completed' | 'stopped' | 'failed' | 'interrupted';
+
+/** 질문 하나와 그 답. 답은 글 하나가 아니라 차례가 있는 조각이다 — 글 · 도구 · 글이 번갈아 온다. */
+export interface Turn {
+  id: string;
+  question: string;
+  picks?: PromptPick[];
+  files?: FileBlockItem[];
+  /** 앞 대화를 이어 고쳐 읽은 질문. */
+  readAs?: string;
+  askedAt?: string;
+  state: TurnState;
+  stages: { name: string; detail?: string }[];
+  parts: TurnPart[];
+  error?: { code?: string; message: string };
+  rating?: { value: 'good' | 'bad'; reason?: string };
+}
+
+/** 답이 만들어지는 동안 오는 것. 도구와 물음은 바뀐 것만 싣고, 같은 `id` 면 덮어쓴다. */
+export type TurnEvent =
+  | { type: 'stage'; name: string; detail?: string }
+  | { type: 'text'; delta: string }
+  | { type: 'reasoning'; id: string; delta?: string; done?: boolean; startedAt?: number; endedAt?: number }
+  | ({ type: 'tool'; id: string } & Partial<Omit<ToolPart, 'type' | 'id'>>)
+  | ({ type: 'ask'; id: string } & Partial<Omit<AskPart, 'type' | 'id'>>)
+  | { type: 'data'; kind: string; data: unknown }
+  /** 처음부터 다시 온다 — 쌓은 것을 비운다. */
+  | { type: 'restart' }
+  /** 마지막 — 턴 전체이고, 쌓은 것을 대신한다. */
+  | { type: 'turn'; turn: Turn }
+  /** 마지막 — 쌓은 것이 답이다. */
+  | { type: 'end'; state: Exclude<TurnState, 'running'>; error?: Turn['error'] };

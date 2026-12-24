@@ -48,6 +48,9 @@ import '@iyulab/chat-components/code-highlighting';   // code colours — the pa
 - [`u-code-block`](./references/components/code-block.md) — Highlight.js code block with language label and clipboard copy
 - [`u-text-block`](./references/components/text-block.md) — Plain text display or editable textarea
 - [`u-file-block`](./references/components/file-block.md) — File attachment card. Type icon or image/video thumbnail, click-to-preview, remove
+- [`u-tool-group`](./references/components/tool-group.md) — Tool calls and reasoning between two texts as one line. Failures stay visible
+- [`u-tool-block`](./references/components/tool-block.md) — One tool call: state, elapsed time, input and output. `registerToolBlock` draws a tool's output with your element
+- [`u-reasoning-block`](./references/components/reasoning-block.md) — A model's reasoning, collapsed to one line
 - [`u-ref-block`](./references/components/ref-block.md) — Reference source group block. Collapse/expand, grid of ref cards
 - [`u-table-block`](./references/components/table-block.md) — Markdown table renderer. Column sort, search filter, CSV/XLS download
 - [`u-element-block`](./references/components/element-block.md) — Generic dynamic custom-element renderer, used internally to render `block-json` extras
@@ -73,6 +76,7 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 
 - [`ElementPromptBuilder`](./references/utilities/prompt-builder.md) — Build LLM system prompt instructions for `block-json` extras/elements
 - [`HtmlBuilder`](./references/utilities/html-builder.md) — Build custom-element HTML strings (used internally by `u-marked-block`)
+- [`applyTurnEvent`](./references/utilities/turn-events.md) — Build an answer from a stream of events: text, reasoning, tool calls, questions, data
 - [`registerCodeLanguage`](./references/components/code-block.md#languages-and-loading) — Add a language to the code blocks
 
 ---
@@ -80,6 +84,7 @@ Not part of the core entrypoint — see [./references/extra-system.md](./referen
 ## Types
 
 - [`BlockItem`](./references/types.md) — Union type for message content blocks (text, markdown, file, reference)
+- [`Turn` / `TurnPart` / `TurnEvent`](./references/utilities/turn-events.md) — One question and its answer as ordered parts, and what a stream adds to it
 - `ReferenceSource` / `ReferenceCitation` — Citation source and inline citation position types
 - `ElementSchema` / `JsonSchema` — Schema types for registering `block-json` extras/elements with `ElementPromptBuilder`
 
