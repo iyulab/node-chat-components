@@ -152,6 +152,10 @@ describe('u-marked-block — 블록별 렌더 = 통째 렌더', () => {
       const el = mount();
       el.value = value;
       await settle(el);
+      // 수식 엔진은 처음 쓰일 때 실린다 — 실리기 전 화면과 실린 뒤의 통째 렌더를 견주지 않는다.
+      if (name === 'math') {
+        await expect.poll(() => el.shadowRoot!.querySelectorAll('.katex').length, { timeout: 10_000 }).toBe(2);
+      }
       const rendered = el.shadowRoot!.innerHTML.replace(/<!--[\s\S]*?-->/g, '');
       expect(await settled(rendered)).toBe(await settled(wholeRender(el, value)));
     });
