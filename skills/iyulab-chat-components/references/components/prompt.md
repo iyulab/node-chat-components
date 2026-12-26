@@ -110,6 +110,7 @@ to size this component.
 | `aria-label` (attribute) | `string` | `undefined` | — | The input's accessible name — passed to the inner textarea, which sits inside two shadow roots. Without it the name is the locale's "Message" (`promptInput`) |
 | `pickers` | `PromptPicker[]` | `undefined` | — | Lists that open while writing, one per opening character (see above) |
 | `picks` | `PromptPick[]` | — | — | (read-only) What the text calls right now, in the order it stands |
+| `sendDisabled` (`send-disabled`) | `boolean` | `false` | — | Holds sending back (button, Enter, `submit()`) while writing goes on — e.g. while a file uploads. Stop still works while `loading` |
 | `minRows` | `number` | `1` | — | Minimum textarea rows |
 | `maxRows` | `number` | `10` | — | Maximum textarea rows (scrolls beyond) |
 
@@ -117,7 +118,9 @@ to size this component.
 
 | Method | Description |
 |--------|-------------|
-| `submit()` | Programmatically submit. Fires `stop` if loading, otherwise fires `send` (only when value or files present) |
+| `submit()` | Programmatically submit. Fires `stop` if loading, otherwise fires `send` (only when value or files present, and not while `sendDisabled`) |
+| `focus()` | Move focus to the text. The prompt never takes focus by itself when it appears |
+| `insert(text)` | Put text at the caret and focus it, as if typed — `insert('@')` from a button opens that list. A sign that opens at the start of a word gets a space in front when it lands right after one |
 
 ## Events
 

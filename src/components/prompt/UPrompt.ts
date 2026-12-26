@@ -19,7 +19,7 @@ import { StopEventDetail } from "../../events/StopEvent.js";
 import { SendEventDetail } from "../../events/SendEvent.js";
 import "../../utilities/icons.js";
 import { messages } from "../../utilities/messages.js";
-import { moveWithEdit, readPicks, readQuery } from "../../utilities/promptPicks.js";
+import { moveWithEdit, opensWord, readPicks, readQuery } from "../../utilities/promptPicks.js";
 import type { PromptQuery } from "../../utilities/promptPicks.js";
 import { styles } from "./UPrompt.styles.js";
 import { isImeComposing } from '@iyulab/components/utilities/keyboard';
@@ -46,6 +46,8 @@ export class UPrompt extends UElement {
 
   /** 로딩 상태 여부 */
   @property({ type: Boolean, reflect: true }) loading: boolean = false;
+  /** 보내기를 막는다 — 올리는 중인 파일이 있을 때처럼. 글은 그대로 쓸 수 있고, `loading` 중의 멈추기는 막지 않는다. */
+  @property({ type: Boolean, attribute: 'send-disabled' }) sendDisabled: boolean = false;
   /** 최소 행 수 */
   @property({ type: Number }) minRows: number = 1;
   /** 최대 행 수 */
@@ -86,11 +88,6 @@ export class UPrompt extends UElement {
   get picks(): PromptPick[] {
     const text = this.value ?? '';
     return readPicks(text, this.pickers ?? [], text === this.readText ? this.chosen : []);
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.setAttribute('tabindex', '0');
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -236,7 +233,7 @@ export class UPrompt extends UElement {
         
         <u-button class="send-btn" part="send-btn"
           appearance="solid"
-          ?disabled=${!this.loading && !this.value}
+          ?disabled=${!this.loading && (this.sendDisabled || !this.hasContent)}
           aria-label=${this.loading ? messages.text('stopGenerating') : messages.text('sendMessage')}
           ${delegate('click', this.handleSendButtonClick)}>
           <u-icon
@@ -250,9 +247,35 @@ export class UPrompt extends UElement {
     </div>`;
   }
 
+  /** 보낼 것이 있는가 — 빈칸뿐인 글은 아니고, 파일만 있어도 된다. */
+  private get hasContent(): boolean {
+    return !!this.value?.trim() || !!this.files?.length;
+  }
+
+  /** 글을 쓰는 칸에 초점을 준다. 화면에 섰다고 스스로 초점을 가져가지는 않는다. */
+  public override focus(options?: FocusOptions): void {
+    if (this.blockEl) this.blockEl.focus(options);
+    else void this.updateComplete.then(() => this.blockEl?.focus(options));
+  }
+
+  /**
+   * 커서 자리에 글을 넣고 초점을 준다 — 손으로 친 것과 같아서, 여는 글자를 넣으면 그 목록이 열린다(`insert('@')`).
+   * 낱말의 처음에서만 여는 글자를 낱말 바로 뒤에 넣을 때는 앞에 빈칸을 둔다. 골라 둔 구간이 있으면 그것을 바꾼다.
+   */
+  public async insert(text: string): Promise<void> {
+    if (this.isUpdatePending) await this.updateComplete;
+    if (this.blockEl?.isUpdatePending) await this.blockEl.updateComplete;
+    const input = this.blockEl?.textareaEl;
+    if (!input) return;
+    const { selectionStart: start, selectionEnd: end, value } = input;
+    const opens = this.pickers?.find(({ sign }) => sign && text.startsWith(sign));
+    this.typeText(opens && opens.at !== 'start' && !opensWord(value.slice(0, start)) ? ` ${text}` : text, start, end);
+    await this.updateComplete;
+  }
+
   /**
    * 입력된 텍스트와 첨부 파일을 제출하거나, 로딩 중인 경우 취소 이벤트를 발생시킵니다.
-   * 텍스트 또는 첨부 파일이 없는 경우에는 아무런 동작도 하지 않습니다.
+   * 텍스트도 첨부 파일도 없거나 `sendDisabled` 면 아무런 동작도 하지 않습니다.
    */
   public submit() {
     if (this.loading) {
@@ -264,10 +287,7 @@ export class UPrompt extends UElement {
       return;
     }
 
-    const hasValue = this.value && this.value.trim() !== '';
-    const hasFiles = this.files && this.files.length > 0;
-
-    if (hasValue || hasFiles) {
+    if (this.hasContent && !this.sendDisabled) {
       this.fire<SendEventDetail>('send', { 
         bubbles: false,
         composed: false,
@@ -339,19 +359,25 @@ export class UPrompt extends UElement {
 
   /** 고른 이름을 글에 넣는다. 빈칸은 넣지 않는다 — 조사가 바로 붙는다(`@가온에게`). */
   private choose(item: PromptPickItem) {
-    const input = this.blockEl?.textareaEl;
-    if (!input || !this.openQuery) return;
+    if (!this.openQuery) return;
     const { picker: { sign }, start, caret } = this.openQuery;
     const word = sign + item.name;
-    input.focus();
-    input.setSelectionRange(start, caret);
-    // `insertText` 는 되돌리기(Ctrl+Z)에 남는다. 할 수 없는 곳에서는 값을 바꾸고 입력을 알린다.
-    if (!document.execCommand('insertText', false, word)) {
-      input.setRangeText(word, start, caret, 'end');
-      input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: word }));
-    }
+    this.typeText(word, start, caret);
     this.chosen = [...this.chosen.filter((pick) => pick.start !== start), { sign, key: item.key, name: item.name, start, end: start + word.length }];
     this.requestUpdate();
+  }
+
+  /** `start`~`end` 를 `text` 로 바꾼다 — 손으로 친 것처럼 `input` 이 난다. */
+  private typeText(text: string, start: number, end: number) {
+    const input = this.blockEl?.textareaEl;
+    if (!input) return;
+    input.focus();
+    input.setSelectionRange(start, end);
+    // `insertText` 는 되돌리기(Ctrl+Z)에 남는다. 할 수 없는 곳에서는 값을 바꾸고 입력을 알린다.
+    if (!document.execCommand('insertText', false, text)) {
+      input.setRangeText(text, start, end, 'end');
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: text }));
+    }
   }
 
   /** 목록이 열린 동안의 키. 목록이 쓴 키면 참. */

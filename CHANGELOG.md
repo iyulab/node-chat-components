@@ -11,6 +11,8 @@
   so two people with the same name stay apart. A name typed by hand counts when only one item has it. Arrows, Enter, Tab
   and Escape work the list; the Enter that ends an IME composition neither chooses nor sends. `picks` is also a property.
 - **`u-text-block` — `marks`**: ranges of the text to put a ground behind (`--text-block-mark-background`).
+- **`u-prompt` — `insert(text)`**: puts text at the caret as if typed, so a button can open a list with `insert('@')`.
+- **`u-prompt` — `sendDisabled`** (`send-disabled`): holds sending back while a file uploads, for the button, Enter and `submit()`.
 - **`setLinkResolver()`** — one place that decides where markdown links lead, table cells included. Return another address
   (to resolve relative ones against their own site) or `null` to draw the link as plain text.
 - **`u-table-block` — `toolbarMinRows`** (`toolbar-min-rows`): how many rows a table needs before its toolbar stands;
@@ -20,6 +22,10 @@
 
 ### Fixed
 
+- `u-prompt` took focus as soon as it appeared, which moves the page and can open the keyboard on a phone. Focus now moves only
+  when asked: call `focus()`, which reaches the text (it stopped at the element before). Tab reaches the text in one step, not two.
+  `u-text-block` still takes focus when text already shown turns `editable`.
+- `u-prompt`: the send button stayed disabled with only a file attached, though Enter sent it, and was enabled for spaces alone.
 - `u-ref-tag` without an `href`: it showed the «opens in a new tab» icon and words though there was nothing to open, and the source
   card could not be reached with the keyboard.
 - `u-text-block` and `u-prompt`: after pasting more lines than fit, the end of the text — where the caret is — stayed out of

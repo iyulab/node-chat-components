@@ -54,7 +54,8 @@ export class UTextBlock extends UElement {
     }
     if (changedProperties.has('value')) this.showCaret();
     if (this.marks?.length) this.syncScroll();
-    if (changedProperties.has('editable') && this.editable) {
+    // 이미 보이던 글을 고치기 시작할 때만 초점을 옮긴다 — 처음부터 편집 칸인 것은 화면에 선다고 초점을 가져가지 않는다.
+    if (changedProperties.get('editable') === false && this.editable) {
       requestAnimationFrame(() => {
         this.textareaEl.focus();
         this.textareaEl.setSelectionRange(this.value?.length || 0, this.value?.length || 0);
@@ -84,7 +85,8 @@ export class UTextBlock extends UElement {
    * textarea에 포커스를 줍니다.
    */
   public override focus(options?: FocusOptions): void {
-    this.textareaEl.focus(options);
+    if (this.textareaEl) this.textareaEl.focus(options);
+    else void this.updateComplete.then(() => this.textareaEl?.focus(options));
   }
 
   /** 높이를 재는 `pre` 의 글 — `marks` 의 자리만 상자로 감싼다. 글자는 textarea 가 그리고 여기서는 바탕만 보인다. */
