@@ -5,9 +5,17 @@ import { UElement } from "@iyulab/components/base";
 import { styles } from "./UTextBlock.styles.js";
 import { messages } from "../../utilities/messages.js";
 
+/** `u-text-block` 의 글에서 바탕을 깔 구간 하나. */
+export interface TextMark {
+  start: number;
+  end: number;
+}
+
 /**
  * 텍스트를 표시하거나 편집할 수 있는 블록 컴포넌트입니다.
  * 
+ * @cssprop --text-block-mark-background - `marks` 구간의 바탕색
+ *
  * @event input - 텍스트가 변경될 때 발생하는 이벤트입니다. 이벤트의 `data` 속성에 변경된 텍스트가 포함됩니다.
  */
 @customElement("u-text-block")
@@ -26,6 +34,8 @@ export class UTextBlock extends UElement {
   @property({ type: Number }) maxRows?: number;
   /** 텍스트 블록의 내용 */
   @property({ type: String }) value?: string;
+  /** 옅은 바탕을 깔 구간 — `value` 안의 자리(UTF-16). 겹치지 않게 앞에서부터 준다. */
+  @property({ attribute: false }) marks?: readonly TextMark[];
   /** 호스트의 `aria-label` — 안쪽 입력의 접근성 이름. 바뀌면 다시 그린다. */
   @property({ attribute: "aria-label" }) private inputLabel?: string;
 
@@ -34,7 +44,6 @@ export class UTextBlock extends UElement {
 
   protected updated(changedProperties: PropertyValues) {
     super.updated(changedProperties);
-    
     if (changedProperties.has('minRows') && this.minRows > 0) {
       const lineHeight = parseFloat(getComputedStyle(this.preEl).lineHeight);
       this.preEl.style.minHeight = `${this.minRows * lineHeight}px`;
@@ -43,6 +52,8 @@ export class UTextBlock extends UElement {
       const lineHeight = parseFloat(getComputedStyle(this.preEl).lineHeight);
       this.preEl.style.maxHeight = `${this.maxRows * lineHeight}px`;
     }
+    if (changedProperties.has('value')) this.showCaret();
+    if (this.marks?.length) this.syncScroll();
     if (changedProperties.has('editable') && this.editable) {
       requestAnimationFrame(() => {
         this.textareaEl.focus();
@@ -62,10 +73,9 @@ export class UTextBlock extends UElement {
           .readOnly=${!this.editable}
           .value=${this.value || ''}
           @input=${this.updateValueFrom}
+          @scroll=${this.syncScroll}
         ></textarea>
-        <pre
-          .textContent=${this.normalizeValue(this.value || this.placeholder)}
-        ></pre>
+        <pre aria-hidden="true">${this.renderMirror()}</pre>
       </div>
     `;
   }
@@ -75,6 +85,31 @@ export class UTextBlock extends UElement {
    */
   public override focus(options?: FocusOptions): void {
     this.textareaEl.focus(options);
+  }
+
+  /** 높이를 재는 `pre` 의 글 — `marks` 의 자리만 상자로 감싼다. 글자는 textarea 가 그리고 여기서는 바탕만 보인다. */
+  private renderMirror() {
+    const text = this.normalizeValue(this.value || this.placeholder);
+    if (!this.value || !this.marks?.length) return text;
+    const parts: unknown[] = [];
+    let from = 0;
+    for (const { start, end } of this.marks) {
+      if (start < from || end <= start || end > this.value.length) continue;
+      parts.push(text.slice(from, start), html`<mark>${text.slice(start, end)}</mark>`);
+      from = end;
+    }
+    return [...parts, text.slice(from)];
+  }
+
+  /** 브라우저는 칸의 높이가 정해지기 전에 커서를 보이게 한다 — 여러 줄이 한 번에 들어오면 그 끝이 가려지므로 여기서 다시 맞춘다. */
+  private showCaret(): void {
+    const area = this.textareaEl;
+    if (this.shadowRoot!.activeElement === area && area.selectionEnd === area.value.length) area.scrollTop = area.scrollHeight;
+  }
+
+  /** 글이 `maxRows` 를 넘어 스크롤되면 바탕도 함께 간다. */
+  private syncScroll = () => {
+    this.preEl.scrollTop = this.textareaEl.scrollTop;
   }
 
   /**

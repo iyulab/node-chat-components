@@ -34,6 +34,7 @@ export type ChatMessageKey =
   | 'refTypeWeb' | 'refTypeDocument'
   | 'references'
   | 'authorUser' | 'authorAssistant' | 'authorSystem' | 'speakerPrefix'
+  | 'pickerLabel' | 'pickerCount' | 'pickerNoMatch'
   | 'generating';
 
 export const messages = Locale.namespace<ChatMessageKey>('@iyulab/chat-components');
@@ -79,6 +80,10 @@ messages.register('en', {
   authorAssistant: 'AI assistant',
   authorSystem: 'System',
   speakerPrefix: '{name}:',
+  // `u-prompt` 의 고르는 목록 — 이름(`label` 이 없을 때) · 찾은 수(보조기기에만) · 맞는 것이 없을 때.
+  pickerLabel: 'Suggestions',
+  pickerCount: 'Suggestions: {count}',
+  pickerNoMatch: 'Nothing matches “{query}”',
   // 응답이 만들어지는 동안 로더의 이름.
   generating: 'Generating a response',
 });
@@ -116,5 +121,8 @@ messages.register('ko', {
   authorAssistant: 'AI 어시스턴트',
   authorSystem: '시스템',
   speakerPrefix: '{name}:',
+  pickerLabel: '고를 것',
+  pickerCount: '{count}개',
+  pickerNoMatch: '«{query}» 에 맞는 것이 없습니다',
   generating: '응답 생성 중',
 });

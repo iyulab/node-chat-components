@@ -54,7 +54,7 @@ export default defineConfig({
         optimizeDeps,
         test: {
           name: 'webkit',
-          include: ['table-block-sort-keyboard', 'table-block-toolbar-buttons', 'new-tab-link-name'].map((name) => `tests/browser/${name}.browser.test.ts`),
+          include: ['table-block-sort-keyboard', 'table-block-toolbar-buttons', 'new-tab-link-name', 'prompt-pickers'].map((name) => `tests/browser/${name}.browser.test.ts`),
           browser: {
             enabled: true,
             provider: playwright(),

@@ -16,6 +16,7 @@ export * from './components/references/URefCardGroup.js';
 export type * from './types/BlockItem';
 export type * from './types/Schema';
 export type * from './types/References';
+export type * from './types/PromptPicker';
 
 // event types exports
 export type * from './events/SendEvent';

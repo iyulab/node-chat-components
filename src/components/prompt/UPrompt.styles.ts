@@ -1,4 +1,5 @@
 import { css } from "lit";
+import { visuallyHidden } from "../../utilities/visuallyHidden.js";
 
 export const styles = css`
   /* 상자(여백 · 테두리 · 면)는 섀도 안 .base 가 그린다 — 호스트에 두면 문서의 전역 리셋(Tailwind preflight 류)이 이긴다. */
@@ -58,6 +59,92 @@ export const styles = css`
   .input {
     flex: 1;
     padding: 8px;
+  }
+
+  /* 고르는 목록 — 입력 상자 위에, 상자와 같은 폭으로 뜬다. 위에 자리가 없으면 아래로 간다(u-popover). */
+  .picker {
+    box-sizing: border-box;
+    width: var(--anchor-width, 100%);
+    max-height: var(--prompt-picker-max-height, min(296px, 46vh));
+    padding: 6px;
+    overflow: hidden auto;
+    border: 1px solid var(--u-border-color, #E0E0E0);
+    border-radius: var(--u-radius-lg, 6px);
+    background-color: var(--u-panel-bg-color, #FFFFFF);
+    color: var(--u-txt-color, #212121);
+    box-shadow: var(--u-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.16), 0 2px 4px rgba(0, 0, 0, 0.06));
+    font-size: var(--u-text-body-size, 14px);
+    line-height: 1.4;
+  }
+  .option {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    align-content: center;
+    column-gap: 10px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .option[aria-selected="true"] {
+    background-color: light-dark(color-mix(in srgb, var(--u-primary-color, #1976D2) 14%, transparent), color-mix(in srgb, var(--u-primary-color, #1976D2) 32%, transparent));
+  }
+  .option-image {
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    overflow: hidden;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--u-txt-color, #212121) 9%, transparent);
+    color: var(--u-txt-color-weak, #616161);
+    font-weight: 600;
+  }
+  .option-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .option-name {
+    grid-column: 2;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .option-note {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: max(0.875em, var(--chat-min-font-size, 0px));
+    color: var(--u-txt-color-weak, #616161);
+    overflow-wrap: anywhere;
+  }
+  .option-kind {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    font-size: max(0.875em, var(--chat-min-font-size, 0px));
+    color: var(--u-txt-color-weak, #616161);
+  }
+  .option b {
+    font-weight: inherit;
+    color: var(--u-primary-color-strong, #1565C0);
+  }
+  .no-match {
+    padding: 10px 8px;
+    color: var(--u-txt-color-weak, #616161);
+    overflow-wrap: anywhere;
+  }
+  .picker-status {
+    ${visuallyHidden}
+  }
+  /* 강제 색 모드는 바탕색을 덮는다 — 지금 줄은 테두리로 보인다. */
+  @media (forced-colors: active) {
+    .option[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 
   .control {
