@@ -27,6 +27,14 @@ describe('u-marked-block — 첫 · 끝 블록의 바깥 여백', () => {
     return { box: box.getBoundingClientRect(), blocks };
   }
 
+  it('그리지 못해 원문으로 보인 블록도 뒤의 글과 떨어진다', async () => {
+    const { blocks } = await render('```block-json\n{"tag":"u-none","properties":{}}\n```\n\n뒤의 글');
+    const root = document.querySelector('u-marked-block')!.shadowRoot!;
+    const source = () => root.querySelector('u-element-block')?.shadowRoot?.querySelector('u-code-block');
+    await expect.poll(source, { timeout: 4000 }).toBeTruthy();
+    expect(Math.round(blocks.at(-1)!.getBoundingClientRect().top - source()!.getBoundingClientRect().bottom)).toBe(16);
+  });
+
   const FORMS: [name: string, value: string][] = [
     ['문단 하나', '한 줄짜리 글'],
     ['제목으로 시작', '## 제목\n\n본문'],
