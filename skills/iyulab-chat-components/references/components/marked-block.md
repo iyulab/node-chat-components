@@ -131,9 +131,15 @@ Set the properties on the block or any ancestor:
 |------|-------------|
 | `image-blocked` | Alt text shown in place of an image the image origin policy blocked (see Images) |
 
+## Links inside the text
+
+`[see below](#what-we-did)` goes to the heading of that name — lower case, spaces as `-`, a second one of the same name `-1` — or to
+an `id` or `<a name>` a block drew. It works on a page with a `<base>`, and in table cells. `link-activate` comes first; prevent it to
+take the link yourself.
+
 ## Links that lead nowhere
 
-A relative address (`guide.md`, `#install`) in text that came from another document resolves against your page and leads
+A relative address (`guide.md`) in text that came from another document resolves against your page and leads
 to a screen that is not there. `setLinkResolver()` decides once for the whole page, table cells included: return the
 address to use, or `null` to draw the link as plain text. See [../security.md](../security.md#links).
 

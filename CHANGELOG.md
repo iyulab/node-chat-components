@@ -22,6 +22,10 @@
 
 ### Fixed
 
+- `u-marked-block`: a link to a place in the text (`#install`, `#다음-주`) led nowhere, since the browser does not look inside a shadow
+  root, and with a `<base>` on the page it left the page. It now goes to the heading of that name (GitHub's rule), or to an `id` or
+  `<a name>` a block drew. Clicks for a new tab and clicks the app has taken are left alone. One without a target stays on the page.
+- `u-marked-block`: a block that could not be drawn is shown as its source, and the text after it stood right against that box.
 - `u-prompt` took focus as soon as it appeared, which moves the page and can open the keyboard on a phone. Focus now moves only
   when asked: call `focus()`, which reaches the text (it stopped at the element before). Tab reaches the text in one step, not two.
   `u-text-block` still takes focus when text already shown turns `editable`.

@@ -25,6 +25,7 @@ import type { ReferenceCitation } from "../../types/References.js";
 import { HtmlPlaceholder, stripRefPlaceholders, extractRefPlaceholders } from "../../utilities/HtmlPlaceholder.js";
 import { styles } from "./UMarkedBlock.styles.js";
 import { LinkActivationController } from "../../utilities/LinkActivation.js";
+import { findInPage, goInPage } from "../../utilities/inPageLinks.js";
 import { WordHighlighter } from "../../utilities/wordHighlight.js";
 import { wordHighlightStyles } from "../../utilities/wordHighlight.styles.js";
 
@@ -139,6 +140,8 @@ export class UMarkedBlock extends UElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    // `linkActivation` 뒤에 듣는다 — 앱이 막은 누름은 따라가지 않는다. 자리가 섀도 루트인 까닭은 `LinkActivation` 참조.
+    this.renderRoot.addEventListener('click', this.followInPage);
     // 떨어져 있던 동안 막혀 있던 갱신을 다시 건다(아래 disconnectedCallback 참조).
     this.requestUpdate();
   }
@@ -147,6 +150,7 @@ export class UMarkedBlock extends UElement {
     // 타이머만 지우면 그 타이머가 되돌려야 할 상태가 그대로 남는다 — `queued` 가 참으로 남으면
     // `shouldUpdate` 가 영원히 갱신을 막아 스트림 중간 프레임에 굳고, `streaming` 이 참으로 남으면
     // block-json 이 스켈레톤에 굳는다. 타이머와 함께 그 상태도 되돌린다.
+    this.renderRoot.removeEventListener('click', this.followInPage);
     clearTimeout(this.queuedTimer);
     clearTimeout(this.streamingTimer);
     this.wordHighlighter.clear();
@@ -154,6 +158,21 @@ export class UMarkedBlock extends UElement {
     this.streaming = false;
     super.disconnectedCallback();
   }
+
+  /** 글 안의 `#제목` 링크(표 셀 안까지)를 이 글 안에서 찾아간다. 새 탭 · 새 창으로 여는 누름은 브라우저에 둔다. */
+  private readonly followInPage = (event: Event): void => {
+    const e = event as MouseEvent;
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const path = e.composedPath();
+    const anchor = path.slice(0, path.indexOf(this)).find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement);
+    const href = anchor?.getAttribute('href');
+    if (!anchor || !href?.startsWith('#')) return;
+    const target = findInPage(this.renderRoot, this.headings, href.slice(1));
+    if (target) goInPage(target);
+    // 갈 자리가 없다. `<base>` 가 있는 페이지에서는 `#…` 가 다른 문서의 주소로 풀려 이 페이지를 떠난다 — 떠나지 않는다.
+    else if (anchor.href.split('#')[0] === location.href.split('#')[0]) return;
+    e.preventDefault();
+  };
 
   protected updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
