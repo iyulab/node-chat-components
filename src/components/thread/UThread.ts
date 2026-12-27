@@ -33,6 +33,7 @@ import { styles } from './UThread.styles.js';
 const NEAR_END = 40;
 /** 사람이 굴린 뒤 이만큼은 그 사람의 스크롤이다(ms) — 손을 뗀 뒤에도 미끄러진다. */
 const HAND = 1_000;
+const UP_KEYS: ReadonlySet<string> = new Set(['ArrowUp', 'PageUp', 'Home']);
 /** 다시 그린 뒤 이만큼은 자리가 저절로 바뀔 수 있다(ms). */
 const REDRAWN = 150;
 
@@ -371,9 +372,12 @@ export class UThread extends UElement {
     const box = this.scroller!;
     // 글이 자라 멀어진 것과 사람이 올린 것을 가른다 — 올린 것만 따라가기를 멈춘다. 다시 그리는 동안 높이가 잠깐 줄면 브라우저가
     // 자리를 위로 옮긴다. 그것은 사람이 올린 것이 아니다.
-    if (this.distance(box) <= NEAR_END) this.pinned = true;
-    else if (box.scrollTop < this.lastTop - 1) {
-      const now = performance.now();
+    const now = performance.now();
+    const up = box.scrollTop < this.lastTop - 1;
+    if (this.distance(box) <= NEAR_END) {
+      // 부드러운 스크롤의 첫 걸음은 아직 끝 가까이다 — 올리는 중이면 도로 붙잡지 않는다.
+      if (!up || now - this.handAt > HAND) this.pinned = true;
+    } else if (up) {
       if (!this.pinned || this.held || now - this.handAt < HAND || now - this.drawnAt > REDRAWN) this.pinned = false;
       else return this.follow();
     }
@@ -385,6 +389,10 @@ export class UThread extends UElement {
     // 아래로 굴린 것은 올린 것이 아니다.
     if (e instanceof WheelEvent && e.deltaY >= 0) return;
     this.handAt = performance.now();
+    const box = this.scroller!;
+    const key = e instanceof KeyboardEvent && e.composedPath()[0] === box && (UP_KEYS.has(e.key) || (e.key === ' ' && e.shiftKey));
+    // 올리려는 것이 분명하면 곧바로 놓아 준다 — 답이 빨리 자라면 첫 걸음마다 끝으로 되돌아가 올라갈 수 없다.
+    if ((key || e instanceof WheelEvent) && box.scrollTop > 0) this.pinned = false;
   };
 
   /** 누르고 있는 동안은 사람의 스크롤이다 — 막대를 끌거나 글을 끌어 고른다. 상자 밖에서 놓아도 끝난다. */
