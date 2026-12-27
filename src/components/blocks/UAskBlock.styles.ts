@@ -52,7 +52,9 @@ export const styles = css`
   }
   .end {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: 8px;
   }
   .error {
     color: var(--u-danger-color-strong, #C62828);

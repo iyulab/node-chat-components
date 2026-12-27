@@ -59,11 +59,14 @@ export interface AskPart {
   type: 'ask';
   id: string;
   prompt: string;
+  /** 고르면 무엇이 어디까지 열리는지 한 줄로 — 물음과 함께 읽힌다. */
+  description?: string;
   /** 무엇에 답하는지(부르려는 명령 · 보낼 내용) — 글자 그대로 전부 보인다. */
   detail?: unknown;
   /** 이 물음이 걸린 도구 호출. */
   toolId?: string;
-  choices: { key: string; label: string; tone?: 'danger' }[];
+  /** `instant` 는 여럿을 고르는 물음에서도 이것만으로 곧바로 답한다 — «건너뛰기» 처럼. */
+  choices: { key: string; label: string; tone?: 'danger'; instant?: boolean }[];
   /** 여럿을 고를 수 있는가 */
   multiple?: boolean;
   /** 글로도 답할 수 있는가 */
@@ -80,6 +83,8 @@ export interface AskPart {
  * `renderPart` 로 그린다. */
 export interface DataPart {
   type: 'data';
+  /** 있으면 같은 `id` 의 사건이 이 조각을 덮어쓴다 — «기다림» 에서 «적용됨» 으로 바뀌는 카드. */
+  id?: string;
   kind: string;
   data: unknown;
 }
@@ -110,14 +115,14 @@ export interface Turn {
   rating?: TurnRating;
 }
 
-/** 답이 만들어지는 동안 오는 것. 도구와 물음은 바뀐 것만 싣고, 같은 `id` 면 덮어쓴다. */
+/** 답이 만들어지는 동안 오는 것. 도구와 물음은 바뀐 것만 싣고, 같은 `id` 면 덮어쓴다(자료도 `id` 가 있으면). */
 export type TurnEvent =
   | { type: 'stage'; name: string; detail?: string }
   | { type: 'text'; delta: string }
   | { type: 'reasoning'; id: string; delta?: string; done?: boolean; startedAt?: number; endedAt?: number }
   | ({ type: 'tool'; id: string } & Partial<Omit<ToolPart, 'type' | 'id'>>)
   | ({ type: 'ask'; id: string } & Partial<Omit<AskPart, 'type' | 'id'>>)
-  | { type: 'data'; kind: string; data: unknown }
+  | { type: 'data'; id?: string; kind: string; data: unknown }
   /** 처음부터 다시 온다 — 쌓은 것을 비운다. */
   | { type: 'restart' }
   /** 마지막 — 턴 전체이고, 쌓은 것을 대신한다. */

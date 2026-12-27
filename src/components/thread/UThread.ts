@@ -31,6 +31,10 @@ import { styles } from './UThread.styles.js';
 
 /** 이만큼 안이면 맨 아래를 보고 있는 것이다(px). */
 const NEAR_END = 40;
+/** 사람이 굴린 뒤 이만큼은 그 사람의 스크롤이다(ms) — 손을 뗀 뒤에도 미끄러진다. */
+const HAND = 1_000;
+/** 다시 그린 뒤 이만큼은 자리가 저절로 바뀔 수 있다(ms). */
+const REDRAWN = 150;
 
 /**
  * 질문과 답을 차례로 그리는 스레드입니다. 서버를 부르지 않습니다 — `turns` 를 받고, 누른 것을 이벤트로 냅니다.
@@ -48,6 +52,7 @@ const NEAR_END = 40;
  * @csspart latest - «맨 아래로» 단추
  *
  * @cssproperty [--thread-max-width=920px] - 글줄의 최대 폭
+ * @cssproperty [--thread-end-space=40px] - 마지막 답 아래의 빈자리(좁은 곳에서는 24px) — 그 위에 무엇을 겹쳐 띄우는 앱이 늘린다
  *
  * @event {CustomEvent<RetryEventDetail>} retry - 다시 묻기를 눌렀을 때
  * @event {CustomEvent<StopEventDetail>} stop - 답하는 중에 멈추기를 눌렀을 때
@@ -77,6 +82,22 @@ export class UThread extends UElement {
 
   /** 끝난 답 아래에 더 그린다 — 운영자에게만 보일 실행 문장처럼. 렌더마다 새 함수를 주면 모든 턴이 다시 그려진다. */
   @property({ attribute: false }) renderAfter?: (turn: Turn) => unknown;
+  /**
+   * 답하는 중인 턴의 맨 아래에 그린다 — 오래 조용한 까닭과 흐른 시간처럼. 턴이 끝나면 사라진다.
+   * 렌더마다 새 함수를 주면 모든 턴이 다시 그려진다.
+   */
+  @property({ attribute: false }) renderRunning?: (turn: Turn) => unknown;
+  /**
+   * 질문 말풍선의 안을 그린다 — 메뉴에서 시킨 일을 모델에 보낸 긴 지시문 대신 «요약 · 보고서.pdf» 로 보일 때. 아무것도 돌려주지
+   * 않으면 질문의 글이다. 렌더마다 새 함수를 주면 모든 턴이 다시 그려진다.
+   */
+  @property({ attribute: false }) renderQuestion?: (turn: Turn) => unknown;
+
+  /**
+   * «다시 묻기» 를 보일 턴. 다시 물으면 같은 일을 또 하는 앱은 함수로 고르고(`(t) => t.state === 'failed'`), 읽기만 하는 화면은
+   * `false` 다. 렌더마다 새 함수를 주면 모든 턴이 다시 그려진다.
+   */
+  @property({ attribute: false }) retryable: boolean | ((turn: Turn) => boolean) = true;
 
   /** 답을 매길 수 있는가 — `rate` 를 받아 저장할 때 켠다 */
   @property({ type: Boolean }) rateable = false;
@@ -94,6 +115,10 @@ export class UThread extends UElement {
   /** 맨 아래를 보고 있는가 */
   private pinned = true;
   private lastTop = 0;
+  /** 사람이 마지막으로 굴린 때와 누르고 있는가(스크롤 막대를 끄는 중) */
+  private handAt = -Infinity;
+  private held = false;
+  private drawnAt = -Infinity;
   private readonly resized = new ResizeObserver(() => this.follow());
 
   connectedCallback(): void {
@@ -104,6 +129,7 @@ export class UThread extends UElement {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.resized.disconnect();
+    this.release();
   }
 
   /** 구르는 자리에 초점을 둡니다 — 화살표로 읽을 수 있게. */
@@ -135,13 +161,15 @@ export class UThread extends UElement {
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    this.drawnAt = performance.now();
     this.follow();
   }
 
   render() {
     return html`
       <div class="scroller" role="region" tabindex="0" aria-label=${messages.text('conversation')} aria-busy=${this.loading ? 'true' : 'false'}
-        @scroll=${this.handleScroll}>
+        @scroll=${this.handleScroll} @wheel=${this.handleHand} @touchmove=${this.handleHand} @keydown=${this.handleHand}
+        @focusin=${this.handleHand} @pointerdown=${this.handlePointerDown}>
         <div class="turns">${this.renderContent()}</div>
       </div>
       ${this.away ? html`
@@ -163,7 +191,7 @@ export class UThread extends UElement {
     }
     if (this.turns.length === 0) return html`<slot name="empty"></slot>`;
     return repeat(this.turns, (turn) => turn.id, (turn) =>
-      guard([turn, this.unfolded.has(turn.id), this.stageLabels, this.renderPart, this.renderAfter, this.rateable, this.rateReasons, Locale.revision], () => this.renderTurn(turn)));
+      guard([turn, this.unfolded.has(turn.id), this.stageLabels, this.renderPart, this.renderAfter, this.renderRunning, this.renderQuestion, this.retryable, this.rateable, this.rateReasons, Locale.revision], () => this.renderTurn(turn)));
   }
 
   private renderTurn(turn: Turn) {
@@ -173,7 +201,7 @@ export class UThread extends UElement {
         <div class="asked">
           ${turn.files?.length ? html`<div class="files">${turn.files.map((f) =>
             html`<u-file-block .name=${f.name} .type=${f.mimeType} .size=${f.size} .url=${f.url}></u-file-block>`)}</div>` : nothing}
-          ${turn.question ? html`<div class="question" part="question" dir="auto">${turn.question}</div>` : nothing}
+          ${this.renderAsked(turn)}
           ${turn.readAs ? html`<div class="read-as"><span>${messages.text('readAs')} <b><bdi>${turn.readAs}</bdi></b></span>
             <u-icon-button lib="internal-chat" name="pencil" @click=${() => this.compose(turn.readAs!)}>${messages.text('editQuestion')}</u-icon-button></div>` : nothing}
         </div>
@@ -184,6 +212,11 @@ export class UThread extends UElement {
         </div>
       </article>
     `;
+  }
+
+  private renderAsked(turn: Turn) {
+    const words = this.renderQuestion?.(turn) ?? turn.question;
+    return words === '' ? nothing : html`<div class="question" part="question" dir="auto">${words}</div>`;
   }
 
   private renderParts(turn: Turn) {
@@ -248,7 +281,7 @@ export class UThread extends UElement {
 
   /** 답이 아직 보이지 않는 동안의 자리. 도구의 줄은 스스로 «하는 중» 을 말한다. */
   private renderPending(turn: Turn) {
-    return turn.parts.length === 0 ? this.renderWaiting() : nothing;
+    return html`${turn.parts.length === 0 ? this.renderWaiting() : nothing}${this.renderRunning?.(turn)}`;
   }
 
   private renderWaiting() {
@@ -259,7 +292,8 @@ export class UThread extends UElement {
 
   private renderEnd(turn: Turn) {
     const text = turn.parts.filter((p) => p.type === 'text').map((p) => p.text).join('\n\n');
-    const again = () => this.fire<RetryEventDetail>('retry', { detail: { turnId: turn.id } });
+    const retryable = typeof this.retryable === 'function' ? this.retryable(turn) : this.retryable;
+    const again = retryable ? () => this.fire<RetryEventDetail>('retry', { detail: { turnId: turn.id } }) : undefined;
     if (turn.state === 'failed' || turn.state === 'interrupted') {
       return this.renderNotice(turn.state === 'failed' ? 'bad' : 'warn',
         messages.text(turn.state === 'failed' ? 'answerFailed' : 'answerInterrupted'), turn.error?.message, messages.text('askAgain'), again);
@@ -269,12 +303,12 @@ export class UThread extends UElement {
       <div class="actions">
         ${this.renderRating(turn)}
         ${text ? html`<u-copy-button .value=${text}>${messages.text('copyAnswer')}</u-copy-button>` : nothing}
-        <u-icon-button lib="internal-chat" name="refresh" @click=${again}>${messages.text('askAgain')}</u-icon-button>
+        ${again ? html`<u-icon-button lib="internal-chat" name="refresh" @click=${again}>${messages.text('askAgain')}</u-icon-button>` : nothing}
       </div>`;
   }
 
-  private renderNotice(tone: 'bad' | 'warn', title: string, detail: string | undefined, action: string, act: () => void) {
-    return notice(tone, title, detail,
+  private renderNotice(tone: 'bad' | 'warn', title: string, detail: string | undefined, action: string, act: (() => void) | undefined) {
+    return notice(tone, title, detail, act &&
       html`<u-button appearance="outlined" @click=${act}><u-icon slot="prefix" lib="internal-chat" name="refresh"></u-icon>${action}</u-button>`);
   }
 
@@ -335,11 +369,36 @@ export class UThread extends UElement {
 
   private handleScroll = (): void => {
     const box = this.scroller!;
-    // 글이 자라 멀어진 것과 사람이 올린 것을 가른다 — 올린 것만 따라가기를 멈춘다.
+    // 글이 자라 멀어진 것과 사람이 올린 것을 가른다 — 올린 것만 따라가기를 멈춘다. 다시 그리는 동안 높이가 잠깐 줄면 브라우저가
+    // 자리를 위로 옮긴다. 그것은 사람이 올린 것이 아니다.
     if (this.distance(box) <= NEAR_END) this.pinned = true;
-    else if (box.scrollTop < this.lastTop - 1) this.pinned = false;
+    else if (box.scrollTop < this.lastTop - 1) {
+      const now = performance.now();
+      if (!this.pinned || this.held || now - this.handAt < HAND || now - this.drawnAt > REDRAWN) this.pinned = false;
+      else return this.follow();
+    }
     this.lastTop = box.scrollTop;
     this.away = !this.pinned && this.distance(box) > NEAR_END;
+  };
+
+  private handleHand = (e: Event): void => {
+    // 아래로 굴린 것은 올린 것이 아니다.
+    if (e instanceof WheelEvent && e.deltaY >= 0) return;
+    this.handAt = performance.now();
+  };
+
+  /** 누르고 있는 동안은 사람의 스크롤이다 — 막대를 끌거나 글을 끌어 고른다. 상자 밖에서 놓아도 끝난다. */
+  private handlePointerDown = (): void => {
+    this.held = true;
+    window.addEventListener('pointerup', this.release);
+    window.addEventListener('pointercancel', this.release);
+  };
+
+  private release = (): void => {
+    if (this.held) this.handAt = performance.now();
+    this.held = false;
+    window.removeEventListener('pointerup', this.release);
+    window.removeEventListener('pointercancel', this.release);
   };
 }
 

@@ -41,14 +41,21 @@ block.addEventListener('answer', async ({ detail: { keys, text } }) => {
 | Field | Description |
 |-------|-------------|
 | `id`, `prompt` | Which question, and its words |
+| `description` | One line on what a yes opens, read together with the question |
 | `detail` | What the answer is about: the command, the mail |
-| `choices` | `{ key, label, tone?: 'danger' }[]` |
+| `choices` | `{ key, label, tone?: 'danger', instant?: boolean }[]`. With `multiple`, an `instant` one is a button that answers alone — «Skip», which is not the same as an empty answer |
 | `multiple` | Several can be chosen |
 | `freeText` | Words can be sent, alone or with a choice |
 | `state` | `open`; `sending` (chosen, not accepted yet); `answered`; `closed` (ended without an answer) |
 | `answer` | `{ keys, text? }` — shown while `sending` and `answered` |
 | `note` | A line to add after it is settled |
 | `error` | Why the answer could not be sent. Shown while `open` |
+
+## Methods
+
+| Method | Description |
+|--------|-------------|
+| `focusChoice(key)` | Puts the focus on a choice. The element never does so itself; an app that starts a dangerous question at «Refuse» calls it |
 
 ## Events
 
@@ -62,6 +69,7 @@ block.addEventListener('answer', async ({ detail: { keys, text } }) => {
 |------|-------------|
 | `base` | The box |
 | `prompt` | The question |
+| `description` | What a yes opens |
 | `detail` | What the answer is about |
 | `choices` | The choices |
 

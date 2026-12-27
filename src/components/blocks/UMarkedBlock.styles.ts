@@ -57,6 +57,10 @@ export const styles = css`
   }
 
   /* Custom Block Start */
+  u-element-block {
+    --_element-block-gap: var(--base-size-16);
+  }
+
   u-code-block {
     margin-bottom: var(--base-size-16);
   }
@@ -595,6 +599,7 @@ export const styles = css`
   /* 벌어진 목록은 항목 안이 문단이라 마지막 문단의 여백이 목록을 뚫고 나간다 — 목록 뒤의 간격은 목록 자신의 여백이 맡는다. */
   li:last-child > :last-child,
   :host > :last-child {
+    --_element-block-gap: 0;
     margin-bottom: 0;
   }
 `;

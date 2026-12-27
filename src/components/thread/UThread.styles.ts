@@ -25,7 +25,7 @@ export const styles = css`
     box-sizing: border-box;
     max-width: var(--thread-max-width, 920px);
     margin: 0 auto;
-    padding: 24px 28px 40px;
+    padding: 24px 28px var(--thread-end-space, 40px);
     display: flex;
     flex-direction: column;
     gap: 36px;
@@ -190,7 +190,7 @@ export const styles = css`
 
   @container (max-width: 640px) {
     .turns {
-      padding: 16px 14px 24px;
+      padding: 16px 14px var(--thread-end-space, 24px);
       gap: 28px;
     }
     .asked {

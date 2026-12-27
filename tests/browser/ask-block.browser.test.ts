@@ -65,6 +65,33 @@ describe('u-ask-block', () => {
     expect(answers).toEqual([{ askId: 'a', keys: ['a', 'c'] }]);
   });
 
+  it('an instant choice among several answers alone, without what was ticked', async () => {
+    const part = ask({ multiple: true, choices: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }, { key: 'skip', label: 'Skip', instant: true }] });
+    await mount(part);
+    expect(el.shadowRoot!.querySelectorAll('u-checkbox')).toHaveLength(2);
+    await userEvent.click($('u-checkbox'));
+    await userEvent.click(button('Skip'));
+    expect(answers).toEqual([{ askId: 'a', keys: ['skip'] }]);
+    await set({ ...part, state: 'sending', answer: { keys: ['skip'] } });
+    expect([button('Skip').loading, button('Send').loading, button('Send').disabled]).toEqual([true, false, true]);
+  });
+
+  it('says what a yes opens together with the question', async () => {
+    await mount(ask({ description: 'Every npm install in this chat' }));
+    const base = $('.base');
+    expect(base.getAttribute('aria-describedby')).toBe('description');
+    expect($('#description').textContent).toBe('Every npm install in this chat');
+    expect(status()).toContain('Send the mail? Every npm install in this chat');
+  });
+
+  it('an app can put the focus on a choice', async () => {
+    await mount(ask());
+    await el.focusChoice('no');
+    expect(el.shadowRoot!.activeElement).toBe(button('Refuse'));
+    await userEvent.keyboard('{Enter}');
+    expect(answers).toEqual([{ askId: 'a', keys: ['no'] }]);
+  });
+
   it('shows all of what is being allowed, with characters that would hide or turn it', async () => {
     await mount(ask({ detail: { run: 'rm \u202Etxt.exe\u200B' }, prompt: 'Run\u2066 it?' }));
     expect($('pre').textContent).toContain('rm [U+202E]txt.exe[U+200B]');

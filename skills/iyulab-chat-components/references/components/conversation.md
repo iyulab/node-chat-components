@@ -44,6 +44,9 @@ chat.addEventListener('conversation-change', (e) => putInTheAddress(e.detail.id)
 | `rateReasons` | `readonly string[]` | `[]` | — | As in `u-thread` |
 | `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | As in `u-thread` |
 | `renderAfter` | `(turn: Turn) => unknown` | `undefined` | — | As in `u-thread` |
+| `renderRunning` | `(turn: Turn) => unknown` | `undefined` | — | As in `u-thread` |
+| `renderQuestion` | `(turn: Turn) => unknown` | `undefined` | — | As in `u-thread` |
+| `retryable` | `boolean \| ((turn: Turn) => boolean)` | `true` | — | As in `u-thread` |
 | `pickers` | `PromptPicker[]` | `undefined` | — | As in `u-prompt` |
 
 ## Methods

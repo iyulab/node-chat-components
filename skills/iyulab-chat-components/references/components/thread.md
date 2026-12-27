@@ -42,10 +42,13 @@ thread.stageLabels = { search: 'Searching the records', write: 'Writing the answ
 | `stageLabels` | `Readonly<Record<string, string>>` | `{}` | — | Stage name → words for a person. A name not in it is shown as it is |
 | `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | Draws structured parts and questions (a Lit template or a node). For a part for which it returns nothing, the thread draws the kinds it knows and leaves out the rest |
 | `renderAfter` | `(turn: Turn) => unknown` | `undefined` | — | Draws more under a finished answer, such as the statement that ran, for an operator |
+| `renderRunning` | `(turn: Turn) => unknown` | `undefined` | — | Draws at the foot of a turn that is being answered: how long it has been quiet, and why. Gone when the turn ends |
+| `renderQuestion` | `(turn: Turn) => unknown` | `undefined` | — | Draws what stands in the question's bubble, such as «Summary · report.pdf» for a task from a menu. Returns nothing: the words of the question |
+| `retryable` | `boolean \| ((turn: Turn) => boolean)` | `true` | — | Which turns offer to ask again. Where asking again does the work again, pick them: `(t) => t.state === 'failed'`; for a conversation that is only read, `false` |
 | `rateable` | `boolean` | `false` | — | Shows [`u-answer-rating`](./answer-rating.md) under each answer. Turn it on when you handle `rate` |
 | `rateReasons` | `readonly string[]` | `[]` | — | Reasons to choose from after a bad rating |
 
-Keep the same `renderPart` and `renderAfter` functions between renders; a new one draws every turn again.
+Keep the same functions between renders; a new one draws every turn again.
 
 ```ts
 thread.renderPart = (part) =>
@@ -91,3 +94,4 @@ thread.renderPart = (part) =>
 | Name | Description |
 |------|-------------|
 | `--thread-max-width` | Width of the column (default `920px`) |
+| `--thread-end-space` | Room under the last answer (default `40px`, `24px` in a narrow place). Widen it when something floats over the end |

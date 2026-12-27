@@ -249,17 +249,21 @@ export const styles = css`
     text-align: center; 
   }
   /* 칸이 글의 최대 폭보다 넓으면 상자도 그쪽에 서야 머리와 줄이 맞는다. */
+  [align="left"] > .cell {
+    margin-left: 0; /* physical-ok: same column marker */
+    margin-right: auto; /* physical-ok: same column marker */
+  }
   [align="center"] > .cell {
     margin-inline: auto;
   }
   [align="right"] > .cell {
     margin-left: auto; /* physical-ok: same column marker */
+    margin-right: 0; /* physical-ok: same column marker */
   }
   thead th[align="right"], tbody th[align="right"], td[align="right"] {
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-
   /* 셀 안의 링크 — u-marked-block 의 본문 링크와 같은 규칙이고, 그 안에서는 --fgColor-accent 를 물려받아 색도 같다. */
   a[href] {
     color: var(--fgColor-accent, #0969da);

@@ -10,7 +10,8 @@
   older pages. `iyuConversations()` lists and deletes too.
 - **`u-ask-block`** — asks a person for an approval or an answer. It recommends nothing, never answers by itself, and is answered
   only when the source says so. `u-thread` draws `ask` parts with it, and `ConversationController.answer()` sends the answer.
-- **`u-thread`**: `renderAfter` draws more under a finished answer.
+- **`u-thread`**: `renderAfter` draws more under a finished answer, `renderRunning` at the foot of one that is being made, `renderQuestion`
+  inside the question's bubble; `retryable` says which turns offer to ask again.
 - **`u-data-answer`** — an answer made by querying data: the text, with the values that are really in the data marked, and its
   table. Names stand over their codes, totals appear only for columns that may be added up and never from a table with rows
   missing, and a period that was ignored or a text that was withheld is said first. Several questions get one answer each.
@@ -53,13 +54,15 @@
 - **`Turn` and `applyTurnEvent()`** — an answer as ordered parts (text, reasoning, tool, question, data) and a pure function
   that adds one event of a stream to it, with `settleTurn()` for stored turns and `groupTurnParts()` for drawing. No wire
   format is assumed; an app maps its own stream to `TurnEvent`.
+- **`u-marked-block` — `headings` and `headings-change`**: the headings on screen in order (`level`, `text`, `element`), to build
+  a table of contents next to the text.
 - **`u-prompt` — `pickers`**: lists that open while writing, such as `@` for people and `/` for commands. The text keeps the
   plain name, a chosen name gets a ground behind its letters, and `send` carries `picks` — the key and place of each one,
   so two people with the same name stay apart. A name typed by hand counts when only one item has it. Arrows, Enter, Tab
   and Escape work the list; the Enter that ends an IME composition neither chooses nor sends. `picks` is also a property.
 - **`u-text-block` — `marks`**: ranges of the text to put a ground behind (`--text-block-mark-background`).
-- **`u-marked-block` — `headings` and `headings-change`**: the headings on screen in order (`level`, `text`, `element`), to build
-  a table of contents next to the text.
+- **`u-prompt` — `insert(text)`**: puts text at the caret as if typed, so a button can open a list with `insert('@')`.
+- **`u-prompt` — `sendDisabled`** (`send-disabled`): holds sending back while a file uploads, for the button, Enter and `submit()`.
 - **`setLinkResolver()`** — one place that decides where markdown links lead, table cells included. Return another address
   (to resolve relative ones against their own site) or `null` to draw the link as plain text.
 - **`u-table-block` — `toolbarMinRows`** (`toolbar-min-rows`): how many rows a table needs before its toolbar stands;
@@ -71,11 +74,18 @@
 
 - `u-table-block`: in a column wider than the text limit, right-aligned and centred cells stood apart from their header.
 - `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
-- `u-text-block` and `u-prompt`: after pasting more lines than fit, the end of the text — where the caret is — stayed out of
-  view until the next key.
+- `u-marked-block`: a link to a place in the text (`#install`, `#다음-주`) led nowhere, since the browser does not look inside a shadow
+  root, and with a `<base>` on the page it left the page. It now goes to the heading of that name (GitHub's rule), or to an `id` or
+  `<a name>` a block drew. Clicks for a new tab and clicks the app has taken are left alone. One without a target stays on the page.
+- `u-marked-block`: a block that could not be drawn is shown as its source, and the text after it stood right against that box.
+- `u-prompt` took focus as soon as it appeared, which moves the page and can open the keyboard on a phone. Focus now moves only
+  when asked: call `focus()`, which reaches the text (it stopped at the element before). Tab reaches the text in one step, not two.
+  `u-text-block` still takes focus when text already shown turns `editable`.
+- `u-prompt`: the send button stayed disabled with only a file attached, though Enter sent it, and was enabled for spaces alone.
 - `u-ref-tag` without an `href`: it showed the «opens in a new tab» icon and words though there was nothing to open, and the source
   card could not be reached with the keyboard.
-- `u-prompt`: `focus()` did nothing. It now puts the caret in the text.
+- `u-text-block` and `u-prompt`: after pasting more lines than fit, the end of the text — where the caret is — stayed out of
+  view until the next key.
 - Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
   the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
 - `u-marked-block`: when an answer paused and went on, charts and other blocks above the growing end went back to their

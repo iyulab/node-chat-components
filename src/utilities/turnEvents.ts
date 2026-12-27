@@ -1,4 +1,4 @@
-import type { AskPart, ReasoningPart, ToolPart, Turn, TurnEvent, TurnPart } from '../types/Turn.js';
+import type { AskPart, DataPart, ReasoningPart, ToolPart, Turn, TurnEvent, TurnPart } from '../types/Turn.js';
 
 /**
  * 턴에 사건 하나를 더한 새 턴을 돌려줍니다. 순수 함수라 화면 없이도 같은 규칙으로 쌓습니다. 바뀐 조각만 새 객체이고
@@ -43,15 +43,18 @@ export function applyTurnEvent(turn: Turn, event: TurnEvent): Turn {
         () => ({ type: 'tool', id, name: '', state: 'running', ...change }));
     }
     case 'ask': {
-      const { id, prompt, detail, toolId, choices, multiple, freeText, state, answer, note, error } = event;
-      const change = defined({ prompt, detail, toolId, choices, multiple, freeText, state, answer, note, error });
+      const { id, prompt, description, detail, toolId, choices, multiple, freeText, state, answer, note, error } = event;
+      const change = defined({ prompt, description, detail, toolId, choices, multiple, freeText, state, answer, note, error });
       return merged<AskPart>(turn, 'ask', id,
         // 상태가 바뀌면 앞 상태의 것은 남지 않는다 — 다시 열린 물음에 고른 답이, 답한 물음에 실패한 까닭이.
         (part) => ({ ...part, ...(state && { error: undefined }), ...(state === 'open' && { answer: undefined }), ...change }),
         () => ({ type: 'ask', id, prompt: '', choices: [], state: 'open', ...change }));
     }
-    case 'data':
-      return opened(turn, { type: 'data', kind: event.kind, data: event.data });
+    case 'data': {
+      const { id, kind, data } = event;
+      return id === undefined ? opened(turn, { type: 'data', kind, data })
+        : merged<DataPart & { id: string }>(turn, 'data', id, () => ({ type: 'data', id, kind, data }), () => ({ type: 'data', id, kind, data }));
+    }
     default:
       return turn;
   }

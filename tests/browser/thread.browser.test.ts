@@ -63,6 +63,43 @@ describe('u-thread', () => {
     await atEnd();
   });
 
+  it('goes on following when what is drawn is shorter for a moment', async () => {
+    await mount({ turns: many(6) });
+    await atEnd();
+    // A running answer that becomes a finished one is built again: short, measured, whole again — all before the next frame.
+    const squeeze = async () => {
+      el.turns = [...many(5), turn('6', { rating: { value: 'good' } })];
+      await el.updateComplete;
+      const turns = $('.turns');
+      turns.style.cssText = 'height:10px;overflow:hidden';
+      void box().scrollHeight;
+      turns.style.cssText = '';
+      void box().scrollHeight;
+    };
+    await squeeze();
+    expect(box().scrollTop, 'the browser moved it').toBe(0);
+    await settle();
+    await atEnd();
+    expect($('.latest')).toBeNull();
+  });
+
+  it('a reader who goes up with the wheel or the keys while the answer grows is left alone', async () => {
+    const grown = (n: number) => [...many(6), turn('x', { state: 'running', parts: [{ type: 'text', text: paragraph.repeat(n) }] })];
+    for (const go of [() => userEvent.wheel(box(), { delta: { y: -300 } }), async () => { el.focus(); await userEvent.keyboard('{PageUp}'); }]) {
+      await mount({ turns: grown(2) });
+      await atEnd();
+      let n = 2;
+      const growing = setInterval(() => { el.turns = grown(++n); }, 30);
+      try {
+        await go();
+        await expect.poll(() => $('.latest')).not.toBeNull();
+      } finally { clearInterval(growing); }
+      await settle();
+      expect(left()).toBeGreaterThan(200);
+      el.remove();
+    }
+  });
+
   it('a new question is shown even to a reader who went up', async () => {
     const turns = many(6);
     await mount({ turns });
@@ -108,6 +145,37 @@ describe('u-thread', () => {
     await userEvent.click(button('Stop'));
     expect(retry).toHaveBeenCalledWith({ turnId: 'a' });
     expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again only where the app lets it', async () => {
+    const turns = [turn('1'), turn('2', { state: 'failed', error: { message: 'No room' } }), turn('3', { state: 'interrupted' })];
+    const offers = () => $$('u-button, u-icon-button').filter((b) => b.textContent!.includes('Ask again')).length;
+    await mount({ turns });
+    expect(offers()).toBe(3);
+    el.retryable = (t) => t.state === 'failed';
+    await settle();
+    expect(offers()).toBe(1);
+    expect($('.notice').textContent).toContain('No room');
+    el.retryable = false;
+    await settle();
+    expect(offers()).toBe(0);
+    expect($$('.notice')).toHaveLength(2);
+  });
+
+  it('says why it is quiet while an answer is made, and shows a task in the words of the app', async () => {
+    const quiet = turn('1', { state: 'running', parts: [], question: 'You are a careful reader. Summarize the file at …' });
+    await mount({
+      turns: [quiet],
+      renderRunning: (t) => html`<p class="why">Waiting for ${t.id}</p>`,
+      renderQuestion: (t) => (t.id === '1' ? html`<b>Summary · report.pdf</b>` : undefined),
+    });
+    expect($('.why').textContent).toBe('Waiting for 1');
+    expect($('.waiting')).not.toBeNull();
+    expect($('.question').textContent!.trim()).toBe('Summary · report.pdf');
+    el.turns = [turn('1'), turn('2')];
+    await settle();
+    expect($('.why')).toBeNull();
+    expect($$('.question').map((q) => q.textContent!.trim())).toEqual(['Summary · report.pdf', 'Question 2']);
   });
 
   it('stages: named by the app, unknown names as they are, folded to one line afterwards', async () => {

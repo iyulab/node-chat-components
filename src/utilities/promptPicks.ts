@@ -10,12 +10,15 @@ const OPENS_WORD = /[\s\p{Ps}\p{Pi}"'`]$/u;
 const LATIN_END = /[\p{Script=Latin}\p{N}_]$/u;
 const LATIN_NEXT = /^(?:[\p{Script=Latin}\p{N}_]|[-.][\p{Script=Latin}\p{N}])/u;
 
+/** 이 글 바로 뒤가 낱말의 처음인가. */
+export const opensWord = (before: string): boolean => before === '' || OPENS_WORD.test(before);
+
 const wordsOf = (item: PromptPickItem): string[] => [item.name, ...(item.aliases ?? [])].filter(Boolean);
 
 /** 여는 글자가 `start` 에서 목록을 열 수 있는 자리인가. */
 function opensAt(text: string, start: number, picker: PromptPicker): boolean {
   if (picker.at === 'start') return start === 0;
-  return start === 0 || OPENS_WORD.test(text.slice(0, start));
+  return opensWord(text.slice(0, start));
 }
 
 /** 이름이 여기서 끝날 수 있는가. 맨 앞에서만 여는 것(명령)은 빈칸이나 글의 끝에서만 끝난다. */

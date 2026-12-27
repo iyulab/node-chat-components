@@ -20,6 +20,20 @@ describe('applyTurnEvent', () => {
     ]);
   });
 
+  it('a data event with an id takes the place of the one before it; without one it is a new part', () => {
+    const turn = run([
+      { type: 'data', id: 'card', kind: 'undo', data: 'waiting' },
+      { type: 'text', delta: 'Done.' },
+      { type: 'data', id: 'card', kind: 'undo', data: 'applied' },
+      { type: 'data', kind: 'undo', data: 1 }, { type: 'data', kind: 'undo', data: 1 },
+    ]);
+    expect(turn.parts).toEqual([
+      { type: 'data', id: 'card', kind: 'undo', data: 'applied' },
+      { type: 'text', text: 'Done.' },
+      { type: 'data', kind: 'undo', data: 1 }, { type: 'data', kind: 'undo', data: 1 },
+    ]);
+  });
+
   it('a tool event with the same id changes only what it carries', () => {
     const turn = run([
       { type: 'tool', id: 'a', name: 'find', label: 'Find it', input: { q: 1 } },

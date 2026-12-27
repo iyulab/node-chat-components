@@ -82,6 +82,12 @@ export class UConversation extends UElement {
   @property({ attribute: false }) renderPart?: UThread['renderPart'];
   /** 끝난 답 아래에 더 그린다(`u-thread`) */
   @property({ attribute: false }) renderAfter?: UThread['renderAfter'];
+  /** 답하는 중인 턴의 맨 아래에 그린다(`u-thread`) */
+  @property({ attribute: false }) renderRunning?: UThread['renderRunning'];
+  /** 질문 말풍선의 안을 그린다(`u-thread`) */
+  @property({ attribute: false }) renderQuestion?: UThread['renderQuestion'];
+  /** «다시 묻기» 를 보일 턴(`u-thread`) */
+  @property({ attribute: false }) retryable: UThread['retryable'] = true;
   /** 글을 쓰다가 여는 목록들(`u-prompt`) */
   @property({ attribute: false }) pickers?: PromptPicker[];
 
@@ -184,6 +190,7 @@ export class UConversation extends UElement {
         <u-thread part="thread" .turns=${chat.turns} ?loading=${chat.status === 'opening'}
           .error=${chat.status === 'failed' ? (chat.error instanceof Error ? chat.error.message : '') : undefined}
           .stageLabels=${this.stageLabels} .renderPart=${this.renderPart} .renderAfter=${this.renderAfter}
+          .renderRunning=${this.renderRunning} .renderQuestion=${this.renderQuestion} .retryable=${this.retryable}
           ?rateable=${this.chatControl!.canRate} .rateReasons=${this.rateReasons}
           @retry=${this.handleRetry} @stop=${this.handleStop} @reopen=${this.handleReopen}
           @compose=${this.handleCompose} @rate=${this.handleRate} @answer=${this.handleAnswer}>
