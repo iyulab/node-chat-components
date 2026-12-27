@@ -22,6 +22,8 @@
 
 ### Fixed
 
+- `u-table-block`: in a column wider than the longest line of a cell (32em), a centred or right-aligned value stood away from its heading;
+  it now stands where the column is aligned.
 - `u-marked-block`: a link to a place in the text (`#install`, `#다음-주`) led nowhere, since the browser does not look inside a shadow
   root, and with a `<base>` on the page it left the page. It now goes to the heading of that name (GitHub's rule), or to an `id` or
   `<a name>` a block drew. Clicks for a new tab and clicks the app has taken are left alone. One without a target stays on the page.

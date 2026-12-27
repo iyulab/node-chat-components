@@ -211,6 +211,12 @@ export const styles = css`
   th[align="right"], td[align="right"] {
     text-align: right;
   }
+  /* 칸이 최대 폭보다 넓으면 안쪽 상자도 그쪽에 붙는다 — text-align 은 상자 안에서만 듣는다. */
+  /* physical-ok: the markdown column marker names a screen side */
+  td[align="left"] .cell { margin-right: auto; margin-left: 0; }
+  td[align="center"] .cell { margin-inline: auto; }
+  /* physical-ok: the markdown column marker names a screen side */
+  td[align="right"] .cell { margin-left: auto; margin-right: 0; }
 
   /* 셀 안의 링크 — u-marked-block 의 본문 링크와 같은 규칙이고, 그 안에서는 --fgColor-accent 를 물려받아 색도 같다. */
   a[href] {
