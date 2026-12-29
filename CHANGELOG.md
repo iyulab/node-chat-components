@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- `u-marked-block`: bold or italic text that ends in punctuation right before a citation (`**6.3 (%)**` with a ref after it) kept its
+  asterisks on the page.
 - `u-images-block`, right to left: an arrow of the lightbox no longer turns to point the other way while the pointer is on it.
 
 ## [0.33.0] - 2026-12-30

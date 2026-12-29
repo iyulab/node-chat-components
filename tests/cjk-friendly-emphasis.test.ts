@@ -22,6 +22,8 @@ describe('CJK-friendly emphasis', () => {
     ['この**「重要」**です', 'この<strong>「重要」</strong>です'],
     ['**（注意）**请看', '<strong>（注意）</strong>请看'],
     ['请看**（注意）**。', '请看<strong>（注意）</strong>。'],
+    // a citation written right after the emphasis: its place is held by private-use letters while the text is read
+    ['**「a」**\uE0000\uE001, **6.3(%)**\uE0001\uE001입니다', '<strong>「a」</strong>\uE0000\uE001, <strong>6.3(%)</strong>\uE0001\uE001입니다'],
     ['한국어 *(기울임)*을 씁니다', '한국어 <em>(기울임)</em>을 씁니다'],
   ])('%s', (src, html) => {
     expect(inline(on, src)).toBe(html);
