@@ -55,6 +55,18 @@
 - **`Turn` and `applyTurnEvent()`** — an answer as ordered parts (text, reasoning, tool, question, data) and a pure function
   that adds one event of a stream to it, with `settleTurn()` for stored turns and `groupTurnParts()` for drawing. No wire
   format is assumed; an app maps its own stream to `TurnEvent`.
+
+### Fixed
+
+- `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
+- `u-marked-block`: when an answer paused and went on, charts and other blocks above the growing end went back to their
+  placeholder and were built again. A block with something after it is now drawn once and stays.
+- `u-images-block`, right to left: an arrow of the lightbox no longer turns to point the other way while the pointer is on it.
+
+## [0.33.0] - 2026-12-30
+
+### Added
+
 - **`u-marked-block` — `headings` and `headings-change`**: the headings on screen in order (`level`, `text`, `element`), to build
   a table of contents next to the text.
 - **`u-prompt` — `pickers`**: lists that open while writing, such as `@` for people and `/` for commands. The text keeps the
@@ -77,7 +89,6 @@
   nothing now; the stop button, and `submit()`, still stop.
 - `u-table-block`: in a column wider than the longest line of a cell (32em), a centred or right-aligned value stood away from its heading;
   it now stands where the column is aligned.
-- `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
 - `u-marked-block`: a link to a place in the text (`#install`, `#다음-주`) led nowhere, since the browser does not look inside a shadow
   root, and with a `<base>` on the page it left the page. It now goes to the heading of that name (GitHub's rule), or to an `id` or
   `<a name>` a block drew. Clicks for a new tab and clicks the app has taken are left alone. One without a target stays on the page.
@@ -92,8 +103,6 @@
   view until the next key.
 - Links in `u-table-block` cells had the browser's default link colour, a second one beside the links in the text around
   the table. They now follow `--fgColor-accent` like the rest of `u-marked-block`.
-- `u-marked-block`: when an answer paused and went on, charts and other blocks above the growing end went back to their
-  placeholder and were built again. A block with something after it is now drawn once and stays.
 
 ## [0.32.0] - 2026-12-23
 
@@ -1043,7 +1052,7 @@
 
 ### Fixed
 
-- `u-ref-card`: no longer logs a spurious `Missing <script type="application/json">` console error on every render when driven by property bindings (the pattern `u-ref-block` itself uses). `URefCard` now overrides `UDataElement.load()` to skip JSON loading gracefully when neither a `data` argument nor a `<script type="application/json">` child is present; the script-payload path (used by `u-marked-block` reference tooltips via `URefCard.buildHTML`) is unaffected. Cards always rendered correctly — the error was cosmetic console noise, but it fired once per reference card per message in downstream consoles.
+- `u-ref-card`: no longer logs a spurious `Missing <script type="application/json">` console error on every render when driven by property bindings (the pattern `u-ref-block` itself uses). `URefCard` now overrides `UDataElement.load()` to skip JSON loading gracefully when neither a `data` argument nor a `<script type="application/json">` child is present; the script-payload path (used by `u-marked-block` reference tooltips via `URefCard.buildHTML`) is unaffected. Cards always rendered correctly — the error was cosmetic console noise, but it fired once per reference card per message in downstream consoles. (Reported by the Filer project.)
 - `URefCard`'s redundant `error()` override was removed — since 0.7.0 the `UDataElement` base logs to the console without rendering an error card, so the override duplicated base behavior. Genuine load errors now log as `failed to load data for [u-ref-card]` instead of `Error in URefCard:`.
 
 ### Added

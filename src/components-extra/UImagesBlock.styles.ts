@@ -229,7 +229,7 @@ export const styles = css`
   }
   .lb-nav:hover u-icon {
     background: rgba(255, 255, 255, 0.3);
-    transform: scale(1.1);
+    transform: scaleX(var(--_chat-dir, 1)) scale(1.1);
   }
 
   /* 하단 푸터: 캡션 */
