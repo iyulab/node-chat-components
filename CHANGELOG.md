@@ -11,7 +11,8 @@
 - **`u-ask-block`** — asks a person for an approval or an answer. It recommends nothing, never answers by itself, and is answered
   only when the source says so. `u-thread` draws `ask` parts with it, and `ConversationController.answer()` sends the answer.
 - **`u-thread`**: `renderAfter` draws more under a finished answer, `renderRunning` at the foot of one that is being made, `renderQuestion`
-  inside the question's bubble; `retryable` says which turns offer to ask again.
+  inside the question's bubble; `retryable` says which turns offer to ask again. A `stageLabels` entry can be a function that
+  writes the words of a stage from its `detail`.
 - **`u-data-answer`** — an answer made by querying data: the text, with the values that are really in the data marked, and its
   table. Names stand over their codes, totals appear only for columns that may be added up and never from a table with rows
   missing, and a period that was ignored or a text that was withheld is said first. Several questions get one answer each.

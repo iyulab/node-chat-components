@@ -26,7 +26,7 @@ For your own list, use [`citationsIn`](./marked-block.md#numbered-citations).
 | Property | Type | Default | Reflect | Description |
 |----------|------|---------|---------|-------------|
 | `text` | `string` | `''` | — | The text of the answer (markdown) with `[n]` |
-| `data` | `DocumentAnswer` | `undefined` | — | `{ outcome?, citations?, cited? }`. `outcome: 'unverified'` shows the text as a warning. Without `cited`, the marks in the text count |
+| `data` | `DocumentAnswer` | `undefined` | — | `{ outcome?, citations?, cited? }`. `outcome: 'unverified'` shows the text as a warning. Without `cited`, the marks in the text count; with neither, all passages are shown alike and only their number is said |
 
 A citation is `{ n, title, heading?, content, documentId? }`.
 

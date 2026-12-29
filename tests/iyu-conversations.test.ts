@@ -26,11 +26,12 @@ describe('iyuConversations', () => {
   });
 
   it('asks, and keeps the stages in the final turn', async () => {
-    const fetch = answering(events(['stage', { name: 'run', detail: '48' }], ['delta', { text: 'H' }], ['answer', wire()]));
+    const fetch = answering(events(['stage', { name: 'run', detail: 48 }], ['delta', { text: 'H' }], ['answer', wire()]));
     const got = await collect(iyuConversations({ fetch }).ask(request, signal));
     expect(fetch.mock.calls[0]).toEqual(['/ai/conversations/c/turns', expect.objectContaining({ method: 'POST', body: '{"id":"t","question":"q"}' })]);
     expect(got.map((e) => e.type)).toEqual(['stage', 'text', 'turn']);
     expect(got[2]).toMatchObject({ turn: { stages: [{ name: 'run', detail: '48' }], state: 'completed' } });
+    expect(got[0]).toEqual({ type: 'stage', name: 'run', detail: '48' });
   });
 
   it('is an ended answer when the server refuses, and a cut one when it cannot be reached', async () => {

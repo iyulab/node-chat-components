@@ -40,7 +40,7 @@ chat.addEventListener('conversation-change', (e) => putInTheAddress(e.detail.id)
 | `greeting` | `string` | `undefined` | — | Heading of an empty conversation |
 | `greetingNote` | `string` | `undefined` | — | The line under it |
 | `examples` | `readonly ConversationExample[]` | `[]` | — | `{ question, note? }`. Pressing one fills the input and does not send |
-| `stageLabels` | `Readonly<Record<string, string>>` | `{}` | — | As in `u-thread` |
+| `stageLabels` | `Readonly<Record<string, StageLabel>>` | `{}` | — | As in `u-thread` |
 | `rateReasons` | `readonly string[]` | `[]` | — | As in `u-thread` |
 | `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | As in `u-thread` |
 | `renderAfter` | `(turn: Turn) => unknown` | `undefined` | — | As in `u-thread` |

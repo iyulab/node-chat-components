@@ -192,6 +192,18 @@ describe('u-thread', () => {
     expect($('[aria-expanded]').getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('a label that is a function writes the whole words of its stage, detail included', async () => {
+    const stages = [{ name: 'run', detail: '1' }, { name: 'write' }];
+    const stageLabels = { run: (n?: string) => (n ? `Found ${n} row` : 'Looking'), write: () => 'Writing' };
+    await mount({ turns: [turn('a', { state: 'running', stages: [stages[0]], parts: [] })], stageLabels });
+    const words = () => $$('.stages li').map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect(words()).toEqual(['Found 1 row']);
+    expect(status()).toBe('Found 1 row');
+    el.turns = [turn('a', { stages })];
+    await settle(0);
+    expect($('.folded').textContent!.replace(/\s+/g, ' ').trim()).toBe('2 steps · Found 1 row Show the steps');
+  });
+
   it('says an answer is ready once, and nothing about one that was already there', async () => {
     await mount({ turns: [turn('a')] });
     expect(status()).toBe('');

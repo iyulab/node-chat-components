@@ -51,14 +51,19 @@ export class UDocumentAnswer extends UElement {
 
   render() {
     const passages = this.data?.citations ?? [];
-    const cited = new Set(this.data?.cited ?? this.cited.refs.map((r) => Number(r.label)));
+    const marked = this.data?.cited ?? this.cited.refs.map((r) => Number(r.label));
+    // 표시를 쓰지 않는 서버의 답은 무엇에 기댔는지 알 수 없다 — «인용한 것 0개» 라고 하지도, 구절을 흐리게 하지도 않는다.
+    const known = this.data?.cited !== undefined || marked.length > 0;
+    const cited = new Set(marked);
     return html`<div class="base">
       ${this.data?.outcome === 'unverified'
         ? notice('warn', undefined, this.text || messages.text('textWithheld'))
         : this.text ? html`<u-marked-block .value=${this.cited.value} .refs=${this.cited.refs} @reference-select=${this.handleSelect}></u-marked-block>` : nothing}
       ${passages.length ? html`<details class="passages" part="passages" open>
-        <summary>${messages.text('passagesFound', { count: passages.length, cited: passages.filter((p) => cited.has(p.n)).length })}</summary>
-        <ol role="list">${passages.map((p) => this.renderPassage(p, cited.has(p.n)))}</ol>
+        <summary>${known
+          ? messages.text('passagesFound', { count: passages.length, cited: passages.filter((p) => cited.has(p.n)).length })
+          : messages.text('passagesOnly', { count: passages.length })}</summary>
+        <ol role="list">${passages.map((p) => this.renderPassage(p, !known || cited.has(p.n)))}</ol>
       </details>` : nothing}
     </div>`;
   }

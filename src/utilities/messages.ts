@@ -87,6 +87,7 @@ export type ChatMessageKey =
   | 'totalsOfAll'
   | 'total'
   | 'passagesFound'
+  | 'passagesOnly'
   | 'rateGood'
   | 'rateBad'
   | 'ratedGood'
@@ -234,6 +235,7 @@ messages.register('en', {
   totalsOfAll: 'the totals cover every row',
   total: 'Total',
   passagesFound: 'Passages found: {count} · cited in the answer: {cited}',
+  passagesOnly: 'Passages found: {count}',
   rateGood: 'Good answer',
   rateBad: 'Bad answer',
   ratedGood: 'You said this helped',
@@ -372,6 +374,7 @@ messages.register('ko', {
   totalsOfAll: '합계는 전체 행의 값입니다',
   total: '합계',
   passagesFound: '찾은 구절 {count}개 · 답이 인용한 것 {cited}개',
+  passagesOnly: '찾은 구절 {count}개',
   rateGood: '좋아요',
   rateBad: '별로예요',
   ratedGood: '도움이 됐다고 알렸습니다',

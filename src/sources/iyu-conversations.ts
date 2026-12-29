@@ -71,9 +71,10 @@ export function iyuConversations(options: IyuConversationsOptions = {}): Convers
     const stages: Turn['stages'] = [];
     for await (const { event, data } of readServerEvents(response, signal)) {
       if (event === 'stage') {
-        const { name, detail } = JSON.parse(data) as { name: string; detail?: string | null };
-        stages.push({ name, detail: detail ?? undefined });
-        yield { type: 'stage', name, detail: detail ?? undefined };
+        const { name, detail } = JSON.parse(data) as { name: string; detail?: string | number | null };
+        const stage = { name, detail: detail == null ? undefined : String(detail) };
+        stages.push(stage);
+        yield { type: 'stage', ...stage };
       } else if (event === 'delta') {
         yield { type: 'text', delta: (JSON.parse(data) as { text: string }).text };
       } else if (event === 'answer' || event === 'error') {

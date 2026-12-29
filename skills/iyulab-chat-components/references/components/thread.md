@@ -16,7 +16,7 @@ own loop can use it alone.
 
 ```ts
 thread.turns = turns;                       // Turn[] — oldest first
-thread.stageLabels = { search: 'Searching the records', write: 'Writing the answer' };
+thread.stageLabels = { search: 'Searching the records', write: 'Writing the answer', run: (n) => (n ? `${n} rows` : 'Running') };
 ```
 
 - It scrolls itself, so **give it a height**.
@@ -39,7 +39,7 @@ thread.stageLabels = { search: 'Searching the records', write: 'Writing the answ
 | `turns` | `readonly Turn[]` | `[]` | — | Questions and answers, oldest first — see [turn-events](../utilities/turn-events.md) |
 | `loading` | `boolean` | `false` | ✓ | The conversation is being opened: a skeleton is shown |
 | `error` | `string` | `undefined` | — | Why it could not be opened. Shown instead of the turns, also when empty |
-| `stageLabels` | `Readonly<Record<string, string>>` | `{}` | — | Stage name → words for a person. A name not in it is shown as it is |
+| `stageLabels` | `Readonly<Record<string, StageLabel>>` | `{}` | — | Stage name → words for a person: a string, with the stage's `detail` shown after it, or `(detail?: string) => string`, which writes all of the words. A name not in it is shown as it is |
 | `renderPart` | `(part: DataPart \| AskPart, turn: Turn) => unknown` | `undefined` | — | Draws structured parts and questions (a Lit template or a node). For a part for which it returns nothing, the thread draws the kinds it knows and leaves out the rest |
 | `renderAfter` | `(turn: Turn) => unknown` | `undefined` | — | Draws more under a finished answer, such as the statement that ran, for an operator |
 | `renderRunning` | `(turn: Turn) => unknown` | `undefined` | — | Draws at the foot of a turn that is being answered: how long it has been quiet, and why. Gone when the turn ends |

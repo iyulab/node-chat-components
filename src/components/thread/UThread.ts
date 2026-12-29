@@ -29,6 +29,9 @@ import { groupTurnParts } from '../../utilities/turnEvents.js';
 import { notice, noticeStyles } from '../notice.js';
 import { styles } from './UThread.styles.js';
 
+/** 단계에 보일 말 — 낱말이면 뒤에 `detail` 이 따로 서고, 함수면 `detail` 을 넣은 말을 스스로 짓는다. */
+export type StageLabel = string | ((detail?: string) => string);
+
 /** 이만큼 안이면 맨 아래를 보고 있는 것이다(px). */
 const NEAR_END = 40;
 /** 사람이 굴린 뒤 이만큼은 그 사람의 스크롤이다(ms) — 손을 뗀 뒤에도 미끄러진다. */
@@ -72,8 +75,8 @@ export class UThread extends UElement {
   @property({ type: Boolean, reflect: true }) loading = false;
   /** 대화를 열지 못한 까닭. 있으면 턴 대신 알림을 보인다 */
   @property({ type: String }) error?: string;
-  /** 단계 이름 → 보일 낱말. 없는 이름은 그대로 보인다 */
-  @property({ attribute: false }) stageLabels: Readonly<Record<string, string>> = {};
+  /** 단계 이름 → 보일 낱말. 없는 이름은 그대로 보인다. 함수면 `detail` 을 받아 그 단계의 말 전부를 짓는다 */
+  @property({ attribute: false }) stageLabels: Readonly<Record<string, StageLabel>> = {};
   /**
    * 구조가 있는 답(`data`)과 물음(`ask`)을 그린다. 아무것도 돌려주지 않으면 물음 · `data-query` · `document-query` 는 이 요소가
    * 그리고, 모르는 `kind` 는 그리지 않는다.
@@ -260,17 +263,18 @@ export class UThread extends UElement {
     const running = turn.state === 'running';
     if (!running && !this.unfolded.has(turn.id)) {
       return html`<div class="folded">
-        ${[messages.text('stepCount', { count: turn.stages.length }), ...turn.stages.map((s) => s.detail).filter(Boolean)].join(' · ')}
+        ${[messages.text('stepCount', { count: turn.stages.length }), ...turn.stages.map((s) => this.stageWords(s)).map(({ name, detail, own }) => own ? name : detail).filter(Boolean)].join(' · ')}
         <button class="link" type="button" aria-expanded="false" @click=${() => this.unfold(turn.id)}>${messages.text('showSteps')}</button>
       </div>`;
     }
     return html`<div class="stages">
       <ol role="list">${turn.stages.map((stage, i) => {
         const now = running && i === turn.stages.length - 1;
+        const { name, detail } = this.stageWords(stage);
         return html`<li class=${now ? 'now' : 'past'}>
           <span class="dot" aria-hidden="true">${now ? nothing : html`<u-icon lib="internal" name="check"></u-icon>`}</span>
-          ${this.stageName(stage.name)}
-          ${stage.detail ? html`<span class="detail">${stage.detail}</span>` : nothing}
+          ${name}
+          ${detail ? html`<span class="detail">${detail}</span>` : nothing}
         </li>`;
       })}</ol>
       ${running
@@ -327,8 +331,10 @@ export class UThread extends UElement {
     }}></u-answer-rating>`;
   }
 
-  private stageName(name: string): string {
-    return Object.hasOwn(this.stageLabels, name) ? this.stageLabels[name] : name;
+  /** 한 단계의 말. `own` 이면 앱이 `detail` 까지 넣어 지은 말이다. */
+  private stageWords({ name, detail }: Turn['stages'][number]): { name: string; detail?: string; own?: boolean } {
+    const label = Object.hasOwn(this.stageLabels, name) ? this.stageLabels[name] : name;
+    return typeof label === 'function' ? { name: label(detail), own: !!detail } : { name: label, detail };
   }
 
   private unfold(id: string): void {
@@ -341,7 +347,8 @@ export class UThread extends UElement {
   private newsOf(turn: Turn, was: Turn | undefined): string {
     if (turn.state === 'running') {
       const stage = turn.stages.at(-1);
-      return stage ? [this.stageName(stage.name), stage.detail].filter(Boolean).join(', ') : messages.text('generating');
+      const words = stage && this.stageWords(stage);
+      return words ? [words.name, words.detail].filter(Boolean).join(', ') : messages.text('generating');
     }
     // 끝난 채로 열린 대화는 소식이 아니다.
     if (was?.id !== turn.id || was.state !== 'running') return was?.id === turn.id ? this.announcement : '';

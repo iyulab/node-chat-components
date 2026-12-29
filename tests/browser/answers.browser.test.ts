@@ -160,6 +160,18 @@ describe('an answer from documents', () => {
     expect(all('li.selected')).toHaveLength(1);
   });
 
+  it('without marks it does not say how many passages were cited, nor quiets any — with an empty cited list it does', async () => {
+    const list = () => document.querySelector('u-thread')!.shadowRoot!.querySelector('u-document-answer')!.shadowRoot!;
+    const citations = rules.citations!;
+    await mount(turn('document-query', { citations }, 'The limit is 120.'));
+    expect(list().querySelector('summary')!.textContent).toBe(`Passages found: ${citations.length}`);
+    expect(list().querySelector('.uncited')).toBeNull();
+    document.body.innerHTML = '';
+    await mount(turn('document-query', { citations, cited: [] }, 'The limit is 120.'));
+    expect(list().querySelector('summary')!.textContent).toBe(`Passages found: ${citations.length} · cited in the answer: 0`);
+    expect(list().querySelectorAll('.uncited')).toHaveLength(citations.length);
+  });
+
   it('shows the beginning of a long passage and the rest on request', async () => {
     await mount(turn('document-query', rules, 'x [2]'));
     const content = () => words('li:nth-child(2) .content')[0];
