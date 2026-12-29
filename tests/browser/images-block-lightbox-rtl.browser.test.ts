@@ -56,8 +56,8 @@ describe('RTL — 이미지 라이트박스', () => {
     const el = await open(dir, 1);
     const flipped = (sel: string) => getComputedStyle(q(el, `${sel} u-icon`)).transform.startsWith('matrix(-1');
     // chevron-left(이전) · chevron-right(다음) 는 LTR 모양이다 — RTL 에서는 둘 다 뒤집힌다.
-    expect(flipped('.lb-nav.prev'), `${dir}: 이전 화살표`).toBe(dir === 'rtl');
-    expect(flipped('.lb-nav.next'), `${dir}: 다음 화살표`).toBe(dir === 'rtl');
+    await expect.poll(() => flipped('.lb-nav.prev'), { message: `${dir}: 이전 화살표` }).toBe(dir === 'rtl');
+    await expect.poll(() => flipped('.lb-nav.next'), { message: `${dir}: 다음 화살표` }).toBe(dir === 'rtl');
   });
 
   it.each([['ltr', 'ArrowLeft', 0], ['ltr', 'ArrowRight', 2], ['rtl', 'ArrowRight', 0], ['rtl', 'ArrowLeft', 2]] as const)(
