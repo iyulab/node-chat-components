@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `u-images-block`, right to left: an arrow of the lightbox no longer turns to point the other way while the pointer is on it.
+
 ## [0.33.0] - 2026-12-30
 
 ### Added

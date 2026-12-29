@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import '../../src/components-extra/UImagesBlock.js';
 import type { UImagesBlock } from '../../src/components-extra/UImagesBlock.js';
 
@@ -58,6 +59,16 @@ describe('RTL — 이미지 라이트박스', () => {
     // chevron-left(이전) · chevron-right(다음) 는 LTR 모양이다 — RTL 에서는 둘 다 뒤집힌다.
     await expect.poll(() => flipped('.lb-nav.prev'), { message: `${dir}: 이전 화살표` }).toBe(dir === 'rtl');
     await expect.poll(() => flipped('.lb-nav.next'), { message: `${dir}: 다음 화살표` }).toBe(dir === 'rtl');
+  });
+
+  it.each(['ltr', 'rtl'] as const)('%s: 포인터를 올린 화살표도 같은 쪽을 가리킨다', async (dir) => {
+    const el = await open(dir, 1);
+    for (const side of ['prev', 'next']) {
+      await userEvent.hover(q(el, `.lb-nav.${side}`));
+      await expect.poll(() => getComputedStyle(q(el, `.lb-nav.${side} u-icon`)).transform, { message: `${dir}: ${side}` })
+        .toBe(dir === 'rtl' ? 'matrix(-1.1, 0, 0, 1.1, 0, 0)' : 'matrix(1.1, 0, 0, 1.1, 0, 0)');
+    }
+    await userEvent.unhover(q(el, '.lb-nav.next'));
   });
 
   it.each([['ltr', 'ArrowLeft', 0], ['ltr', 'ArrowRight', 2], ['rtl', 'ArrowRight', 0], ['rtl', 'ArrowLeft', 2]] as const)(
