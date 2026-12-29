@@ -72,7 +72,10 @@
 
 ### Fixed
 
-- `u-table-block`: in a column wider than the text limit, right-aligned and centred cells stood apart from their header.
+- `u-prompt`: Enter pressed while `loading` — writing the next question as the answer comes — fired `stop` and cut the answer off. It does
+  nothing now; the stop button, and `submit()`, still stop.
+- `u-table-block`: in a column wider than the longest line of a cell (32em), a centred or right-aligned value stood away from its heading;
+  it now stands where the column is aligned.
 - `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
 - `u-marked-block`: a link to a place in the text (`#install`, `#다음-주`) led nowhere, since the browser does not look inside a shadow
   root, and with a `<base>` on the page it left the page. It now goes to the heading of that name (GitHub's rule), or to an `id` or

@@ -110,7 +110,7 @@ to size this component.
 | `aria-label` (attribute) | `string` | `undefined` | — | The input's accessible name — passed to the inner textarea, which sits inside two shadow roots. Without it the name is the locale's "Message" (`promptInput`) |
 | `pickers` | `PromptPicker[]` | `undefined` | — | Lists that open while writing, one per opening character (see above) |
 | `picks` | `PromptPick[]` | — | — | (read-only) What the text calls right now, in the order it stands |
-| `sendDisabled` (`send-disabled`) | `boolean` | `false` | — | Holds sending back (button, Enter, `submit()`) while writing goes on — e.g. while a file uploads. Stop still works while `loading` |
+| `sendDisabled` | `boolean` | `false` | — | Attribute `send-disabled`. Holds sending back (button, Enter, `submit()`) while writing goes on — e.g. while a file uploads. Stop still works while `loading` |
 | `minRows` | `number` | `1` | — | Minimum textarea rows |
 | `maxRows` | `number` | `10` | — | Maximum textarea rows (scrolls beyond) |
 
@@ -129,7 +129,7 @@ Both `send` and `stop` are dispatched with `bubbles: false, composed: false` —
 | Event | Detail | Description |
 |-------|--------|-------------|
 | `send` | `SendEventDetail` (`{ value, files?, picks? }`) | Fired on Enter or send button click (only when there's a value or files) |
-| `stop` | `StopEventDetail` (`{}`) | Fired on send button click while loading |
+| `stop` | `StopEventDetail` (`{}`) | Fired on send button click, or by `submit()`, while loading. Enter does nothing then |
 | `remove` | `RemoveEventDetail` | Fired when an attached file's remove button is clicked |
 
 ## CSS Parts

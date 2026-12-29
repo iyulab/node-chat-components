@@ -54,8 +54,7 @@ describe('u-prompt focus', () => {
     document.body.append(block);
     await block.updateComplete;
     block.editable = true;
-    await settle();
-    expect(document.activeElement).toBe(block);
+    await expect.poll(() => document.activeElement).toBe(block);
     expect(block.textareaEl.selectionStart).toBe(4);
   });
 });
@@ -101,6 +100,21 @@ describe('u-prompt sending', () => {
     expect(button().disabled).toBe(false);
     await userEvent.click(button());
     expect(sent).toBe(1);
+  });
+
+  it('Enter while an answer is coming neither stops it nor sends — the button does the stopping', async () => {
+    el.loading = true;
+    await settle();
+    const seen: string[] = [];
+    for (const name of ['send', 'stop']) el.addEventListener(name, () => seen.push(name));
+    el.focus();
+    await userEvent.keyboard('next question{Enter}');
+    expect(seen).toEqual([]);
+    expect(el.value).toBe('next question');
+    el.loading = false;
+    await settle();
+    await userEvent.keyboard('{Enter}');
+    expect(seen).toEqual(['send']);
   });
 
   it('sendDisabled holds back the button, Enter and submit(), not writing or stopping', async () => {
