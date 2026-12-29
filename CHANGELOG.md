@@ -22,6 +22,8 @@
 
 ### Fixed
 
+- `u-prompt`: Enter pressed while `loading` — writing the next question as the answer comes — fired `stop` and cut the answer off. It does
+  nothing now; the stop button, and `submit()`, still stop.
 - `u-table-block`: in a column wider than the longest line of a cell (32em), a centred or right-aligned value stood away from its heading;
   it now stands where the column is aligned.
 - `u-marked-block`: a link to a place in the text (`#install`, `#다음-주`) led nowhere, since the browser does not look inside a shadow

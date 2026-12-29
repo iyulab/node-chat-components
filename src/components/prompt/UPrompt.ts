@@ -406,7 +406,8 @@ export class UPrompt extends UElement {
     // IME 조합을 확정하는 Enter 는 전송이 아니다 — 마지막 음절이 한 번 더 전송된다.
     if (e.key === 'Enter' && !e.shiftKey && !isImeComposing(e)) {
       e.preventDefault();
-      this.submit();
+      // 답을 기다리며 다음 글을 쓰는 사람의 Enter 는 «멈춰» 가 아니다 — 멈추기는 단추로만.
+      if (!this.loading) this.submit();
     }
   }
 

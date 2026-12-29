@@ -129,7 +129,7 @@ Both `send` and `stop` are dispatched with `bubbles: false, composed: false` —
 | Event | Detail | Description |
 |-------|--------|-------------|
 | `send` | `SendEventDetail` (`{ value, files?, picks? }`) | Fired on Enter or send button click (only when there's a value or files) |
-| `stop` | `StopEventDetail` (`{}`) | Fired on send button click while loading |
+| `stop` | `StopEventDetail` (`{}`) | Fired on send button click, or by `submit()`, while loading. Enter does nothing then |
 | `remove` | `RemoveEventDetail` | Fired when an attached file's remove button is clicked |
 
 ## CSS Parts
