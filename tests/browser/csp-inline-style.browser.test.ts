@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import '../../src/index.js';
 import '../../src/components-extra/UImagesBlock.js';
+import '../../src/components-extra/UDiagramBlock.js';
+import '../../src/components-extra/UWidgetBlock.js';
+import '../../src/components-extra/USceneBlock.js';
+import '../../src/components-extra/UFormBlock.js';
 
 /**
  * A page whose policy refuses inline style attributes (`style-src 'self'`) gets every block drawn as designed. The policy is
@@ -31,8 +35,16 @@ const CASES: Record<string, { tag: string; set: Record<string, unknown>; drawsSi
     },
   },
   'u-prompt': { tag: 'u-prompt', set: { value: 'hello' } },
+  'u-tool-block': { tag: 'u-tool-block', set: { label: 'Read', state: 'done', output: { a: 1 }, open: true } },
+  'u-thread': { tag: 'u-thread', drawsSibling: true, set: { turns: [{ id: '1', question: 'Q', state: 'running', stages: [{ name: 'run' }], parts: [] }] } },
   'u-ref-block': { tag: 'u-ref-block', set: { sources: [source] } },
   'u-images-block': { tag: 'u-images-block', drawsSibling: true, set: { items: [{ src: PIXEL, alt: 'a' }, { src: PIXEL, alt: 'b' }], index: 1 } },
+  'u-mermaid-block': { tag: 'u-mermaid-block', set: { value: 'flowchart LR\n  A --> B' } },
+  'u-diagram-block': { tag: 'u-diagram-block', set: { declaration: { kind: 'flow', items: [{ label: 'A' }, { label: 'B' }] } } },
+  'u-widget-block, a chart': { tag: 'u-widget-block', set: { spec: { widget: 'chart.bar', data: [{ x: 'a', y: 1 }], mapping: { x: 'x', y: 'y' } } } },
+  'u-widget-block, figures': { tag: 'u-widget-block', set: { spec: { widget: 'stat-group', data: [{ label: 'a', value: 1 }] } } },
+  'u-scene-block': { tag: 'u-scene-block', set: { scene: { preset: 'angle', rays: [{ angleDeg: 60, label: '60°' }] } } },
+  'u-form-block': { tag: 'u-form-block', drawsSibling: true, set: { form: '@a(A): [text]\n@b(B): [range min=0 max=5]' } },
   'u-table-block': { tag: 'u-table-block', drawsSibling: true, set: { headers: [{ text: 'A', align: null }], rows: [[{ text: 'x', align: null }]], footer: [{ text: 'T', align: null }] } },
 };
 

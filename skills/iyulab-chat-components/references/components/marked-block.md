@@ -10,6 +10,7 @@ Renders markdown text to HTML. Supports KaTeX math equations (KaTeX loads with t
 
 **Special code fence:**
 - `` ```block-json `` → automatically rendered via [`u-element-block`](./element-block.md)
+- `` ```mermaid `` → drawn as a diagram by [`u-mermaid-block`](./mermaid-block.md)
 - All other HTML inside markdown is escaped to prevent XSS
 - Strikethrough takes two tildes (`~~text~~`). A single tilde stays text, so ranges such as `10~20` or `~5 min` read as written — GFM's single-tilde strikethrough (`~text~`) is not recognised
 - Bold and italic work next to Korean, Japanese and Chinese text: `**`a.txt`**입니다`, `**「重要」**です` and `请看**（注意）**。` are emphasis. CommonMark leaves them literal (a closing `**` after punctuation may not be followed by a letter); the CJK-friendly amendment treats a CJK character there as punctuation. Latin text keeps CommonMark behaviour
@@ -44,6 +45,19 @@ scrolling.
 
 **Fenced code becomes a nested [`u-code-block`](code-block.md)**, not a plain `<pre>`, so fenced
 code follows that component's contract (no vertical cap; long lines scroll horizontally).
+
+## Numbered citations
+
+`citationsIn` turns the `[n]` of a text into `refs`. Numbers without a source, links and code stay as written.
+
+```ts
+import { citationsIn } from '@iyulab/chat-components';
+
+const { value, refs } = citationsIn('The limit is 120 [1].', (n) => sources[n - 1]);
+block.value = value;
+block.refs = refs;
+block.addEventListener('reference-select', (e) => showSource(refs[e.detail.index]));   // sources without a url
+```
 
 ## Properties
 

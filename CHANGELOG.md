@@ -2,8 +2,65 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`u-conversation`** — a whole conversation screen over one `ConversationSource`: list, thread and input. What the source cannot
+  do is not shown. Fits the place it is in; in a narrow one the list becomes a cover.
+- **`u-conversation-list`** and **`ConversationListController`** — earlier conversations by day, with search, renaming, deletion and
+  older pages. `iyuConversations()` lists and deletes too.
+- **`u-ask-block`** — asks a person for an approval or an answer. It recommends nothing, never answers by itself, and is answered
+  only when the source says so. `u-thread` draws `ask` parts with it, and `ConversationController.answer()` sends the answer.
+- **`u-thread`**: `renderAfter` draws more under a finished answer, `renderRunning` at the foot of one that is being made, `renderQuestion`
+  inside the question's bubble; `retryable` says which turns offer to ask again. A `stageLabels` entry can be a function that
+  writes the words of a stage from its `detail`.
+- **`u-data-answer`** — an answer made by querying data: the text, with the values that are really in the data marked, and its
+  table. Names stand over their codes, totals appear only for columns that may be added up and never from a table with rows
+  missing, and a period that was ignored or a text that was withheld is said first. Several questions get one answer each.
+- **`u-document-answer`** — an answer from documents: `[n]` in the text leads to the passage, by keyboard too.
+- **`u-answer-rating`** — good or bad, and why. `u-thread` shows it with `rateable`, and `ConversationController.rate()` sends it.
+- **`u-thread`** draws `data-query` and `document-query` parts itself; `renderPart` still comes first. `compose` hands over text
+  for the input: something to ask next, or the question as it was read, to correct.
+- **`iyuConversations()`** (`@iyulab/chat-components/sources/iyu-conversations`) — a ready source for an `Iyu.AI.Conversations`
+  server.
+- **`citationsIn()`** and **`reference-select`** — turn the `[n]` of a text into citations, and hear which one was pressed when
+  it has no address.
+- **`u-table-block`** — `row-names` keeps the first column in view, `caption` and `note` say what the table covers, `total-rows`
+  counts rows that were not given; a cell can carry a `value` for sort and downloads and a second line (`detail`).
+- **`u-thread`** — questions and answers in order. Follows a growing answer until the reader scrolls up, draws again only the
+  turn that changed, shows the stages of a running answer and folds them afterwards, tells a stopped answer from a cut
+  connection and a failure, and has empty, opening and failed states. Structured parts are drawn by the app (`renderPart`).
+- **`ConversationController`** — opens a conversation, asks, joins a cut answer again, stops. The app supplies a
+  `ConversationSource`; two methods, `open` and `ask`, are enough.
+- **`u-tool-group`, `u-tool-block`, `u-reasoning-block`** — the tool calls and thoughts between two pieces of text, as one
+  quiet line. While running it names what is being done now; afterwards it says how many tools were used and how long it
+  took. A failed call and its reason stay on screen while the group is closed. Input and output are drawn as text, the
+  first 4,000 characters first. Assistive technology hears the start once and the end once, not every call.
+- **`mermaid` fences are diagrams** — `u-marked-block` draws them with nothing to turn on (`u-mermaid-block`). Colours and type
+  follow the page, sideways flows stand up in narrow places, links and pictures inside a diagram are left out, and a diagram
+  with a mistake stays on screen as code. `mermaid` is a new dependency, loaded when the first diagram appears.
+- **`u-diagram-block`** (`@iyulab/chat-components/blocks/diagram`) — a `declart` fence in an answer becomes a diagram: steps,
+  trees, timelines, states, systems, comparisons. Needs `@iyulab/declart-web`, loaded when the first diagram appears.
+- **`u-widget-block`** (`@iyulab/chat-components/blocks/widget`) — a `u-widget` fence becomes a chart, a figure or a state, in
+  the colours of the page. Only widgets that show data are drawn; buttons, forms, media and raw chart options are not. Needs
+  `@iyulab/u-widgets` and `echarts`, loaded when they are first needed.
+- **`u-scene-block`** (`@iyulab/chat-components/blocks/scene`) — a `u-scene` fence becomes an engineering figure to scale: angles,
+  sections, loads, curves. Needs `@iyulab/u-scene`, loaded when the first figure appears.
+- **`u-form-block`** (`@iyulab/chat-components/blocks/form`) — a `formdown` fence becomes a form that asks for several things at
+  once. It sends nothing: the answers come out of `compose` as text, and `u-conversation` puts them into the input. Passwords,
+  files and hidden fields are not asked for, and nothing written on a field reaches the page unread. Needs `@formdown/core` and
+  `@formdown/ui`, loaded when the first form appears.
+- These entries add how to write their fence to `ElementPromptBuilder`, and a declaration that cannot be drawn stays on
+  screen as code.
+- **`registerToolBlock()`** — draw the output of one tool with your own element.
+- **`Turn` and `applyTurnEvent()`** — an answer as ordered parts (text, reasoning, tool, question, data) and a pure function
+  that adds one event of a stream to it, with `settleTurn()` for stored turns and `groupTurnParts()` for drawing. No wire
+  format is assumed; an app maps its own stream to `TurnEvent`.
+
 ### Fixed
 
+- `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
+- `u-marked-block`: when an answer paused and went on, charts and other blocks above the growing end went back to their
+  placeholder and were built again. A block with something after it is now drawn once and stays.
 - `u-marked-block`: bold or italic text that ends in punctuation right before a citation (`**6.3 (%)**` with a ref after it) kept its
   asterisks on the page.
 - `u-images-block`, right to left: an arrow of the lightbox no longer turns to point the other way while the pointer is on it.

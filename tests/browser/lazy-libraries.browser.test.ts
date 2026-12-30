@@ -11,6 +11,8 @@ import type { UCodeBlock } from '../../src/components/blocks/UCodeBlock.js';
  * elements. Until then (and if they never arrive) the same text is on screen. The tests run in order: each library can load
  * only once per page.
  */
+// 기록은 처음 250개에서 멈춘다 — 소스 모듈을 하나씩 받는 시험 페이지는 그만큼을 이미 쓴다.
+performance.setResourceTimingBufferSize(5000);
 const requested = (name: string) =>
   performance.getEntriesByType('resource').filter((r) => new RegExp(`/(?:deps|katex|highlight\\.js)/.*${name}`).test(r.name) && !/languages_dart|dart/.test(r.name)).length > 0;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

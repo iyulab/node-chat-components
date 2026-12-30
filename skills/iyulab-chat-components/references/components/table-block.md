@@ -98,6 +98,10 @@ fill — and as tall as the search box, so the toolbar reads as one line under t
 | `footerInDownload` | `boolean` | `false` | Also writes the footer as the last line of the CSV/XLS file (attribute `footer-in-download`) |
 | `highlights` | `string[]` | — | Words to mark in the cells. Same matching as [`u-marked-block`](./marked-block.md#highlights), which passes its own to the tables it renders |
 | `toolbarMinRows` | `number` | `0` | Rows the table needs before the toolbar (search, row count, downloads) stands; `Infinity` turns it off (attribute `toolbar-min-rows`). A search in progress keeps it. Inside markdown set `tableToolbarMinRows` on [`u-marked-block`](./marked-block.md) |
+| `rowNames` | `boolean` | `false` | The first column names the row: it stays in view while the table is moved sideways and is read as a row header (attribute `row-names`) |
+| `totalRows` | `number` | — | How many rows there are when only some were given; the row count says so (attribute `total-rows`) |
+| `caption` | `string` | — | A few words next to the row count, such as the period |
+| `note` | `string` | — | A line under the table: what is missing, what the totals cover |
 
 ## Footer
 
@@ -142,6 +146,7 @@ function is called with all of them there.
 | Part | Description |
 |------|-------------|
 | `base` | The block box (border, radius, spacing) — style the box here, not on the host |
+| `note` | The line under the table |
 | `sort-button` | A column header's sort toggle |
 
 ## TableCell Type
@@ -150,6 +155,8 @@ function is called with all of them there.
 interface TableCell {
   text: string;
   html?: string;
+  value?: string | number;
+  detail?: string;
   align: 'left' | 'center' | 'right' | null;
 }
 
@@ -160,6 +167,10 @@ type TableFooter = TableCell[] | ((rows: TableCell[][]) => TableCell[]);
 CSV/XLS downloads use it. For a formatted cell, also give `html` — trusted markup that only the screen uses; search,
 sort and downloads still read `text`. `u-marked-block` fills both from its markdown renderer. Never put an untrusted
 string in `html`.
+
+`value` is what the text stands for, when they differ: with `{ text: '1,284', value: 1284 }` sort and downloads use 1284.
+`detail` is a second, smaller line, such as the code under a name; search finds it. In a header cell `detail` names that
+line, and downloads then give it a column of its own.
 
 ## Features
 

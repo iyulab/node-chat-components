@@ -62,8 +62,19 @@ npx skills add ./node_modules/@iyulab/chat-components
 
 | Tag | Description |
 |-----|-------------|
+| `u-conversation` | A whole conversation screen: list, thread and input over one source |
+| `u-conversation-list` | Earlier conversations by day — find, rename, delete, older ones |
+| `u-thread` | Questions and answers in order. Follows a growing answer, stages, stop, ask again, empty/opening/failed states |
 | `u-message` | Chat message wrapper. Slot-based block layout, loading animation, bubble/default styles |
 | `u-prompt` | Chat input. Auto-resize textarea, file attachment preview, integrated send/stop button, `@`/`/` lists that open while writing |
+
+### Answers with evidence
+
+| Tag | Description |
+|-----|-------------|
+| `u-data-answer` | An answer from data: text with its values marked, the table, the period, totals, what to ask next |
+| `u-document-answer` | An answer from documents: `[n]` in the text leads to the passage |
+| `u-answer-rating` | Good or bad, and why |
 
 ### Content Blocks
 
@@ -73,6 +84,10 @@ npx skills add ./node_modules/@iyulab/chat-components
 | `u-code-block` | Syntax-highlighted code block (Highlight.js) with language label and copy button |
 | `u-text-block` | Plain text display or editable textarea |
 | `u-file-block` | File card — type-based preview (image/video) or icon, click-to-open overlay, download, remove |
+| `u-tool-group` | The tool calls and thoughts between two texts as one line; failures stay visible |
+| `u-tool-block` | One tool call — state, time, input and output |
+| `u-reasoning-block` | A model's reasoning, collapsed to one line |
+| `u-ask-block` | Asks a person: an approval or a question; never answers by itself |
 | `u-ref-block` | Reference source group — collapse/expand, card grid |
 | `u-table-block` | Table — column sort, search, CSV/XLS download |
 
@@ -98,6 +113,18 @@ const systemPrompt = `You are a helpful assistant.\n\n${extraInstructions}`;
 markedBlock.value = llmResponse;
 ```
 
+A `mermaid` fence is drawn as a diagram with nothing to turn on.
+
+Other diagrams (`declart` fence), charts (`u-widget`), engineering figures (`u-scene`) and forms (`formdown`) are drawn by engines your app
+installs, one entry each:
+
+```ts
+import '@iyulab/chat-components/blocks/diagram'; // npm install @iyulab/declart-web
+import '@iyulab/chat-components/blocks/widget';  // npm install @iyulab/u-widgets echarts
+import '@iyulab/chat-components/blocks/scene';   // npm install @iyulab/u-scene
+import '@iyulab/chat-components/blocks/form';    // npm install @formdown/core @formdown/ui
+```
+
 > - Extras system details: **[docs/extras-system.md](./docs/extras-system.md)**
 
 ---
@@ -108,6 +135,11 @@ markedBlock.value = llmResponse;
 |-------|--------|--------|-------------|
 | `send` | `u-prompt` | — | Send button clicked or Enter pressed |
 | `stop` | `u-prompt` | — | Stop button clicked while loading |
+| `compose` | `u-thread`, `u-data-answer`, `u-form-block` | — | Text to put into the input |
+| `rate` | `u-thread`, `u-answer-rating` | — | An answer was rated |
+| `answer` | `u-thread`, `u-ask-block` | — | A question to the person was answered |
+| `conversation-change` | `u-conversation` | — | Another conversation is open |
+| `reference-select` | `u-ref-tag` | — | A citation without an address was pressed |
 | `remove` | `u-file-block` | — | Remove button clicked |
 
 ---

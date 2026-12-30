@@ -239,7 +239,7 @@ function slottedContentAt(el: Element, x: number, y: number): boolean {
  */
 const NOT_A_TARGET = new Set<string>([
   // 표시 전용 — 사용자가 활성화하는 영역이 없다.
-  'u-element-block', 'u-text-block', 'u-message', 'u-video-block',
+  'u-element-block', 'u-text-block', 'u-message', 'u-video-block', 'u-mermaid-block',
 
   // 🔴**타깃이 «형제 컴포넌트»인 것 — 그 크기는 `@iyulab/components` 의 계약이다.**
   //   `u-code-block` 은 `u-copy-button`, `u-chart-block`·`u-prompt` 는 `u-button` 을 놓을
@@ -334,6 +334,85 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
   'u-ref-block': {
     html: '<u-ref-block title="References"></u-ref-block>',
     targets: () => inShadow(document.querySelector('u-ref-block')!, 'button.header'),
+  },
+  'u-tool-block': {
+    // 긴 출력이라 «나머지 보기» 까지 셋 — 줄 · 복사 · 나머지.
+    html: '<u-tool-block label="Read" state="done" open></u-tool-block>',
+    prepare: async (el) => { Object.assign(el, { output: 'a'.repeat(5000) }); await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50)); },
+    targets: () => inShadow(document.querySelector('u-tool-block')!, 'button'),
+  },
+  'u-tool-group': {
+    html: '<u-tool-group></u-tool-group>',
+    prepare: async (el) => {
+      const part = { type: 'tool', name: 'read', state: 'done' };
+      Object.assign(el, { parts: [{ ...part, id: '1' }, { ...part, id: '2' }] }); await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+    },
+    targets: () => inShadow(document.querySelector('u-tool-group')!, 'button'),
+  },
+  'u-reasoning-block': {
+    html: '<u-reasoning-block value="Because." state="done"></u-reasoning-block>',
+    targets: () => inShadow(document.querySelector('u-reasoning-block')!, 'button'),
+  },
+  'u-thread': {
+    // 답하는 턴(멈추기) · 끝난 턴(과정 보기 · 복사 · 다시 묻기) · 실패한 턴(다시 묻기).
+    html: '<u-thread></u-thread>',
+    prepare: async (el) => {
+      const turn = { question: 'Q', stages: [{ name: 'run' }], parts: [{ type: 'text', text: 'A' }] };
+      Object.assign(el, { turns: [{ ...turn, id: '1', state: 'completed' }, { ...turn, id: '2', state: 'failed' }, { ...turn, id: '3', state: 'running' }] });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-thread')!, 'button, u-button, u-icon-button, u-copy-button'),
+  },
+  'u-data-answer': {
+    html: '<u-data-answer></u-data-answer>',
+    prepare: async (el) => {
+      Object.assign(el, { text: 'A', question: 'Q', data: { periodIgnored: true, followUps: ['By item', 'By month'] } });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-data-answer')!, 'button, u-button'),
+  },
+  'u-document-answer': {
+    // 구절 목록의 접기 · 긴 구절의 나머지 보기.
+    html: '<u-document-answer></u-document-answer>',
+    prepare: async (el) => {
+      Object.assign(el, { text: 'A [1]', data: { citations: [{ n: 1, title: 'T', content: 'a word '.repeat(100) }] } });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-document-answer')!, 'summary, button'),
+  },
+  'u-ask-block': {
+    html: '<u-ask-block></u-ask-block>',
+    prepare: async (el) => {
+      Object.assign(el, { ask: { type: 'ask', id: 'a', prompt: 'Go?', state: 'open', freeText: true, choices: [{ key: 'y', label: 'Yes' }, { key: 'n', label: 'No' }] } });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-ask-block')!, 'u-button:not([disabled])'),
+  },
+  'u-conversation-list': {
+    html: '<u-conversation-list style="width:288px;height:300px" renamable></u-conversation-list>',
+    prepare: async (el) => {
+      Object.assign(el, { items: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }] });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    // 줄 전체가 단추이고 그 끝에 메뉴가 얹힌다 — 줄의 끝을 누르면 메뉴가 받는 것이 맞아 줄은 재지 않는다(높이 44px).
+    targets: () => inShadow(document.querySelector('u-conversation-list')!, 'u-icon-button, u-button'),
+  },
+  'u-conversation': {
+    html: '<u-conversation style="width:380px;height:600px"></u-conversation>',
+    prepare: async (el) => {
+      Object.assign(el, { source: { open: async () => ({ turns: [] }), ask: async function* () {}, list: async () => ({ items: [] }) }, examples: [{ question: 'A?' }, { question: 'B?' }] });
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 150));
+    },
+    targets: () => inShadow(document.querySelector('u-conversation')!, 'header u-icon-button, .hello button'),
+  },
+  'u-answer-rating': {
+    html: '<u-answer-rating></u-answer-rating>',
+    prepare: async (el) => {
+      Object.assign(el, { reasons: ['Wrong', 'Too long'] });
+      inShadow(el, '.bad').forEach((b) => (b as HTMLElement).click());
+      await (el as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete; await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => inShadow(document.querySelector('u-answer-rating')!, 'u-icon-button, button, u-button'),
   },
   'u-map-block': {
     html: '<u-map-block lat="37.5" lng="127.0" label="Seoul"></u-map-block>',
@@ -618,7 +697,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       expect(
         `판정 ${Object.keys(FIXTURES).length}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')})` +
         ` · 대상아님 ${NOT_A_TARGET.size} · 인라인예외 ${INLINE_PROSE.size}`,
-      ).toBe('판정 8(9상태) · 미판정 0() · 대상아님 8 · 인라인예외 1');
+      ).toBe('판정 18(19상태) · 미판정 0() · 대상아님 9 · 인라인예외 1');
     });
 
     it('규칙 표에 «등록되지 않은» 이름이 남아 있지 않다 (표가 낡지 않게)', () => {
