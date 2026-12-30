@@ -5,11 +5,15 @@ import { Tokenizer, type MarkedExtension } from "marked";
  * (Fullwidth punctuation such as `「」（）。` is already punctuation to CommonMark.)
  */
 const CJK = /\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}/u.source;
+/** The letters that hold the place of a citation (`HtmlPlaceholder`). `**「a」**[1]` closed at the `[` before it became one. */
+const PLACEHOLDER = "\\uE000\\uE001";
+/** What counts as punctuation for the flanking test when the other side of the run is punctuation. */
+const YIELDING = CJK + PLACEHOLDER;
 /** Punctuation as CommonMark counts it (Unicode P and S), less the delimiters themselves. */
 const PUNCT = /(?:(?![*_~])[\p{P}\p{S}])/u.source;
 /** A CJK character on one side of a delimiter run whose other side is punctuation. */
-const BESIDE_PUNCT_RUN = new RegExp(`(?<=${PUNCT}[*_]+)[${CJK}]|[${CJK}](?=[*_]+${PUNCT})`, "gu");
-const CJK_CHAR = new RegExp(`^[${CJK}]$`, "u");
+const BESIDE_PUNCT_RUN = new RegExp(`(?<=${PUNCT}[*_]+)[${YIELDING}]|[${YIELDING}](?=[*_]+${PUNCT})`, "gu");
+const CJK_CHAR = new RegExp(`^[${YIELDING}]$`, "u");
 const RUN_BEFORE_PUNCT = new RegExp(`^[*_]+${PUNCT}`, "u");
 /** What a masked CJK character becomes — punctuation the delimiter scanner already uses for its own masks. */
 const AS_PUNCT = "+";

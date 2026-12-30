@@ -61,6 +61,8 @@
 - `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
 - `u-marked-block`: when an answer paused and went on, charts and other blocks above the growing end went back to their
   placeholder and were built again. A block with something after it is now drawn once and stays.
+- `u-marked-block`: bold or italic text that ends in punctuation right before a citation (`**6.3 (%)**` with a ref after it) kept its
+  asterisks on the page.
 - `u-images-block`, right to left: an arrow of the lightbox no longer turns to point the other way while the pointer is on it.
 
 ## [0.33.0] - 2026-12-30
