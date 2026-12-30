@@ -96,6 +96,7 @@ export class UConversationList extends UElement {
 
   /** 지금 연 대화의 줄에, 없으면 목록에 초점을 둡니다. */
   public override focus(options?: FocusOptions): void {
+    super.focus(options); // 대기 중인 렌더(방금 붙었으면 첫 렌더)를 끝낸다 — 초점 받을 것이 그때 생긴다.
     (this.renderRoot.querySelector<HTMLElement>('.item[aria-current]') ?? this.list)?.focus(options);
   }
 

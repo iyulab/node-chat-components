@@ -254,6 +254,7 @@ export class UPrompt extends UElement {
 
   /** 글을 쓰는 칸에 초점을 준다. 화면에 섰다고 스스로 초점을 가져가지는 않는다. */
   public override focus(options?: FocusOptions): void {
+    super.focus(options); // 대기 중인 렌더(방금 붙었으면 첫 렌더)를 끝낸다 — 초점 받을 것이 그때 생긴다.
     if (this.blockEl) this.blockEl.focus(options);
     else void this.updateComplete.then(() => this.blockEl?.focus(options));
   }

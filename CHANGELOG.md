@@ -62,6 +62,8 @@
 
 ### Fixed
 
+- **`focus()` works on an element that was just added**, as it does on a native one (`u-thread`, `u-conversation-list`; `u-prompt` and `u-text-block` take it at once instead of a moment later). It waited for nothing and did nothing,
+  without an error, until the first render had made the control inside. Needs `@iyulab/components` of the same release.
 - `u-prompt` had no border and no background on a page without the token sheet, so the input could not be seen. The quick start now
   says to load the sheet or call `Theme.init()`.
 - `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.

@@ -138,6 +138,7 @@ export class UThread extends UElement {
 
   /** 구르는 자리에 초점을 둡니다 — 화살표로 읽을 수 있게. */
   public override focus(options?: FocusOptions): void {
+    super.focus(options); // 대기 중인 렌더(방금 붙었으면 첫 렌더)를 끝낸다 — 초점 받을 것이 그때 생긴다.
     this.scroller?.focus(options);
   }
 

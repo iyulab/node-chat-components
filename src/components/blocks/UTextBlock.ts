@@ -85,6 +85,7 @@ export class UTextBlock extends UElement {
    * textarea에 포커스를 줍니다.
    */
   public override focus(options?: FocusOptions): void {
+    super.focus(options); // 대기 중인 렌더(방금 붙었으면 첫 렌더)를 끝낸다 — 초점 받을 것이 그때 생긴다.
     if (this.textareaEl) this.textareaEl.focus(options);
     else void this.updateComplete.then(() => this.textareaEl?.focus(options));
   }
