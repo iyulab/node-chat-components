@@ -58,6 +58,8 @@
 
 ### Fixed
 
+- `u-prompt` had no border and no background on a page without the token sheet, so the input could not be seen. The quick start now
+  says to load the sheet or call `Theme.init()`.
 - `u-table-block`: empty cells sorted as zero, in the middle of the numbers. They now come last in both directions.
 - `u-marked-block`: when an answer paused and went on, charts and other blocks above the growing end went back to their
   placeholder and were built again. A block with something after it is now drawn once and stays.

@@ -17,12 +17,14 @@ export const styles = css`
   }
   .header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
+  /* 제목이 단추 옆에 안 들어가면 단추가 다음 줄로 간다 — 줄이면 낱말이 가운데서 끊긴다. */
   h2 {
-    flex: 1;
-    min-width: 0;
+    flex: 1 0 auto;
+    max-width: 100%;
     margin: 0;
     font-size: 1em;
     font-weight: 600;

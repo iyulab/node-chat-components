@@ -59,6 +59,10 @@ export const styles = css`
   .error {
     color: var(--u-danger-color-strong, #C62828);
   }
+  /* 테두리의 옅은 빛깔만으로는 위험한 선택지가 구별되지 않는다. */
+  u-button[color="danger"] {
+    color: var(--u-danger-color-strong, #C62828);
+  }
 
   /* 답하고 나면 답 사이의 조용한 일이다. */
   .settled {

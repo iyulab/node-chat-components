@@ -18,8 +18,13 @@ npm install @iyulab/chat-components
 ## Quick Start
 
 ```ts
+import '@iyulab/components/styles/tokens.css';   // colours, borders and type — or `Theme.init()`, see below
 import '@iyulab/chat-components';
 ```
+
+One of the two is needed: without the token sheet, borders and backgrounds are missing and the text of an answer has another
+font than the rest. `Theme.init()` from `@iyulab/components/utilities/theme` puts the sheet in at run time and follows light and
+dark.
 
 ```html
 <u-message>

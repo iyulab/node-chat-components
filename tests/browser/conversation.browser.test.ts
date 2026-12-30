@@ -63,6 +63,20 @@ describe('u-conversation', () => {
     expect(changes).toEqual(['b']);
   });
 
+  it('the heading of the list stays on one line, whatever the width and the size of the text', async () => {
+    await mount();
+    for (const [width, size] of [['', '16px'], ['220px', '16px'], ['', '22px']]) {
+      el.style.setProperty('--conversation-list-width', width || null);
+      el.style.fontSize = size;
+      await settle();
+      const h2 = inList('h2')[0];
+      const range = document.createRange();
+      range.selectNodeContents(h2);
+      expect(range.getClientRects().length, `${width} ${size}`).toBe(1);
+      expect(h2.scrollWidth, `${width} ${size}`).toBeLessThanOrEqual(h2.clientWidth);
+    }
+  });
+
   it('a new conversation gets its id and its place in the list with the first question', async () => {
     const ask = vi.fn(source().ask);
     const open = vi.fn(source().open);

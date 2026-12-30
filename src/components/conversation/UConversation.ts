@@ -54,7 +54,7 @@ export interface ConversationExample {
  * @csspart thread - 스레드(`u-thread`)
  * @csspart prompt - 입력창(`u-prompt`)
  *
- * @cssproperty [--conversation-list-width=288px] - 목록의 폭
+ * @cssproperty [--conversation-list-width=300px] - 목록의 폭
  *
  * @event {CustomEvent<ConversationChangeEventDetail>} conversation-change - 열린 대화가 바뀌었을 때(새 대화는 첫 질문에서 `id` 가 생긴다)
  */

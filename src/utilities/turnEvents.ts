@@ -62,9 +62,11 @@ export function applyTurnEvent(turn: Turn, event: TurnEvent): Turn {
 
 /**
  * 끝난 턴에 «하는 중» 으로 남은 조각을 닫습니다 — 도구와 추론은 `stopped`, 열린 물음은 `closed`. 저장된 턴을 열 때 쓰고,
- * `applyTurnEvent` 도 마지막 사건에서 이것을 지납니다. 물음을 답한 것으로 바꾸는 일은 없습니다.
+ * `applyTurnEvent` 도 마지막 사건에서 이것을 지납니다. 물음을 답한 것으로 바꾸는 일은 없습니다. 서버가 빈 목록을 빼고 보낸
+ * 턴은 `stages` · `parts` 를 채워 돌려줍니다 — 한 턴 때문에 대화 전체가 그려지지 않는 일이 없게.
  */
 export function settleTurn(turn: Turn): Turn {
+  if (!turn.stages || !turn.parts) turn = { ...turn, stages: turn.stages ?? [], parts: turn.parts ?? [] };
   if (turn.state === 'running') return turn;
   return {
     ...turn,

@@ -17,7 +17,7 @@ export const styles = css`
     background-color: var(--u-bg-color, #FFFFFF);
   }
   .with-list:not(.narrow) {
-    grid-template-columns: var(--conversation-list-width, 288px) minmax(0, 1fr);
+    grid-template-columns: var(--conversation-list-width, 300px) minmax(0, 1fr);
   }
 
   .side {

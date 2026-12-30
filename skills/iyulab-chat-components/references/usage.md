@@ -13,8 +13,13 @@ npm install @iyulab/chat-components
 ### All at once
 
 ```ts
+import '@iyulab/components/styles/tokens.css';   // colours, borders and type — or `Theme.init()`, see below
 import '@iyulab/chat-components';
 ```
+
+One of the two is needed: without the token sheet, borders and backgrounds are missing and the text of an answer has another
+font than the rest. `Theme.init()` from `@iyulab/components/utilities/theme` puts the sheet in at run time and follows light and
+dark.
 
 ### Individual (tree-shakable)
 
@@ -34,6 +39,9 @@ import type { BlockItem, ReferenceSource } from '@iyulab/chat-components';
 ---
 
 ## Basic Chat UI
+
+For a whole screen — the list of conversations, the thread and the input over your own server or agent loop — start from
+[`u-conversation`](./components/conversation.md). What follows puts single messages together by hand.
 
 Minimal setup connecting a message list and input prompt:
 
@@ -58,7 +66,9 @@ prompt.addEventListener('send', (e) => {
   // Add user message
   const userMsg = document.createElement('u-message');
   userMsg.position = 'right';
-  userMsg.innerHTML = `<u-text-block .value="${value}"></u-text-block>`;
+  const words = document.createElement('u-text-block');
+  words.value = value;
+  userMsg.append(words);
   messages.appendChild(userMsg);
   prompt.value = '';
 

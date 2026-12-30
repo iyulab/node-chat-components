@@ -93,6 +93,13 @@ describe('applyTurnEvent', () => {
     expect(settleTurn(empty())).toMatchObject({ state: 'running' });
   });
 
+  it('a stored turn whose empty lists were left out is filled', () => {
+    const { stages: _stages, parts: _parts, ...sparse } = empty();
+    for (const state of ['completed', 'running'] as const) {
+      expect(settleTurn({ ...sparse, state } as Turn)).toMatchObject({ state, stages: [], parts: [] });
+    }
+  });
+
   it('an event it does not know changes nothing', () => {
     const turn = empty();
     expect(applyTurnEvent(turn, { type: 'later-idea' } as unknown as TurnEvent)).toBe(turn);

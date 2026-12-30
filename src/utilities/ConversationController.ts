@@ -48,12 +48,13 @@ export class ConversationController {
       const { title, turns } = await this.source.open(id, opening.signal);
       if (opening.signal.aborted) return;
       this.opening = undefined;
-      const last = turns.at(-1);
+      const stored = turns.at(-1);
+      const last = stored && settleTurn(stored);
       const resume = last?.state === 'running' && this.source.resume;
       this.update({
         id, title, status: 'ready', answering: false,
         // 답하는 중으로 저장된 턴에 이을 길이 없으면 끝나지 않는 «답하는 중» 으로 두지 않는다.
-        turns: turns.map((t) => (t === last && resume ? t : settleTurn(t.state === 'running' ? { ...t, state: 'interrupted' } : t))),
+        turns: turns.map((t) => (t === stored && resume ? last : settleTurn(t.state === 'running' ? { ...t, state: 'interrupted' } : t))),
       });
       if (last && resume) void this.follow(last.id, (signal) => this.source.resume!(id, last, signal));
     } catch (error) {

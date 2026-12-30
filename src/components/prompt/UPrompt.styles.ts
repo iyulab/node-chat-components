@@ -14,14 +14,14 @@ export const styles = css`
     display: flex;
     flex-direction: column;
     padding: 12px;
-    border: 1px solid var(--u-border-color);
+    border: 1px solid var(--u-border-color, #E0E0E0);
     border-radius: 8px;
-    background-color: var(--u-bg-color);
+    background-color: var(--u-bg-color, #FFFFFF);
   }
   :host(:focus-within) .base {
     outline: none;
-    border-color: var(--u-border-color-strong);
-    box-shadow: 0 0 0 1px var(--u-border-color-weak);
+    border-color: var(--u-border-color-strong, #BDBDBD);
+    box-shadow: 0 0 0 1px var(--u-border-color-weak, #EEEEEE);
   }
   :host([loading]) .base::before {
     content: '';

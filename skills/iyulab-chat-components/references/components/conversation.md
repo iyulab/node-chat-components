@@ -25,6 +25,7 @@ chat.addEventListener('conversation-change', (e) => putInTheAddress(e.detail.id)
 
 - **What the source cannot do is not on the screen.** Without `list` there is no list, without `rate` no rating, without
   `rename` or `remove` no such menu item.
+- **Load the token sheet** (`@iyulab/components/styles/tokens.css`) or call `Theme.init()` once in the app.
 - It fits the place it is put in, not the window. Under 760px the list becomes a cover opened from the header.
 - What was being written stays with its conversation until the element is gone.
 - To put the parts together yourself, use [`u-thread`](./thread.md), [`u-conversation-list`](./conversation-list.md),
@@ -87,4 +88,4 @@ The events of the parts inside (`rate`, `answer`, `conversation-select` …) als
 
 | Name | Description |
 |------|-------------|
-| `--conversation-list-width` | Width of the list (default `288px`) |
+| `--conversation-list-width` | Width of the list (default `300px`) |
