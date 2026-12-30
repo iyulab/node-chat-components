@@ -56,6 +56,10 @@
   that adds one event of a stream to it, with `settleTurn()` for stored turns and `groupTurnParts()` for drawing. No wire
   format is assumed; an app maps its own stream to `TurnEvent`.
 
+### Changed
+
+- **Runtime dependency ranges follow the current releases** (`marked` `^18.4.5`, `highlight.js` `^11.13.0`, `katex` `^0.19.5`). No behaviour change.
+
 ### Fixed
 
 - `u-prompt` had no border and no background on a page without the token sheet, so the input could not be seen. The quick start now

@@ -77,10 +77,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "highlight.js": "^11.12.0",
-    "katex": "^0.19.1",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.5",
     "lit": "^3.3.3",
-    "marked": "^18.4.1",
+    "marked": "^18.4.5",
     "mermaid": "^13.0.0"
   },
   "peerDependencies": {
@@ -123,23 +123,23 @@
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@eslint/js": "^10.0.1",
-    "@formdown/core": "^0.32.0",
-    "@formdown/ui": "^0.32.0",
+    "@formdown/core": "^0.32.1",
+    "@formdown/ui": "^0.32.1",
     "@iyulab/components": "^4.2.0",
     "@iyulab/declart-web": "^0.28.0",
     "@iyulab/u-scene": "^0.9.0",
     "@iyulab/u-widgets": "^0.61.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^5.1.2",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "echarts": "^6.1.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-lit": "^2.4.0",
-    "globals": "^17.15.0",
-    "openai": "^7.71.0",
+    "globals": "^17.15.1",
+    "openai": "^7.82.1",
     "typescript": "^6.0.2",
-    "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.2",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2"
   }
