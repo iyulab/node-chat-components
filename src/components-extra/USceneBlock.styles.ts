@@ -4,9 +4,9 @@ import { css } from 'lit';
 export const styles = css`
   :host {
     --u-scene-ink: var(--u-txt-color);
-    --u-scene-ink-strong: var(--u-txt-color-strong, var(--u-txt-color));
+    --u-scene-ink-strong: var(--u-txt-color-strong, #000000);
     --u-scene-muted: var(--u-txt-color-weak);
-    --u-scene-faint: var(--u-border-color-strong, var(--u-txt-color-weak));
+    --u-scene-faint: var(--u-border-color-strong, #BDBDBD);
     --u-scene-line: var(--u-border-color);
     --u-scene-paper: var(--u-bg-color);
     --u-scene-primary: var(--u-chart-color-4);
