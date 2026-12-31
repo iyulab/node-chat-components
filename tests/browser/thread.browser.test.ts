@@ -100,6 +100,20 @@ describe('u-thread', () => {
     }
   });
 
+  it('a scroll event of its own that comes after the wheel does not catch the reader again', async () => {
+    const grown = (n: number) => [...many(6), turn('x', { state: 'running', parts: [{ type: 'text', text: paragraph.repeat(n) }] })];
+    await mount({ turns: grown(2) });
+    await atEnd();
+    await settle(300);
+    box().dispatchEvent(new WheelEvent('wheel', { deltaY: -300, bubbles: true }));
+    box().dispatchEvent(new Event('scroll')); // nothing moved yet
+    const top = box().scrollTop;
+    el.turns = grown(6);
+    await settle();
+    expect(box().scrollTop).toBe(top);
+    expect($('.latest')).not.toBeNull();
+  });
+
   it('a new question is shown even to a reader who went up', async () => {
     const turns = many(6);
     await mount({ turns });

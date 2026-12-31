@@ -383,8 +383,9 @@ export class UThread extends UElement {
     const now = performance.now();
     const up = box.scrollTop < this.lastTop - 1;
     if (this.distance(box) <= NEAR_END) {
-      // 부드러운 스크롤의 첫 걸음은 아직 끝 가까이다 — 올리는 중이면 도로 붙잡지 않는다.
-      if (!up || now - this.handAt > HAND) this.pinned = true;
+      // 부드러운 스크롤의 첫 걸음은 아직 끝 가까이다 — 올리는 중이면 도로 붙잡지 않는다. 막 올리려 한 사람에게는 앞서 따라가며
+      // 굴린 것의 `scroll` 이 첫 걸음보다 먼저 오기도 한다(Safari) — 움직이지 않은 그것도 붙잡지 않는다.
+      if (box.scrollTop > this.lastTop + 1 || now - this.handAt > HAND) this.pinned = true;
     } else if (up) {
       if (!this.pinned || this.held || now - this.handAt < HAND || now - this.drawnAt > REDRAWN) this.pinned = false;
       else return this.follow();
