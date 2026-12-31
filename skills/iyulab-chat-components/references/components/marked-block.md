@@ -1,7 +1,7 @@
 # u-marked-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UMarkedBlock.js';
+import '@iyulab/chat-components/marked-block';
 ```
 
 **Tag:** `u-marked-block`

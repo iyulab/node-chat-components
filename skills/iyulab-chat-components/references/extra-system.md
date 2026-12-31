@@ -36,7 +36,7 @@ const systemPrompt = `You are a helpful assistant.\n\n${prompt}`;
 Need only one or two of the built-ins (e.g. to skip bundling `chart.js`)? Import the specific component directly instead of the bulk `/extra` entry:
 
 ```ts
-import '@iyulab/chat-components/dist/components-extra/UImagesBlock.js';
+import '@iyulab/chat-components/images-block';
 ```
 
 ## Built-in Extras

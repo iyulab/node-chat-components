@@ -1,7 +1,7 @@
 # u-document-answer
 
 ```ts
-import '@iyulab/chat-components/dist/components/answer/UDocumentAnswer.js';
+import '@iyulab/chat-components/document-answer';
 ```
 
 **Tag:** `u-document-answer`

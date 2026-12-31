@@ -1,7 +1,7 @@
 # u-conversation
 
 ```ts
-import '@iyulab/chat-components/dist/components/conversation/UConversation.js';
+import '@iyulab/chat-components/conversation';
 ```
 
 **Tag:** `u-conversation`

@@ -1,7 +1,7 @@
 # u-tool-group
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UToolGroup.js';
+import '@iyulab/chat-components/tool-group';
 ```
 
 **Tag:** `u-tool-group`

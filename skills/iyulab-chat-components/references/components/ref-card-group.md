@@ -1,7 +1,7 @@
 # u-ref-card-group
 
 ```ts
-import '@iyulab/chat-components/dist/components/references/URefCardGroup.js';
+import '@iyulab/chat-components/ref-card-group';
 ```
 
 **Tag:** `u-ref-card-group`

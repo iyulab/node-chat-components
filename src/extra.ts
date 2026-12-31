@@ -1,6 +1,6 @@
 // extras 서브패스: chart/images/map/video 부가 블록을 한 번에 등록합니다.
-// 개별 컴포넌트만 필요하다면 `@iyulab/chat-components/dist/components-extra/UChartBlock.js`처럼
-// dist 경로로 직접 import하여 사용하세요.
+// 개별 컴포넌트만 필요하다면 `@iyulab/chat-components/chart-block`처럼
+// 이름으로 직접 import하여 사용하세요.
 export * from './components-extra/UChartBlock.js';
 export * from './components-extra/UImagesBlock.js';
 export * from './components-extra/UMapBlock.js';

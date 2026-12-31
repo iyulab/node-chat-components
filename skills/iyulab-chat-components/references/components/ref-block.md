@@ -1,7 +1,7 @@
 # u-ref-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/URefBlock.js';
+import '@iyulab/chat-components/ref-block';
 ```
 
 **Tag:** `u-ref-block`

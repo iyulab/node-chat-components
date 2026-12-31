@@ -1,7 +1,7 @@
 # u-reasoning-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UReasoningBlock.js';
+import '@iyulab/chat-components/reasoning-block';
 ```
 
 **Tag:** `u-reasoning-block`

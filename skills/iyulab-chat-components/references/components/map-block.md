@@ -1,7 +1,7 @@
 # u-map-block
 
 ```ts
-import '@iyulab/chat-components/dist/components-extra/UMapBlock.js';
+import '@iyulab/chat-components/map-block';
 ```
 
 **Tag:** `u-map-block` — one of the 4 built-in **extra** blocks. Not part of the core entrypoint; import it (or the whole `/extra` subpath) explicitly. See [../extra-system.md](../extra-system.md).

@@ -1,7 +1,7 @@
 # u-text-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UTextBlock.js';
+import '@iyulab/chat-components/text-block';
 ```
 
 **Tag:** `u-text-block`

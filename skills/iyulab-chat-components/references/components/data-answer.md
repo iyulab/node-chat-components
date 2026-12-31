@@ -1,7 +1,7 @@
 # u-data-answer
 
 ```ts
-import '@iyulab/chat-components/dist/components/answer/UDataAnswer.js';
+import '@iyulab/chat-components/data-answer';
 ```
 
 **Tag:** `u-data-answer`

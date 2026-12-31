@@ -1,7 +1,7 @@
 # u-chart-block
 
 ```ts
-import '@iyulab/chat-components/dist/components-extra/UChartBlock.js';
+import '@iyulab/chat-components/chart-block';
 ```
 
 **Tag:** `u-chart-block` — one of the 4 built-in **extra** blocks. Not part of the core entrypoint; import it (or the whole `/extra` subpath) explicitly. See [../extra-system.md](../extra-system.md).

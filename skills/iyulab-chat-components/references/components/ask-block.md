@@ -1,7 +1,7 @@
 # u-ask-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UAskBlock.js';
+import '@iyulab/chat-components/ask-block';
 ```
 
 **Tag:** `u-ask-block`

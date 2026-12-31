@@ -1,7 +1,7 @@
 # u-ref-tag
 
 ```ts
-import '@iyulab/chat-components/dist/components/references/URefTag.js';
+import '@iyulab/chat-components/ref-tag';
 ```
 
 **Tag:** `u-ref-tag`

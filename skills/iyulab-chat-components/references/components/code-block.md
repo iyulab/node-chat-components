@@ -1,7 +1,7 @@
 # u-code-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UCodeBlock.js';
+import '@iyulab/chat-components/code-block';
 ```
 
 **Tag:** `u-code-block`

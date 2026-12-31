@@ -1,7 +1,7 @@
 # u-message
 
 ```ts
-import '@iyulab/chat-components/dist/components/message/UMessage.js';
+import '@iyulab/chat-components/message';
 ```
 
 **Tag:** `u-message`

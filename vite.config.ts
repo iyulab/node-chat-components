@@ -1,9 +1,22 @@
 import { resolve } from 'path';
+import { existsSync, readFileSync } from 'fs';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import stripCssComments from '@iyulab/components/plugins/vite-plugin-strip-css-comments.js';
-import react from "@iyulab/components/plugins/vite-plugin-react-wrapper.js"
+import react, { toSourceTarget } from "@iyulab/components/plugins/vite-plugin-react-wrapper.js"
 import raw from '@iyulab/components/plugins/vite-plugin-glob-resolve.js';
+
+/**
+ * 빌드 엔트리 = `exports` 가 가리키는 소스 모듈 전부 — 키를 더하면 엔트리도 따라온다. 게시 워크플로는 빌드 전에 대상을
+ * `./dist/` 로 바꾼다 — 그래도 같은 엔트리가 나와야 한다(`toSourceTarget`).
+ */
+const exportEntries: string[] = Object.values(
+  JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')).exports as Record<string, unknown>,
+)
+  .flatMap(v => (typeof v === 'string' ? [v] : typeof v === 'object' && v ? Object.values(v) : []))
+  .filter((v): v is string => typeof v === 'string' && v.endsWith('.js') && !v.includes('*'))
+  .map(v => resolve(__dirname, toSourceTarget(v).replace(/\.js$/, '.ts')))
+  .filter(existsSync); // 생성물(`./react`)은 소스가 없다
 
 export default defineConfig({
   // 개발용 서버 설정
@@ -20,16 +33,7 @@ export default defineConfig({
     copyPublicDir: false,
     minify: false,
     lib: {
-      entry: [
-        resolve(__dirname, 'src/index.ts'),
-        resolve(__dirname, 'src/extra.ts'),
-        resolve(__dirname, 'src/code-highlighting.ts'),
-        resolve(__dirname, 'src/blocks/diagram.ts'),
-        resolve(__dirname, 'src/blocks/form.ts'),
-        resolve(__dirname, 'src/blocks/scene.ts'),
-        resolve(__dirname, 'src/blocks/widget.ts'),
-        resolve(__dirname, 'src/sources/iyu-conversations.ts'),
-      ],
+      entry: [...new Set([resolve(__dirname, 'src/index.ts'), ...exportEntries])],
       formats: ['es'],
       fileName: (format, entry) => {
         return format === 'es' ? `${entry}.js` : `${entry}.${format}.js`;

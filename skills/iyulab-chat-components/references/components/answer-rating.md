@@ -1,7 +1,7 @@
 # u-answer-rating
 
 ```ts
-import '@iyulab/chat-components/dist/components/answer/UAnswerRating.js';
+import '@iyulab/chat-components/answer-rating';
 ```
 
 **Tag:** `u-answer-rating`

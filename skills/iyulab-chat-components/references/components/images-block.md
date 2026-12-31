@@ -1,7 +1,7 @@
 # u-images-block
 
 ```ts
-import '@iyulab/chat-components/dist/components-extra/UImagesBlock.js';
+import '@iyulab/chat-components/images-block';
 ```
 
 **Tag:** `u-images-block` — one of the 4 built-in **extra** blocks. Not part of the core entrypoint; import it (or the whole `/extra` subpath) explicitly. See [../extra-system.md](../extra-system.md).

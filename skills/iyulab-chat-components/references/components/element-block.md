@@ -1,7 +1,7 @@
 # u-element-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UElementBlock.js';
+import '@iyulab/chat-components/element-block';
 ```
 
 **Tag:** `u-element-block`

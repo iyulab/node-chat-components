@@ -1,7 +1,7 @@
 # u-tool-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UToolBlock.js';
+import '@iyulab/chat-components/tool-block';
 ```
 
 **Tag:** `u-tool-block`

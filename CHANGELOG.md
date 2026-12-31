@@ -58,6 +58,18 @@
 
 ### Changed
 
+- **Breaking: `@iyulab/chat-components/dist/…` paths are gone; every element and utility has a name.** File names are no longer
+  part of the contract. The package root, `/extra`, `/blocks/…`, `/code-highlighting` and `/react/…` stay as they are. To move:
+
+  | Before | Now |
+  |---|---|
+  | `dist/components/<folder>/UMarkedBlock.js` | `marked-block` — the class name without `U`, in kebab case |
+  | `dist/components-extra/UImagesBlock.js` | `images-block` |
+  | `dist/components-extra/UWidgetBlock.js` (diagram, form, scene) | `blocks/widget` |
+  | `dist/utilities/imageSources.js` | `utilities/image-sources` — the file name in kebab case |
+  | `dist/events/…` (types) | `events`, or the package root |
+  | `dist/types/…` (types) | the package root |
+
 - **Runtime dependency ranges follow the current releases** (`marked` `^18.4.5`, `highlight.js` `^11.13.0`, `katex` `^0.19.5`). No behaviour change.
 
 ### Fixed

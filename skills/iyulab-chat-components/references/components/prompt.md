@@ -1,7 +1,7 @@
 # u-prompt
 
 ```ts
-import '@iyulab/chat-components/dist/components/prompt/UPrompt.js';
+import '@iyulab/chat-components/prompt';
 ```
 
 **Tag:** `u-prompt`

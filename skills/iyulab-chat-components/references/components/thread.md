@@ -1,7 +1,7 @@
 # u-thread
 
 ```ts
-import '@iyulab/chat-components/dist/components/thread/UThread.js';
+import '@iyulab/chat-components/thread';
 ```
 
 **Tag:** `u-thread`

@@ -1,7 +1,7 @@
 # u-file-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UFileBlock.js';
+import '@iyulab/chat-components/file-block';
 ```
 
 **Tag:** `u-file-block`

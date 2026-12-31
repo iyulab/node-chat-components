@@ -24,9 +24,9 @@ dark.
 ### Individual (tree-shakable)
 
 ```ts
-import '@iyulab/chat-components/dist/components/message/UMessage.js';
-import '@iyulab/chat-components/dist/components/prompt/UPrompt.js';
-import '@iyulab/chat-components/dist/components/blocks/UMarkedBlock.js';
+import '@iyulab/chat-components/message';
+import '@iyulab/chat-components/prompt';
+import '@iyulab/chat-components/marked-block';
 import '@iyulab/chat-components/code-highlighting';   // code colours — the package root brings this itself
 ```
 

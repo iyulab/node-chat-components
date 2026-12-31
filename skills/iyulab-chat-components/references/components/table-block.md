@@ -1,7 +1,7 @@
 # u-table-block
 
 ```ts
-import '@iyulab/chat-components/dist/components/blocks/UTableBlock.js';
+import '@iyulab/chat-components/table-block';
 ```
 
 **Tag:** `u-table-block`

@@ -54,7 +54,7 @@ markedBlock.value = llmResponse; // extras inside are rendered automatically
 If you only need one or two of the built-ins and want to avoid bundling the rest (e.g. skip `chart.js` entirely), import the specific component directly instead of the bulk `/extra` entry:
 
 ```ts
-import '@iyulab/chat-components/dist/components-extra/UImagesBlock.js';
+import '@iyulab/chat-components/images-block';
 ```
 
 ---

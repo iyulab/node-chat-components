@@ -84,7 +84,7 @@ u-message
 - `ElementPromptBuilder` injects extra instructions into the system prompt
 - `u-marked-block` detects `block-json` code blocks and renders them via `u-element-block`
 - The 4 built-in extras (chart/images/map/video) live in `components-extra/` and must be
-  imported via `@iyulab/chat-components/extra` (or individually via the `dist/` path) —
+  imported via `@iyulab/chat-components/extra` (or one by one, such as `@iyulab/chat-components/images-block`) —
   they are not part of core `index.ts`
 
 ---

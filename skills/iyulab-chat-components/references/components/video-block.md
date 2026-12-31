@@ -1,7 +1,7 @@
 # u-video-block
 
 ```ts
-import '@iyulab/chat-components/dist/components-extra/UVideoBlock.js';
+import '@iyulab/chat-components/video-block';
 ```
 
 **Tag:** `u-video-block` — one of the 4 built-in **extra** blocks. Not part of the core entrypoint; import it (or the whole `/extra` subpath) explicitly. See [../extra-system.md](../extra-system.md).
