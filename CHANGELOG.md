@@ -4,6 +4,9 @@
 
 ### Added
 
+- **`@iyulab/chat-components/fences`** — what the drawing fences take, for a server that writes or checks answers: the words for the
+  model (`diagramFence`, `sceneFence`, `widgetFence`) and the rules the blocks keep (`readWidgetSpec`, `readScene`, `buildScene`).
+  Registers no element and loads no engine.
 - **`u-conversation`** — a whole conversation screen over one `ConversationSource`: list, thread and input. What the source cannot
   do is not shown. Fits the place it is in; in a narrow one the list becomes a cover.
 - **`u-conversation-list`** and **`ConversationListController`** — earlier conversations by day, with search, renaming, deletion and

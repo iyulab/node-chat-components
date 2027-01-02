@@ -73,6 +73,9 @@ const systemPrompt = `You are a helpful assistant.\n\n${ElementPromptBuilder.ins
 
 The engines are loaded when the first block appears. A declaration that cannot be drawn stays on screen as code.
 
+A server that writes or checks answers reads the same contract without a browser, from `@iyulab/chat-components/fences`: the words for the
+model (`diagramFence`, `sceneFence`, `widgetFence`) and what the blocks accept (`readWidgetSpec`, `readScene`).
+
 A form sends nothing by itself: its answers come out of the `compose` event as text for the input. `u-conversation` puts them there.
 
 Details: [mermaid-block](./components/mermaid-block.md) · [diagram-block](./components/diagram-block.md) · [widget-block](./components/widget-block.md) · [scene-block](./components/scene-block.md) · [form-block](./components/form-block.md).

@@ -41,3 +41,20 @@ describe('exports — named subpaths', () => {
     expect(targets.filter(([, v]) => !existsSync(resolve(ROOT, v.replace(/\.js$/, '.ts')))).map(([k]) => k)).toEqual([]);
   });
 });
+
+describe('/fences', () => {
+  it('reaches no element and no engine: a server without a browser reads it', () => {
+    const seen = new Set<string>();
+    const walk = (file: string) => {
+      if (seen.has(file)) return;
+      seen.add(file);
+      const source = readFileSync(file, 'utf-8');
+      for (const [, name] of source.matchAll(/^(?:import|export) (?!type )[^;]*?from '([^']+)'/gm)) {
+        expect(name, `${file} → ${name}`).toMatch(/^\./);
+        walk(resolve(file, '..', name.replace(/\.js$/, '.ts')));
+      }
+    };
+    walk(resolve(ROOT, 'src/fences.ts'));
+    expect([...seen].filter((file) => !/\.schema\.ts$|\/utilities\/|\/fences\.ts$/.test(file))).toEqual([]);
+  });
+});

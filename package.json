@@ -85,6 +85,7 @@
     "./blocks/form": "./src/blocks/form.js",
     "./blocks/scene": "./src/blocks/scene.js",
     "./blocks/widget": "./src/blocks/widget.js",
+    "./fences": "./src/fences.js",
     "./sources/iyu-conversations": "./src/sources/iyu-conversations.js",
     "./events": "./src/events/index.js",
     "./utilities/citations": "./src/utilities/citations.js",
